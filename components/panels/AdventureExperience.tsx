@@ -42,7 +42,19 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
         adventureService.getChapters(gameId).then(async data => {
             if (!mounted) return;
             setChapters(data);
-            if (data.length === 1) await loadMap(data[0]);
+            if (!data.length) return;
+
+            const progress = await adventureService.getChapterProgress(data.map(chapter => chapter.id));
+            if (!mounted) return;
+            const unlocked = new Set(progress.filter(item => item.unlocked).map(item => item.chapter_id));
+            let activeIndex = 0;
+            while (activeIndex < data.length - 1 && unlocked.has(data[activeIndex].id)) activeIndex += 1;
+
+            const activeChapter = data[activeIndex];
+            const activeMap = await adventureService.getChapterMap(activeChapter.id);
+            if (!mounted) return;
+            setSelectedChapter(activeChapter);
+            setMap(activeMap);
         }).catch((error: any) => toast.error(error?.message || 'No fue posible cargar Aventura.'))
           .finally(() => mounted && setLoading(false));
         return () => { mounted = false; };
@@ -89,6 +101,10 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
     const nextChapter = selectedChapter
         ? chapters.find(item => item.order_index > selectedChapter.order_index) || null
         : null;
+    const previousChapter = selectedChapter
+        ? [...chapters].reverse().find(item => item.order_index < selectedChapter.order_index) || null
+        : null;
+    const chapterPosition = selectedChapter ? Math.max(0, chapters.findIndex(item => item.id === selectedChapter.id)) + 1 : 0;
 
     return createPortal(<div className="fixed inset-0 z-[9999] overflow-y-auto bg-[#f7efe2] text-[#073c43] isolation-isolate">
         <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_12%,rgba(245,178,50,0.18),transparent_26%),radial-gradient(circle_at_88%_78%,rgba(16,154,119,0.16),transparent_28%)]" />
@@ -102,8 +118,7 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
         <main className="relative z-10 mx-auto max-w-6xl p-3 pb-12 sm:p-4 sm:pb-14">
             {loading && <div className="flex min-h-[60vh] items-center justify-center font-bold text-[#109a77] animate-pulse">Preparando tu aventura…</div>}
             {!loading && !selectedChapter && chapters.length === 0 && <EmptyState onClose={onClose} />}
-            {!loading && !selectedChapter && chapters.length > 1 && <section><h1 className="text-3xl font-black">Elige tu aventura</h1><div className="mt-5 grid gap-4 sm:grid-cols-2">{chapters.map(item => <button key={item.id} onClick={() => loadMap(item)} className="overflow-hidden rounded-3xl bg-white text-left shadow-lg transition hover:-translate-y-1">{item.cover_image_url && <LazyImage src={item.cover_image_url} alt="" className="h-40 w-full object-cover" />}<div className="p-5"><h2 className="text-xl font-black">{item.title}</h2><p className="mt-1 text-sm text-slate-600">{item.subtitle}</p></div></button>)}</div></section>}
-            {!loading && map && !activeLevel && !introLevel && <MapView map={map} chapter={selectedChapter} nextChapter={nextChapter} economy={economy} onLevel={setIntroLevel} onNextChapter={loadMap} />}
+            {!loading && map && !activeLevel && !introLevel && <MapView map={map} chapter={selectedChapter} previousChapter={previousChapter} nextChapter={nextChapter} chapterPosition={chapterPosition} chapterCount={chapters.length} economy={economy} onLevel={setIntroLevel} onChapter={loadMap} />}
             {!loading && map && introLevel && !activeLevel && <LevelIntro level={introLevel} chapterTitle={map.chapter.title} questionsPerLevel={map.chapter.questions_per_level} onStart={() => beginLevel(introLevel)} />}
             {!loading && activeLevel && playableQuestion && !result && <section className="relative mx-auto min-h-[calc(100vh-5rem)] max-w-4xl overflow-hidden rounded-[1.75rem] bg-[#073c43] text-white shadow-2xl">
                 <div className="pointer-events-none absolute inset-0 bg-[url('/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp')] bg-cover bg-center opacity-20" />
@@ -157,7 +172,7 @@ const LevelIntro = ({ level, chapterTitle, questionsPerLevel, onStart }: { level
     </div>
 </section>;
 
-const MapView = ({ map, chapter, nextChapter, economy, onLevel, onNextChapter }: { map: AdventureMap; chapter: GameChapter | null; nextChapter: GameChapter | null; economy: EconomySummary | null; onLevel: (level: AdventureMapLevel) => void; onNextChapter: (chapter: GameChapter) => void }) => {
+const MapView = ({ map, chapter, previousChapter, nextChapter, chapterPosition, chapterCount, economy, onLevel, onChapter }: { map: AdventureMap; chapter: GameChapter | null; previousChapter: GameChapter | null; nextChapter: GameChapter | null; chapterPosition: number; chapterCount: number; economy: EconomySummary | null; onLevel: (level: AdventureMapLevel) => void; onChapter: (chapter: GameChapter) => void }) => {
     const levels = map.levels.slice(0, 10);
     const currentLevel = levels.find(level => level.available && !level.completed)
         || [...levels].reverse().find(level => level.completed)
@@ -167,6 +182,7 @@ const MapView = ({ map, chapter, nextChapter, economy, onLevel, onNextChapter }:
     const currentAnchorRef = useRef<HTMLDivElement>(null);
     const currentLevelId = currentLevel?.id;
     const completedPercent = Math.min(100, Math.round((map.progress.levels_completed / Math.max(1, map.chapter.levels_count)) * 100));
+    const routeImage = map.chapter.cover_image_url || '/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp';
 
     const focusCurrentLevel = (behavior: ScrollBehavior = 'smooth') => {
         currentAnchorRef.current?.scrollIntoView({ behavior, block: 'start' });
@@ -179,18 +195,21 @@ const MapView = ({ map, chapter, nextChapter, economy, onLevel, onNextChapter }:
     }, [map.chapter.id, currentLevelId]);
 
     return <section className="relative -mx-3 -mt-3 min-h-screen overflow-clip bg-[#064f4d] pb-5 sm:-mx-4 sm:-mt-4">
-        <div className="pointer-events-none absolute inset-0 bg-[url('/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp')] bg-cover bg-center opacity-[0.22]" />
+        <div className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.22]" style={{ backgroundImage: `url(${routeImage})` }} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#063f43]/88 via-[#075b56]/82 to-[#032f36]/95" />
 
         <RouteHeader map={map} chapter={chapter} currentLevel={currentLevel} completedPercent={completedPercent} economy={economy} />
 
         <div className="relative mx-auto max-w-[900px] px-3 pb-28 pt-4 sm:px-5 sm:pt-5">
             <section className="relative mb-7 overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#073c43] text-white shadow-2xl sm:mb-9 sm:rounded-[2rem]">
-                <div className="absolute inset-0 bg-[url('/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp')] bg-cover bg-top opacity-60" />
+                <div className="absolute inset-0 bg-cover bg-top opacity-60" style={{ backgroundImage: `url(${routeImage})` }} />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#073c43]/96 via-[#075b56]/82 to-[#075b56]/28" />
                 <div className="relative z-10 flex min-h-40 items-center justify-between gap-3 p-5 sm:min-h-52 sm:p-7">
                     <div className="max-w-lg">
-                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">{map.progress.levels_completed > 0 ? 'Continúa tu expedición' : 'Nueva expedición'}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">Capítulo {chapterPosition} de {chapterCount} · {map.progress.levels_completed > 0 ? 'Continúa tu expedición' : 'Nueva expedición'}</p>
+                            {previousChapter && <button type="button" onClick={() => onChapter(previousChapter)} className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-2 py-1 text-[8px] font-black uppercase tracking-wide text-white/80 transition hover:bg-white/15"><ArrowLeft className="h-3 w-3" /> Ruta anterior</button>}
+                        </div>
                         <h1 className="mt-1 text-2xl font-black sm:text-4xl">{map.chapter.title}</h1>
                         <p className="mt-2 max-w-md text-xs font-semibold leading-relaxed text-white/80 sm:text-sm">{map.chapter.subtitle || map.chapter.description}</p>
                         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-amber-100"><MapPinned className="h-3.5 w-3.5 text-amber-300" /> Desliza para recorrer la ruta</span>
@@ -208,7 +227,7 @@ const MapView = ({ map, chapter, nextChapter, economy, onLevel, onNextChapter }:
                 </div>
             </div>
 
-            <CampaignGatewayCard map={map} nextChapter={nextChapter} onNextChapter={onNextChapter} />
+            <CampaignGatewayCard map={map} nextChapter={nextChapter} nextChapterNumber={chapterPosition + 1} onNextChapter={onChapter} />
         </div>
 
         {currentLevel && <div className="fixed bottom-3 left-1/2 z-40 w-full max-w-xl -translate-x-1/2 px-3">
@@ -301,15 +320,15 @@ const AdventureRouteLevel = ({ level, map, index, isCurrent, currentAnchorRef, o
     </div>;
 };
 
-const CampaignGatewayCard = ({ map, nextChapter, onNextChapter }: { map: AdventureMap; nextChapter: GameChapter | null; onNextChapter: (chapter: GameChapter) => void }) => {
+const CampaignGatewayCard = ({ map, nextChapter, nextChapterNumber, onNextChapter }: { map: AdventureMap; nextChapter: GameChapter | null; nextChapterNumber: number; onNextChapter: (chapter: GameChapter) => void }) => {
     const canContinue = map.progress.unlocked && Boolean(nextChapter);
     return <section className="relative mx-auto mt-3 max-w-2xl overflow-hidden rounded-[1.75rem] border border-amber-200/35 bg-[#063c40] text-white shadow-2xl">
-        <div className="absolute inset-0 bg-[url('/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp')] bg-cover bg-bottom opacity-45" />
+        <div className="absolute inset-0 bg-cover bg-bottom opacity-45" style={{ backgroundImage: `url(${nextChapter?.cover_image_url || map.chapter.cover_image_url || '/images/games/trivia-go/aventura-sabores-cali-scroll-background-v5.webp'})` }} />
         <div className="absolute inset-0 bg-gradient-to-r from-[#063c40]/98 via-[#063c40]/88 to-[#075b56]/55" />
         <div className="relative flex min-h-40 items-center gap-4 p-5 sm:p-6">
             <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] border shadow-xl ${canContinue ? 'border-amber-100 bg-amber-300 text-amber-950' : 'border-white/20 bg-black/25 text-white/60'}`}>{canContinue ? <ChevronRight className="h-7 w-7 stroke-[3]" /> : <Lock className="h-6 w-6" />}</div>
-            <div className="min-w-0 flex-1"><p className="text-[8px] font-black uppercase tracking-[0.18em] text-amber-300">Próxima aventura</p><h2 className="mt-1 text-xl font-black">{canContinue ? nextChapter?.title : 'Una nueva ruta te espera'}</h2><p className="mt-1 text-xs font-semibold leading-relaxed text-white/70">{canContinue ? 'La entrada está abierta. Continúa la expedición cuando quieras.' : map.progress.unlocked ? 'Esta aventura aparecerá cuando esté lista.' : 'Completa la campaña para abrir el camino.'}</p></div>
-            {canContinue && <Button onClick={() => nextChapter && onNextChapter(nextChapter)} className="h-10 shrink-0 rounded-xl bg-amber-300 px-4 font-black text-amber-950 hover:bg-amber-200">Entrar <ChevronRight className="ml-1 h-4 w-4" /></Button>}
+            <div className="min-w-0 flex-1"><p className="text-[8px] font-black uppercase tracking-[0.18em] text-amber-300">{nextChapter ? `La ruta continúa · Capítulo ${nextChapterNumber}` : 'Final del recorrido actual'}</p><h2 className="mt-1 text-xl font-black">{canContinue ? nextChapter?.title : nextChapter ? 'La siguiente etapa sigue cerrada' : 'Nuevas rutas en preparación'}</h2><p className="mt-1 text-xs font-semibold leading-relaxed text-white/70">{canContinue ? 'Terminaste esta campaña: cruza el portal y sigue desde la próxima parada.' : nextChapter ? 'Completa esta campaña para abrir el siguiente tramo del mismo recorrido.' : 'Cuando haya una nueva campaña, aparecerá conectada al final de esta ruta.'}</p></div>
+            {canContinue && <Button onClick={() => nextChapter && onNextChapter(nextChapter)} className="h-10 shrink-0 rounded-xl bg-amber-300 px-4 font-black text-amber-950 hover:bg-amber-200">Continuar <ChevronRight className="ml-1 h-4 w-4" /></Button>}
         </div>
     </section>;
 };

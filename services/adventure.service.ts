@@ -53,6 +53,13 @@ export interface AdventureMap {
     levels: AdventureMapLevel[];
 }
 
+export interface ChapterProgressSummary {
+    chapter_id: string;
+    levels_completed: number;
+    unique_correct: number;
+    unlocked: boolean;
+}
+
 export interface AdventureRun {
     chapter_level_id: string;
     questions_per_run: number;
@@ -75,6 +82,16 @@ export const adventureService = {
         const { data, error } = await supabase.from('game_chapters').select('*').eq('game_id', gameId).order('order_index');
         if (error) throw error;
         return (data || []) as GameChapter[];
+    },
+
+    async getChapterProgress(chapterIds: string[]): Promise<ChapterProgressSummary[]> {
+        if (!chapterIds.length) return [];
+        const { data, error } = await supabase
+            .from('user_chapter_progress')
+            .select('chapter_id,levels_completed,unique_correct,unlocked')
+            .in('chapter_id', chapterIds);
+        if (error) throw error;
+        return (data || []) as ChapterProgressSummary[];
     },
 
     async getCharacters(): Promise<GameCharacter[]> {
