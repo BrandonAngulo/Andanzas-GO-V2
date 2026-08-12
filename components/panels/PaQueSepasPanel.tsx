@@ -242,25 +242,36 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                         </button>
                     </div>
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <button type="button" onClick={() => storiesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group relative isolate min-h-[14rem] overflow-hidden rounded-2xl border border-indigo-500/20 bg-[#faf7ef] text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-950">
-                            <img src="/images/learn/historias-saberes-card-v1.webp" alt="" className="absolute inset-0 h-full w-full object-contain object-right transition-transform duration-700 group-hover:scale-[1.015]" />
-                            <div className="relative z-10 flex h-full max-w-[56%] flex-col items-start p-4 sm:p-5">
-                                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-indigo-700 shadow-sm backdrop-blur"><BookOpen className="h-5 w-5" /></span>
-                                <h3 className="font-black text-slate-950 dark:text-white">Historias y saberes</h3>
-                                <p className="mt-1 text-sm leading-snug text-slate-700 dark:text-slate-200">Relatos, personajes y claves para entender lo que ves mientras andás.</p>
-                                <span className="mt-auto inline-flex items-center pt-3 text-xs font-black text-indigo-700 dark:text-indigo-300">Explorar historias <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+                        <button type="button" onClick={() => storiesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group relative isolate min-h-[13rem] overflow-hidden rounded-2xl border border-teal-950/20 bg-[#063f43] text-left shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                            <img src="/images/learn/historias-saberes-card-v2.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#052f33] via-[#073f43]/95 to-transparent" />
+                            <div className="relative z-10 flex min-h-[13rem] max-w-[62%] flex-col items-start p-4 text-white sm:p-5">
+                                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-amber-300 shadow-sm backdrop-blur"><BookOpen className="h-5 w-5" /></span>
+                                <h3 className="font-black text-white">Historias y saberes</h3>
+                                <p className="mt-1 text-sm leading-snug text-white/80">Relatos, personajes y claves para entender lo que ves mientras andás.</p>
+                                <span className="mt-auto inline-flex items-center pt-3 text-xs font-black text-amber-300">Explorar historias <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
                             </div>
                         </button>
-                        {dictionaryVisible && <button type="button" onClick={onOpenDictionary} className="group relative isolate min-h-[14rem] overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#f2faf2] text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-950">
-                            <img src="/images/learn/diccionario-jergas-card-v1.webp" alt="" className="absolute inset-0 h-full w-full object-contain object-right transition-transform duration-700 group-hover:scale-[1.015]" />
-                            <div className="relative z-10 flex h-full max-w-[56%] flex-col items-start p-4 sm:p-5">
-                                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-emerald-700 shadow-sm backdrop-blur"><Library className="h-5 w-5" /></span>
-                                <h3 className="font-black leading-tight text-slate-950 dark:text-white">Diccionario de jergas y culturas</h3>
-                                <p className="mt-1 text-sm leading-snug text-slate-700 dark:text-slate-200">Palabras, expresiones, usos y contextos. Empezamos por la caleñidad.</p>
-                                <span className="mt-auto inline-flex items-center pt-3 text-xs font-black text-emerald-700 dark:text-emerald-300">Abrir diccionario <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+                        {dictionaryVisible && <button type="button" onClick={onOpenDictionary} className="group relative isolate min-h-[13rem] overflow-hidden rounded-2xl border border-teal-950/20 bg-[#064a43] text-left shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl">
+                            <img src="/images/learn/diccionario-jergas-card-v2.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[#063b3b] via-[#064a43]/95 to-transparent" />
+                            <div className="relative z-10 flex min-h-[13rem] max-w-[62%] flex-col items-start p-4 text-white sm:p-5">
+                                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-amber-300 shadow-sm backdrop-blur"><Library className="h-5 w-5" /></span>
+                                <h3 className="font-black leading-tight text-white">Diccionario de jergas y culturas</h3>
+                                <p className="mt-1 text-sm leading-snug text-white/80">Palabras, expresiones, usos y contextos. Empezamos por la caleñidad.</p>
+                                <span className="mt-auto inline-flex items-center pt-3 text-xs font-black text-amber-300">Abrir diccionario <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
                             </div>
                         </button>}
-                        <div className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-500/12 via-amber-500/10 to-rose-500/10 p-5"><Headphones className="mb-3 h-6 w-6 text-orange-600" /><h3 className="font-bold">Narraciones y audios</h3><p className="mt-1 text-sm text-muted-foreground">Próximamente: historias contadas para disfrutar mientras recorrés la ciudad.</p><span className="mt-3 inline-flex rounded-full bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-700">Próximamente</span></div>
+                        <div className="relative isolate min-h-[13rem] overflow-hidden rounded-2xl border border-orange-950/20 bg-gradient-to-br from-[#713019] via-[#a64520] to-[#e6772d] p-5 text-white shadow-md">
+                            <div className="absolute -bottom-10 -right-7 h-44 w-44 rounded-full border-[18px] border-amber-200/15" />
+                            <div className="absolute right-6 top-6 flex h-24 w-24 items-center justify-center rounded-full bg-white/10 text-amber-200/35"><Headphones className="h-14 w-14" /></div>
+                            <div className="relative z-10 flex min-h-[10.5rem] max-w-[68%] flex-col items-start">
+                                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-amber-200 shadow-sm backdrop-blur"><Headphones className="h-5 w-5" /></span>
+                                <h3 className="font-black">Narraciones y audios</h3>
+                                <p className="mt-1 text-sm leading-snug text-white/80">Historias contadas para disfrutar mientras recorrés la ciudad.</p>
+                                <span className="mt-auto inline-flex rounded-full bg-amber-200 px-3 py-1 text-xs font-black text-orange-950">Próximamente</span>
+                            </div>
+                        </div>
                     </div>
                 </section>
 

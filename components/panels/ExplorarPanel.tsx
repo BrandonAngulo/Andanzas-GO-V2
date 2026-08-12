@@ -67,6 +67,12 @@ const TARGET_TYPE_ICON: Record<string, React.ElementType> = {
   url: ArrowRight,
 };
 
+const PROMOTED_BANNER_FALLBACK: Partial<Record<NonNullable<PromotedBanner['target_type']>, string>> = {
+  route: '/images/imperdibles/banner_ruta_colonial.png',
+  event: '/images/imperdibles/banner_evento_cali.png',
+  game: '/images/imperdibles/banner_juego_trivia.png',
+};
+
 interface ExplorarPanelProps {
   sites: Site[];
   query: string;
@@ -240,6 +246,8 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
                     <LazyImage
                       src={banner.image_url}
                       alt={banner.title}
+                      fallbackSrc={banner.target_type ? PROMOTED_BANNER_FALLBACK[banner.target_type] : undefined}
+                      textFallback={banner.title}
                       className="w-full h-full object-cover absolute inset-0 transition-transform duration-700 group-hover:scale-105"
                       style={imagePositionStyle(banner.image_position)}
                     />

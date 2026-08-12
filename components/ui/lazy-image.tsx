@@ -11,16 +11,20 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     src,
     alt,
     className,
-    fallbackSrc = "https://placehold.co/600x400?text=No+Image",
+    fallbackSrc,
     textFallback,
     style,
+    onLoad,
+    onError,
     ...props
 }) => {
     // State machine: 'loading' | 'loaded' | 'error'
     const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+    const [resolvedSrc, setResolvedSrc] = useState(src);
 
     // Reset status when src changes
     useEffect(() => {
+        setResolvedSrc(src);
         if (!src) {
             setStatus('error');
         } else {
@@ -28,12 +32,19 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         }
     }, [src]);
 
-    const handleLoad = () => {
+    const handleLoad: React.ReactEventHandler<HTMLImageElement> = (event) => {
         setStatus('loaded');
+        onLoad?.(event);
     };
 
-    const handleError = () => {
+    const handleError: React.ReactEventHandler<HTMLImageElement> = (event) => {
+        if (fallbackSrc && resolvedSrc !== fallbackSrc) {
+            setResolvedSrc(fallbackSrc);
+            setStatus('loading');
+            return;
+        }
         setStatus('error');
+        onError?.(event);
     };
 
     const getGradient = (text: string) => {
@@ -80,9 +91,9 @@ export const LazyImage: React.FC<LazyImageProps> = ({
             )}
 
             {/* 3. Real Image (Always rendered to trigger load/error events, hidden if error) */}
-            {src && (
+            {resolvedSrc && (
                 <img
-                    src={src}
+                    src={resolvedSrc}
                     alt={alt}
                     loading="eager" // Changed to eager to force immediate attempt and likely trigger onError faster if broken
                     onLoad={handleLoad}
