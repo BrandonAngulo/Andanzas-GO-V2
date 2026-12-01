@@ -382,8 +382,13 @@ const MapContent = ({
 /** Quita tildes y mayúsculas para buscar por nombre sin importar cómo se escriba. */
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-const MapSearch = ({ sites, onPick, language }: { sites: Site[]; onPick: (site: Site) => void; language: 'es' | 'en' }) => {
+const MapSearch = ({ sites, onPick, language, onActiveChange }: { sites: Site[]; onPick: (site: Site) => void; language: 'es' | 'en'; onActiveChange?: (active: boolean) => void }) => {
     const [query, setQuery] = useState('');
+    const active = query.trim().length >= 2;
+    useEffect(() => {
+        onActiveChange?.(active);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [active]);
     const matches = useMemo(() => {
         const q = normalize(query.trim());
         if (q.length < 2) return [];
@@ -442,6 +447,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
     const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
     const watchIdRef = useRef<number | null>(null);
     const [showFilterPanel, setShowFilterPanel] = useState(false);
+    const [searching, setSearching] = useState(false);
     const isFirstLocationUpdate = useRef(true);
     const es = language === 'es';
 
@@ -541,7 +547,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
             {/* Controles */}
             <div className={cn('pointer-events-none absolute inset-x-3 top-3 flex flex-col gap-2', showFilterPanel ? 'z-modal' : 'z-[12]')}>
                 <div className="flex items-start gap-2">
-                    <MapSearch sites={props.sites} onPick={props.onSelect} language={language} />
+                    <MapSearch sites={props.sites} onPick={props.onSelect} language={language} onActiveChange={setSearching} />
 
                     <div className="pointer-events-auto relative ml-auto shrink-0">
                         <Button
@@ -688,7 +694,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 </div>
             </div>
 
-            {!props.activeRoute && <MapLegend language={language} />}
+            {!props.activeRoute && !searching && <MapLegend language={language} />}
         </div>
     );
 };

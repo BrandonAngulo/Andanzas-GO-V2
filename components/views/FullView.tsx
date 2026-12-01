@@ -98,9 +98,9 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
                             {(data.image_credit) && (
-                                <div className="absolute bottom-2 right-3 text-[10px] text-white/70 bg-black/40 px-2 py-0.5 rounded backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                                    📷 {data.image_credit}
-                                </div>
+                                <p className="absolute bottom-2 right-3 max-w-[85%] truncate rounded-full bg-ink/75 px-2.5 py-1 text-caption text-ink-foreground">
+                                    Foto: {data.image_credit}
+                                </p>
                             )}
                         </div>
                     )}

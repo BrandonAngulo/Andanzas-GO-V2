@@ -892,9 +892,8 @@ export default function App() {
       <BottomNav activePanel={activePanel} setActivePanel={setActivePanel} />
 
       {/* Floating Buttons */}
-      <div className="fixed bottom-8 right-4 z-[500] hidden flex-col-reverse items-end gap-2 md:flex">
-        <Button variant="destructive" size="icon" className="rounded-full shadow-lg h-11 w-11 hover:scale-110" onClick={() => handleShowSOS(true)}><AlertTriangle className="h-5 w-5" /></Button>
-        <Button variant="secondary" size="icon" className="rounded-full shadow-md h-9 w-9" onClick={handleShare}><Share2 className="h-4 w-4" /></Button>
+      <div className="fixed bottom-6 right-4 z-nav hidden md:block">
+        <Button variant="destructive" size="icon" className="rounded-full shadow-lg" aria-label={language === 'es' ? 'Abrir ayuda de emergencia' : 'Open emergency help'} title={language === 'es' ? 'Ayuda de emergencia' : 'Emergency help'} onClick={() => handleShowSOS(true)}><AlertTriangle className="h-5 w-5" /></Button>
       </div>
 
       <Dialog open={showSOS} onOpenChange={handleShowSOS}>
@@ -904,8 +903,8 @@ export default function App() {
             <DialogDescription className="text-foreground">{t('sos.description')}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
-            <Button variant="destructive" className="h-14 justify-start px-6 rounded-xl" onClick={() => { window.location.href = 'tel:123'; }}><Phone className="mr-3 h-5 w-5" />{t('sos.emergencyLine')}</Button>
-            <Button variant="secondary" className="h-14 justify-start px-6 rounded-xl" onClick={() => { window.location.href = 'tel:123'; }}><Shield className="mr-3 h-5 w-5 text-primary" />{t('sos.touristLine')}</Button>
+            <Button variant="destructive" size="lg" className="h-14 justify-start rounded-xl px-6" onClick={() => { window.location.href = 'tel:123'; }}><Phone className="mr-3 h-5 w-5" />{t('sos.emergencyLine')}</Button>
+            <p className="text-caption text-muted-foreground">{t('sos.disclaimer')}</p>
           </div>
         </DialogContent>
       </Dialog>
