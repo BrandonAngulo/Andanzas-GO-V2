@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { getMacroCategory } from './utils';
 import { TreePine, Landmark, Library, Palette, Music, Utensils, Trophy, ScrollText, Building2, MapPin } from 'lucide-react';
 
 /**
@@ -42,7 +43,7 @@ export const CATEGORIES: CategoryMeta[] = [
     meta('musica', 'Salsa y música', 'Salsa & music', Music, 'musica'),
     meta('gastronomia', 'Gastronomía', 'Gastronomy', Utensils, 'gastronomia'),
     meta('deportes', 'Deportes y recreación', 'Sports & recreation', Trophy, 'deportes'),
-    meta('historia', 'Sitios históricos', 'Historic sites', ScrollText, 'historia'),
+    meta('historia', 'Sitios históricos y otros', 'Historic & other', ScrollText, 'historia'),
     meta('institucional', 'Institucional', 'Institutional', Building2, 'institucional'),
 ];
 
@@ -52,19 +53,35 @@ const BY_KEY: Record<CategoryKey, CategoryMeta> = Object.fromEntries(
     [...CATEGORIES, OTHER].map((c) => [c.key, c])
 ) as Record<CategoryKey, CategoryMeta>;
 
-/** Mismo criterio de coincidencia por texto que usaba `getCategoryColor`, en el mismo orden. */
+const MACRO_TO_KEY: Record<string, CategoryKey> = {
+    'parques y naturaleza': 'parques',
+    'parks & nature': 'parques',
+    'museos y cultura': 'museos',
+    'museums & culture': 'museos',
+    'bibliotecas y librerías': 'bibliotecas',
+    'libraries & bookstores': 'bibliotecas',
+    'arte y teatro': 'arte',
+    'art & theater': 'arte',
+    'salsa y música': 'musica',
+    'salsa & music': 'musica',
+    'gastronomía': 'gastronomia',
+    'gastronomy': 'gastronomia',
+    'deportes y recreación': 'deportes',
+    'sports & recreation': 'deportes',
+    'institucional': 'institucional',
+    'institutional': 'institucional',
+    'sitios históricos / otros': 'historia',
+    'historic / other': 'historia',
+};
+
+/**
+ * Clave de categoría para un sitio o para una etiqueta de filtro. Usa el mismo agrupamiento
+ * (`getMacroCategory`) que los filtros, para que pin, leyenda y filtro siempre coincidan.
+ */
 export function getCategoryKey(type: string | undefined | null): CategoryKey {
-    const cat = (type || '').toLowerCase();
-    if (cat.includes('parque') || cat.includes('naturaleza') || cat.includes('park') || cat.includes('nature')) return 'parques';
-    if (cat.includes('museo') || cat.includes('cultura') || cat.includes('museum')) return 'museos';
-    if (cat.includes('biblioteca') || cat.includes('librería') || cat.includes('library')) return 'bibliotecas';
-    if (cat.includes('arte') || cat.includes('teatro') || cat.includes('art') || cat.includes('theater')) return 'arte';
-    if (cat.includes('salsa') || cat.includes('música') || cat.includes('music')) return 'musica';
-    if (cat.includes('gastronomía') || cat.includes('gastronomy')) return 'gastronomia';
-    if (cat.includes('deporte') || cat.includes('sport')) return 'deportes';
-    if (cat.includes('institucional') || cat.includes('institutional')) return 'institucional';
-    if (cat.includes('histórico') || cat.includes('historic')) return 'historia';
-    return 'otros';
+    const direct = MACRO_TO_KEY[(type || '').trim().toLowerCase()];
+    if (direct) return direct;
+    return MACRO_TO_KEY[getMacroCategory(type, 'es').toLowerCase()] ?? 'otros';
 }
 
 export const getCategoryMeta = (type: string | undefined | null): CategoryMeta => BY_KEY[getCategoryKey(type)];

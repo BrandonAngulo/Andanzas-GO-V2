@@ -141,7 +141,7 @@ const ClusteredMarkers = ({ sites, language, onPick }: { sites: Site[]; language
         if (!map || !markerLib) return;
 
         const markers = sites.filter(hasCoords).map((site) => {
-            const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+            const meta = getCategoryMeta(site.tipo);
             const content = document.createElement('div');
             content.innerHTML = renderToStaticMarkup(<Pin color={meta.color} Icon={meta.icon} />);
             const marker = new markerLib.AdvancedMarkerElement({
@@ -309,7 +309,7 @@ const MapContent = ({
             {activeRoute ? (
                 sites.filter(hasCoords).map((site) => {
                     const idx = activeRoute.puntos.indexOf(site.id);
-                    const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+                    const meta = getCategoryMeta(site.tipo);
                     return (
                         <AdvancedMarker
                             key={site.id}
@@ -407,7 +407,7 @@ const MapSearch = ({ sites, onPick, language }: { sites: Site[]; onPick: (site: 
                         <li className="px-3 py-3 text-label text-muted-foreground">{language === 'es' ? 'Sin resultados' : 'No results'}</li>
                     )}
                     {matches.map((site) => {
-                        const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+                        const meta = getCategoryMeta(site.tipo);
                         const Icon = meta.icon;
                         return (
                             <li key={site.id}>
@@ -634,7 +634,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                                         </div>
                                         {filtersActive && (
                                             <Button variant="ghost" className="w-full text-muted-foreground" onClick={props.onClearCategories}>
-                                                {t('clearFilters')}
+                                                {es ? 'Quitar filtros' : 'Clear filters'}
                                             </Button>
                                         )}
                                     </div>
