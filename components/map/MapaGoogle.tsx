@@ -539,7 +539,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
             </Map>
 
             {/* Controles */}
-            <div className="pointer-events-none absolute inset-x-3 top-3 z-[12] flex flex-col gap-2">
+            <div className={cn('pointer-events-none absolute inset-x-3 top-3 flex flex-col gap-2', showFilterPanel ? 'z-modal' : 'z-[12]')}>
                 <div className="flex items-start gap-2">
                     <MapSearch sites={props.sites} onPick={props.onSelect} language={language} />
 
