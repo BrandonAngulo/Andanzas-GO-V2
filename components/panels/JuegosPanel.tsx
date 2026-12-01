@@ -7,6 +7,8 @@ import { ScrollArea } from '../ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog';
 import { LeaderboardPanel } from './LeaderboardPanel';
+import { GuestPlayBanner } from '../shared/GuestPlay';
+import { useAuth } from '../../contexts/AuthContext';
 import GameInstructionsDialog from '../shared/GameInstructionsDialog';
 import { GameMascot } from '../views/GameMascot';
 import { GameCover, hasGameCover } from '../views/GameCover';
@@ -29,10 +31,13 @@ import { ClassicModeHub } from './game-modes/ClassicModeHub';
 import { VocabularyModeHub } from './game-modes/VocabularyModeHub';
 
 interface JuegosPanelProps {
+    /** Abre el diálogo para iniciar sesión o crear cuenta (invitados). */
+    onRequestAccount?: () => void;
     onPlayGame: (gameId: string, mode?: 'levels' | 'legend' | 'timed', theme?: string, sessionMode?: GameSessionMode) => void;
 }
 
-export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame }) => {
+export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestAccount }) => {
+    const { isGuest } = useAuth();
     const [games, setGames] = useState<Game[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeInstructionsGame, setActiveInstructionsGame] = useState<Game | null>(null);
@@ -136,6 +141,8 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame }) => {
                     marginClass="mx-0"
                     compact
             />
+
+            {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
 
             <Tabs defaultValue="juegos" className="relative z-10 w-full">
                 <div className="mb-4 grid items-center gap-3 rounded-2xl border border-purple-500/10 bg-background/80 p-2.5 shadow-sm backdrop-blur lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -343,6 +350,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame }) => {
                 </TabsContent>
 
                 <TabsContent value="podio">
+                    {isGuest && <p className="mb-3 rounded-xl border bg-card px-4 py-3 text-label text-muted-foreground">El Salón de la Fama es solo para cuentas registradas. Crea tu cuenta para participar.</p>}
                     <LeaderboardPanel />
                 </TabsContent>
             </Tabs>

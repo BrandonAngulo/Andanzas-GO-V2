@@ -23,6 +23,36 @@ export const authService = {
         return data;
     },
 
+    /** Sesión anónima para jugar sin registro. No pide ningún dato. */
+    async signInAsGuest() {
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+        return data;
+    },
+
+    /**
+     * Convierte la sesión de invitado en una cuenta con correo, conservando el mismo usuario
+     * (y por tanto el avance). El correo queda pendiente de confirmación.
+     */
+    async upgradeGuestWithEmail(email: string, password: string, fullName: string, extraData?: { city?: string; travel_style?: string; birth_date?: string }) {
+        const { data, error } = await supabase.auth.updateUser(
+            { email, password, data: { full_name: fullName, ...extraData } },
+            { emailRedirectTo: `${window.location.origin}/auth/confirmed` }
+        );
+        if (error) throw error;
+        return { user: data.user, session: null, upgraded: true as const };
+    },
+
+    /** Vincula Google a la sesión de invitado (misma cuenta, mismo avance). */
+    async linkGoogleToGuest() {
+        const { data, error } = await supabase.auth.linkIdentity({
+            provider: 'google',
+            options: { redirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        return data;
+    },
+
     async signIn(email: string, password: string) {
         const { data, error } = await supabase.auth.signInWithPassword({
             email,
@@ -58,6 +88,12 @@ export const authService = {
         if (error) throw error;
     },
 
+    async refreshSession() {
+        const { data, error } = await supabase.auth.refreshSession();
+        if (error) throw error;
+        return data.session;
+    },
+
     async getSession() {
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
@@ -83,7 +119,10 @@ export const getAuthErrorMessage = (error: unknown): string => {
     if (normalized.includes('rate limit') || normalized.includes('over_email_send_rate_limit')) {
         return 'El servicio de correo alcanzó temporalmente su límite de envíos. Tu cuenta todavía no fue creada; inténtalo de nuevo más tarde o avisa al equipo de Andanzas GO.';
     }
-    if (normalized.includes('already registered') || normalized.includes('user already registered')) {
+    if (normalized.includes('anonymous') && (normalized.includes('disabled') || normalized.includes('not enabled'))) {
+        return 'Jugar sin registro no está disponible por ahora. Puedes crear una cuenta para jugar.';
+    }
+    if (normalized.includes('already registered') || normalized.includes('user already registered') || normalized.includes('already been registered')) {
         return 'Este correo ya está registrado. Intenta iniciar sesión.';
     }
     if (normalized.includes('invalid login credentials')) {

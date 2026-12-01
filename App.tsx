@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Toaster, toast } from "sonner";
 import AuthRequiredDialog from "./components/shared/AuthRequiredDialog";
+import { GuestPlayGate } from "./components/shared/GuestPlay";
 import { Menu, Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maximize2, Minimize2, Share2, Star, Phone, Map, X, Settings2, Award, ArrowLeft } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
@@ -137,7 +138,7 @@ export default function App() {
 
   const { t, language } = useI18n();
   const { getHelp } = useHelpContent();
-  const { isAuthenticated, user, signIn, signUp } = useAuth();
+  const { isAuthenticated, user, signIn, signUp, hasGameAccess, startGuestSession } = useAuth();
 
   // --- Global State via Contexts ---
   const { sites, eventos, rutasTematicas, feed, allInsignias, learnEntries, isLoading } = useAppData();
@@ -245,11 +246,6 @@ export default function App() {
     prevActivePanelRef.current = activePanel;
   }, [activePanel]);
   useEffect(() => {
-    if (activePanel === 'juegos' && !isAuthenticated) {
-      setActivePanel('mapa');
-      setAuthDialogOpen(true);
-      return;
-    }
     if (activePanel === 'diccionario' && (!dictionaryVisible || !isAuthenticated)) {
       setActivePanel('mapa');
       if (dictionaryVisible && !isAuthenticated) setAuthDialogOpen(true);
@@ -430,8 +426,12 @@ export default function App() {
 
     const handleOpenGame = (e: CustomEvent) => {
       if (e.detail?.gameId) {
-        if (!isAuthenticated) {
-          setAuthDialogOpen(true);
+        // Jugar no exige registro: si aún no hay sesión, se crea una de invitado y se reintenta.
+        if (!hasGameAccess) {
+          const detail = e.detail;
+          startGuestSession()
+            .then(() => window.setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail })), 150))
+            .catch(() => setAuthDialogOpen(true));
           return;
         }
         const m = e.detail.mode;
@@ -477,13 +477,13 @@ export default function App() {
       window.removeEventListener('open-game' as any, handleOpenGame);
       window.removeEventListener('start-duel' as any, handleStartDuel);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, hasGameAccess]);
 
   useEffect(() => {
-    if (isAuthenticated) return;
+    if (hasGameAccess) return;
     setActiveGameId(null);
     setDuelPlay(null);
-  }, [isAuthenticated]);
+  }, [hasGameAccess]);
 
   // --- Handlers ---
   const handleResetFilter = () => { clearFilters(); if (activePanel !== 'mapa') setActivePanel('mapa'); };
@@ -833,7 +833,8 @@ export default function App() {
               {activePanel === 'soporte' && <SoportePanel />}
               {activePanel === 'noticias' && <NoticiasPanel feed={feed} onOpenSite={openSite} sites={sites} />}
               {activePanel === 'paquesepas' && <PaQueSepasPanel entries={learnEntries} isLoading={isLoading} onOpenSite={(id) => openSite(getSiteById(id)!)} initialEntryId={pendingLearnEntryId} onInitialConsumed={() => setPendingLearnEntryId(null)} dictionaryVisible={dictionaryVisible} onOpenDictionary={() => setActivePanel('diccionario')} />}
-              {activePanel === 'juegos' && isAuthenticated && <JuegosPanel onPlayGame={(gameId, mode, theme, sessionMode) => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId, mode, theme, sessionMode } }))} />}
+              {activePanel === 'juegos' && !hasGameAccess && <GuestPlayGate onRequestAccount={() => setAuthDialogOpen(true)} />}
+              {activePanel === 'juegos' && hasGameAccess && <JuegosPanel onRequestAccount={() => setAuthDialogOpen(true)} onPlayGame={(gameId, mode, theme, sessionMode) => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId, mode, theme, sessionMode } }))} />}
               {activePanel === 'diccionario' && dictionaryVisible && isAuthenticated && (
                 <DictionaryPanel
                   initialEntryId={pendingDictionaryEntryId}
@@ -958,7 +959,7 @@ export default function App() {
       <OnboardingModal isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
       <AppTutorialModal />
       <LegalAcceptanceModal />
-      {isAuthenticated && activeGameId && <GameSessionModal key={`${activeGameId}-${activeGameMode}-${activeGameSessionMode}-${activeGameTheme || 'all'}-${gameSessionNonce}`} gameId={activeGameId} mode={activeGameMode} theme={activeGameTheme} sessionMode={activeGameSessionMode} onClose={() => { setActiveGameId(null); }} onNavigate={(panel) => { setActivePanel(panel as ActivePanelType); setActiveGameId(null); }} onRetry={() => setGameSessionNonce(n => n + 1)} />}
+      {hasGameAccess && activeGameId && <GameSessionModal key={`${activeGameId}-${activeGameMode}-${activeGameSessionMode}-${activeGameTheme || 'all'}-${gameSessionNonce}`} gameId={activeGameId} mode={activeGameMode} theme={activeGameTheme} sessionMode={activeGameSessionMode} onClose={() => { setActiveGameId(null); }} onNavigate={(panel) => { setActivePanel(panel as ActivePanelType); setActiveGameId(null); }} onRetry={() => setGameSessionNonce(n => n + 1)} />}
       {duelLoading && !duelPlay && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background"><div className="w-10 h-10 rounded-full border-4 border-primary/30 border-t-primary animate-spin" /></div>}
       {duelPlay && <DuelSession play={duelPlay.play} role={duelPlay.role} onExit={(submitted) => { setDuelPlay(null); if (submitted) setActivePanel('juegos'); }} />}
       {isAuthenticated && showDailyGlobal && <DailyQuestion onClose={() => setShowDailyGlobal(false)} />}

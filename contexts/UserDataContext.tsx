@@ -41,7 +41,7 @@ interface UserDataContextType {
 const UserDataContext = createContext<UserDataContextType | undefined>(undefined);
 
 export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, sessionUser } = useAuth();
 
     const [favIds, setFavIds] = useState<string[]>([]);
     const [reviews, setReviews] = useState<Review[]>([]);
@@ -54,14 +54,15 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 
     const refreshUserProfile = useCallback(async (): Promise<UserProfile | null> => {
-        if (!isAuthenticated || !user) {
+        // Los invitados también tienen perfil de juego (nivel, monedas): se carga con la sesión.
+        if (!sessionUser) {
             setUserProfile(null);
             return null;
         }
-        const profile = await userService.getProfile(user.id);
+        const profile = await userService.getProfile(sessionUser.id);
         setUserProfile(profile);
         return profile;
-    }, [isAuthenticated, user]);
+    }, [sessionUser]);
 
     useEffect(() => {
         let active = true;
@@ -86,10 +87,11 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             setNotifications([]);
             setRoutesInProgress([]);
             setRoutesCompleted([]);
-            setUserProfile(null);
+            // Invitado: solo el perfil de juego; sin sesión, nada.
+            if (sessionUser) void refreshUserProfile(); else setUserProfile(null);
         }
         return () => { active = false; };
-    }, [isAuthenticated, user]);
+    }, [isAuthenticated, user, sessionUser]);
 
     const addNotification = useCallback((notif: Omit<Notificacion, 'id' | 'fecha'>) => {
         const tempId = `n_${Date.now()}_${Math.random().toString(36).slice(2)}`;
