@@ -39,7 +39,7 @@ const DEFAULT_CENTER = { lat: 3.4516, lng: -76.532 };
 const DEFAULT_ZOOM = 13;
 
 /** Radio (km) alrededor del centro de los sitios dentro del cual se encuadra: Palmira, Buga, etc. no arrastran el mapa. */
-const CORE_RADIUS_KM = 11;
+const CORE_RADIUS_KM = 8;
 const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
     const dLat = (a.lat - b.lat) * 111;
     const dLng = (a.lng - b.lng) * 111 * Math.cos((a.lat * Math.PI) / 180);
@@ -61,11 +61,11 @@ const tokenColor = (name: string, fallback: string) => {
     return value ? `hsl(${value})` : fallback;
 };
 
-function fitToSites(map: google.maps.Map, sites: Site[]) {
+function fitToSites(map: google.maps.Map, sites: Site[], showAll = false) {
     const valid = sites.filter(hasCoords);
     const center = valid.length > 0 ? { lat: median(valid.map((s) => s.lat)), lng: median(valid.map((s) => s.lng)) } : DEFAULT_CENTER;
     const core = valid.filter((s) => kmBetween(s, center) <= CORE_RADIUS_KM);
-    const list = core.length > 0 ? core : valid;
+    const list = !showAll && core.length > 0 ? core : valid;
 
     if (list.length === 0) {
         map.setCenter(DEFAULT_CENTER);
@@ -676,10 +676,10 @@ const MapWrapper = (props: MapaGoogleProps) => {
                         </Button>
                         <Button
                             variant="secondary"
-                            aria-label={es ? 'Ver todo Cali' : 'See all of Cali'}
+                            aria-label={es ? 'Ver todos los sitios' : 'See all sites'}
                             title={es ? 'Ver todo' : 'See all'}
                             className={iconButton}
-                            onClick={() => map && fitToSites(map, props.sites)}
+                            onClick={() => map && fitToSites(map, props.sites, true)}
                         >
                             <Maximize className="h-5 w-5" aria-hidden="true" />
                         </Button>
