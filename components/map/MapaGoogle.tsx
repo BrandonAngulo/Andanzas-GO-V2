@@ -1,19 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { APIProvider, Map, AdvancedMarker, useMap, InfoWindow } from '@vis.gl/react-google-maps';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary, InfoWindow } from '@vis.gl/react-google-maps';
+import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { toast } from 'sonner';
-import { Layers, Loader2, Navigation, MapPin, AlertTriangle, X, Info, Star, Filter } from 'lucide-react';
+import { Loader2, Navigation, MapPin, AlertTriangle, X, Info, Star, Filter, Search, Maximize } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Site, Ruta } from '../../types';
-import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
+import { Card } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
 import { useI18n } from '../../i18n';
-import { cn, getTranslated, getCategoryIcon, getCategoryColor } from '../../lib/utils';
+import { cn, getTranslated } from '../../lib/utils';
+import { CATEGORIES, getCategoryMeta } from '../../lib/categories';
 import { LazyImage } from '../ui/lazy-image';
 import { Switch } from '../ui/switch';
 import { getSiteImage } from '../../lib/route-media';
 
-// ... (Rest of imports and interfaces same as before)
 interface MapaGoogleProps {
     sites: Site[];
     onSelect: (site: Site) => void;
@@ -33,129 +35,212 @@ interface MapaGoogleProps {
     activeRouteStep?: number;
 }
 
-const DEFAULT_CENTER = { lat: 3.4516, lng: -76.5320 };
+const DEFAULT_CENTER = { lat: 3.4516, lng: -76.532 };
 const DEFAULT_ZOOM = 13;
 
+/** Caja de Cali: los sitios fuera de ella (Palmira, Buga…) no deben arrastrar el encuadre inicial. */
+const CALI_BOX = { south: 3.3, north: 3.6, west: -76.66, east: -76.42 };
+const isInCali = (s: { lat: number; lng: number }) =>
+    s.lat >= CALI_BOX.south && s.lat <= CALI_BOX.north && s.lng >= CALI_BOX.west && s.lng <= CALI_BOX.east;
+const hasCoords = (s: Site) => Number.isFinite(s.lat) && Number.isFinite(s.lng) && !!s.lat && !!s.lng;
 
+/** Id de mapa en la nube (estilo propio). Sin él se usa el estilo base de Google. */
+const MAP_ID = import.meta.env.VITE_GOOGLE_MAP_ID || 'DEMO_MAP_ID';
+
+/** Color de un token (`--primary`…) como cadena válida para trazos de Google Maps. */
+const tokenColor = (name: string, fallback: string) => {
+    if (typeof window === 'undefined') return fallback;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value ? `hsl(${value})` : fallback;
+};
+
+function fitToSites(map: google.maps.Map, sites: Site[]) {
+    const valid = sites.filter(hasCoords);
+    const core = valid.filter(isInCali);
+    const list = core.length > 0 ? core : valid;
+
+    if (list.length === 0) {
+        map.setCenter(DEFAULT_CENTER);
+        map.setZoom(DEFAULT_ZOOM);
+        return;
+    }
+    if (list.length === 1) {
+        map.panTo({ lat: list[0].lat, lng: list[0].lng });
+        map.setZoom(15);
+        return;
+    }
+    const bounds = new google.maps.LatLngBounds();
+    list.forEach((s) => bounds.extend({ lat: s.lat, lng: s.lng }));
+    map.fitBounds(bounds, { top: 84, bottom: 72, left: 40, right: 40 });
+    google.maps.event.addListenerOnce(map, 'idle', () => {
+        if ((map.getZoom() ?? 0) > 16) map.setZoom(16);
+    });
+}
+
+/** Pin de marca: gota con el ícono de la categoría; el color sale de los tokens `--cat-*`. */
+const Pin = ({ color, Icon, number, active = false }: { color: string; Icon: LucideIcon; number?: number; active?: boolean }) => (
+    <div
+        className={cn(
+            'relative h-[47px] w-[38px] origin-bottom cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105',
+            active && '-translate-y-1 scale-110'
+        )}
+        style={{ color }}
+    >
+        <svg width="38" height="47" viewBox="-1 -1 36 45" className="absolute inset-0 drop-shadow-md" aria-hidden="true">
+            <path
+                d="M17 0C7.6 0 0 7.6 0 17c0 12.75 17 25.5 17 25.5S34 29.75 34 17C34 7.6 26.4 0 17 0Z"
+                fill="currentColor"
+                stroke="hsl(var(--card))"
+                strokeWidth="1.5"
+            />
+        </svg>
+        <span
+            className={cn(
+                'absolute left-1/2 top-[6px] grid h-[26px] w-[26px] -translate-x-1/2 place-items-center rounded-full bg-card',
+                active && 'ring-2 ring-warm'
+            )}
+        >
+            {number ? (
+                <span className="text-label font-bold tabular-nums">{number}</span>
+            ) : (
+                <Icon className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+            )}
+        </span>
+    </div>
+);
+
+const clusterElement = (count: number) => {
+    const size = count < 10 ? 40 : count < 50 ? 46 : 52;
+    const el = document.createElement('div');
+    el.className =
+        'grid place-items-center rounded-full border-2 border-card bg-ink text-ink-foreground shadow-md text-label font-bold tabular-nums cursor-pointer';
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.textContent = String(count);
+    return el;
+};
+
+/** Marcadores agrupados: a escala ciudad se ven burbujas con el conteo; al acercar aparecen los pines. */
+const ClusteredMarkers = ({ sites, language, onPick }: { sites: Site[]; language: 'es' | 'en'; onPick: (site: Site) => void }) => {
+    const map = useMap();
+    const markerLib = useMapsLibrary('marker');
+    const onPickRef = useRef(onPick);
+    onPickRef.current = onPick;
+
+    const sitesKey = sites.map((s) => s.id).join('|');
+
+    useEffect(() => {
+        if (!map || !markerLib) return;
+
+        const markers = sites.filter(hasCoords).map((site) => {
+            const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+            const content = document.createElement('div');
+            content.innerHTML = renderToStaticMarkup(<Pin color={meta.color} Icon={meta.icon} />);
+            const marker = new markerLib.AdvancedMarkerElement({
+                position: { lat: site.lat, lng: site.lng },
+                content,
+                title: site.nombre,
+                gmpClickable: true,
+                zIndex: 20,
+            });
+            marker.addListener('click', () => onPickRef.current(site));
+            return marker;
+        });
+
+        const clusterer = new MarkerClusterer({
+            map,
+            markers,
+            algorithm: new SuperClusterAlgorithm({ radius: 64, maxZoom: 15 }),
+            renderer: {
+                render: ({ count, position }) =>
+                    new markerLib.AdvancedMarkerElement({
+                        position,
+                        content: clusterElement(count),
+                        zIndex: 10 + count,
+                        title: `${count}`,
+                    }),
+            },
+        });
+
+        return () => {
+            clusterer.clearMarkers();
+            clusterer.setMap(null);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [map, markerLib, sitesKey, language]);
+
+    return null;
+};
 
 const MapLegend = ({ language }: { language: 'es' | 'en' }) => {
     const [isOpen, setIsOpen] = useState(false);
 
-    // Simplificamos las categorías para la leyenda
-    const categories = [
-        { label: language === 'es' ? 'Parques y Naturaleza' : 'Parks & Nature', color: '#10B981', icon: '🌳' },
-        { label: language === 'es' ? 'Museos y Cultura' : 'Museums & Culture', color: '#3B82F6', icon: '🏛️' },
-        { label: language === 'es' ? 'Arte y Teatro' : 'Art & Theater', color: '#8B5CF6', icon: '🎨' },
-        { label: language === 'es' ? 'Salsa y Música' : 'Salsa & Music', color: '#E11D48', icon: '💃' },
-        { label: language === 'es' ? 'Gastronomía' : 'Gastronomy', color: '#F97316', icon: '🍽️' },
-        { label: language === 'es' ? 'Deportes y Recreación' : 'Sports & Recreation', color: '#06B6D4', icon: '🏟️' },
-        { label: language === 'es' ? 'Institucional' : 'Institutional', color: '#64748B', icon: '🏫' },
-        { label: language === 'es' ? 'Sitios Históricos / Otros' : 'Historic / Other', color: '#F59E0B', icon: '⛪' },
-    ];
-
     return (
-        <div className="absolute bottom-6 left-3 z-[40] pointer-events-auto flex flex-col items-start gap-2">
+        <div className="pointer-events-auto absolute bottom-4 left-3 z-[10] flex flex-col items-start gap-2">
             {isOpen && (
-                <Card className="w-52 shadow-xl border-none bg-background/95 backdrop-blur animate-in slide-in-from-bottom-2 fade-in mb-2">
-                    <CardHeader className="p-3 pb-2 border-b">
-                        <CardTitle className="text-xs font-bold flex items-center justify-between">
-                            {language === 'es' ? 'Leyenda del Mapa' : 'Map Legend'}
-                            <Info className="h-3 w-3 text-muted-foreground" />
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-3 space-y-2.5">
-                        {categories.map((cat, i) => (
-                            <div key={i} className="flex items-center gap-2.5 text-xs">
-                                <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow-sm bg-background border border-border">
-                                    {cat.icon}
-                                </div>
-                                <div className="flex-1">
-                                    <span className="font-medium block leading-none">{cat.label}</span>
-                                    <div className="h-0.5 w-full mt-1 rounded-full opacity-60" style={{ backgroundColor: cat.color }}></div>
-                                </div>
-                            </div>
-                        ))}
-                    </CardContent>
+                <Card className="w-60 border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2" role="region" aria-label={language === 'es' ? 'Leyenda del mapa' : 'Map legend'}>
+                    <p className="type-overline mb-2 text-muted-foreground">{language === 'es' ? 'Categorías' : 'Categories'}</p>
+                    <ul className="space-y-1.5">
+                        {CATEGORIES.map((cat) => {
+                            const Icon = cat.icon;
+                            return (
+                                <li key={cat.key} className="flex items-center gap-2.5 text-label">
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-card" style={{ backgroundColor: cat.color }}>
+                                        <Icon className="h-4 w-4" aria-hidden="true" />
+                                    </span>
+                                    <span className="min-w-0 flex-1 truncate">{language === 'es' ? cat.es : cat.en}</span>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 </Card>
             )}
             <Button
-                variant="secondary"
-                size="sm"
-                className={cn(
-                    "shadow-lg text-xs font-semibold h-9 transition-all border border-muted",
-                    isOpen ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-background/90 hover:bg-background"
-                )}
-                onClick={() => setIsOpen(!isOpen)}
+                variant={isOpen ? 'default' : 'secondary'}
+                className="rounded-full border shadow-md"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen((v) => !v)}
             >
-                <Info className="h-4 w-4 mr-1.5" />
-                {isOpen ? (language === 'es' ? 'Ocultar Leyenda' : 'Hide Legend') : (language === 'es' ? 'Ver Leyenda' : 'Show Legend')}
+                <Info className="h-4 w-4" aria-hidden="true" />
+                {isOpen ? (language === 'es' ? 'Ocultar leyenda' : 'Hide legend') : language === 'es' ? 'Leyenda' : 'Legend'}
             </Button>
         </div>
     );
 };
 
-const CustomPin = ({ color, icon, number, active = false }: { color: string, icon: string, number?: number, active?: boolean }) => (
-    <div className={cn(
-        "relative group cursor-pointer transform origin-bottom transition-all duration-300 hover:scale-110 hover:-translate-y-1",
-        active && "scale-110 -translate-y-1"
-    )}>
-        {active && <div className="absolute -inset-2 rounded-full bg-orange-300/35 blur-md" />}
-        <div className="absolute top-[34px] left-1/2 -translate-x-1/2 w-3 h-1.5 bg-black/20 rounded-full blur-[1px]"></div>
-        <svg width="38" height="47" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" className="relative drop-shadow-lg transition-opacity">
-            <path d="M17 0C7.61116 0 0 7.61116 0 17C0 29.75 17 42.5 17 42.5C17 42.5 34 29.75 34 17C34 7.61116 26.3888 0 17 0Z" fill={color} />
-            <circle cx="17" cy="17" r="13" fill="white" fillOpacity={active ? "0.72" : "0.48"} />
-            <circle cx="17" cy="17" r="15" stroke="white" strokeWidth="1.5" strokeOpacity="0.9" />
-        </svg>
-        <div className="absolute top-0 left-0 w-[38px] h-[38px] flex items-center justify-center text-[18px] leading-none select-none pointer-events-none" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.16)' }}>
-            {number ? <span className={cn("text-sm font-black", active ? "text-orange-950" : "text-white")}>{number}</span> : icon}
+const UserLocationMarker = ({ position }: { position: google.maps.LatLngLiteral }) => (
+    <AdvancedMarker position={position} zIndex={100}>
+        <div className="relative flex items-center justify-center">
+            <div className="z-10 box-border h-4 w-4 rounded-full border-2 border-card bg-info shadow-md" />
+            <div className="absolute h-8 w-8 animate-ping rounded-full bg-info opacity-40" />
         </div>
-    </div>
+    </AdvancedMarker>
 );
 
-const UserLocationMarker = ({ position }: { position: google.maps.LatLngLiteral }) => {
-    return (
-        <AdvancedMarker position={position} zIndex={100} className="custom-marker-host">
-            <div className="relative flex items-center justify-center">
-                <div className="w-4 h-4 bg-blue-500 rounded-full border-[2px] border-white shadow-md z-10 box-border"></div>
-                <div className="absolute w-8 h-8 bg-blue-500 rounded-full animate-ping opacity-75"></div>
-            </div>
-        </AdvancedMarker>
-    );
-};
-
-const RoutePolyline = ({ points, color = "#FF0000", dashed = false }: { points: google.maps.LatLngLiteral[], color?: string, dashed?: boolean }) => {
+const RoutePolyline = ({ points, color, dashed = false }: { points: google.maps.LatLngLiteral[]; color: string; dashed?: boolean }) => {
     const map = useMap();
     const lineRef = useRef<google.maps.Polyline | null>(null);
 
-    // Init
     useEffect(() => {
         if (!map) return;
-
         const line = new google.maps.Polyline({
             path: points,
             geodesic: true,
             strokeColor: color,
-            strokeOpacity: dashed ? 0 : 0.8,
+            strokeOpacity: dashed ? 0 : 0.85,
             strokeWeight: 4,
-            icons: dashed ? [{
-                icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3, strokeColor: color },
-                offset: '0',
-                repeat: '15px'
-            }] : undefined,
-            map: map
+            icons: dashed
+                ? [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3, strokeColor: color }, offset: '0', repeat: '15px' }]
+                : undefined,
+            map,
         });
         lineRef.current = line;
-
-        return () => {
-            line.setMap(null);
-        };
+        return () => line.setMap(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, color, dashed]);
 
-    // Update path
     useEffect(() => {
-        if (lineRef.current) {
-            lineRef.current.setPath(points);
-        }
+        lineRef.current?.setPath(points);
     }, [points]);
 
     return null;
@@ -168,95 +253,75 @@ const MapContent = ({
     language,
     activeRoute,
     activeRouteStep,
-    plannedRoutePoints
+    plannedRoutePoints,
 }: {
-    sites: Site[],
-    onSelect: (s: Site) => void,
-    userPos: google.maps.LatLngLiteral | null,
-    language: 'es' | 'en',
-    activeRoute?: Ruta | null,
-    plannedRoutePoints?: Site[],
-    activeRouteStep?: number
+    sites: Site[];
+    onSelect: (s: Site) => void;
+    userPos: google.maps.LatLngLiteral | null;
+    language: 'es' | 'en';
+    activeRoute?: Ruta | null;
+    plannedRoutePoints?: Site[];
+    activeRouteStep?: number;
 }) => {
     const map = useMap();
     const [previewSite, setPreviewSite] = useState<Site | null>(null);
+    const sitesKey = sites.map((s) => s.id).join('|');
 
-    const activePath = React.useMemo(() => {
+    const activePath = useMemo(() => {
         if (!activeRoute) return [];
-        // Sort sites by order in activeRoute.puntos
         return activeRoute.puntos
-            .map(id => sites.find(s => s.id === id))
+            .map((id) => sites.find((s) => s.id === id))
             .filter((s): s is Site => !!s)
-            .map(s => ({ lat: s.lat, lng: s.lng }));
+            .map((s) => ({ lat: s.lat, lng: s.lng }));
     }, [activeRoute, sites]);
 
-    const plannedPath = React.useMemo(() => {
-        if (!plannedRoutePoints) return [];
-        return plannedRoutePoints.map(s => ({ lat: s.lat, lng: s.lng }));
-    }, [plannedRoutePoints]);
-
+    const plannedPath = useMemo(() => (plannedRoutePoints ? plannedRoutePoints.map((s) => ({ lat: s.lat, lng: s.lng })) : []), [plannedRoutePoints]);
 
     useEffect(() => {
         if (!map || sites.length === 0) return;
 
-        // If active route and step exist, center on that step's point instead of fitting bounds
         if (activeRoute && activeRouteStep !== undefined) {
-            const currentPointId = activeRoute.puntos[activeRouteStep];
-            const currentSite = sites.find(s => s.id === currentPointId);
+            const currentSite = sites.find((s) => s.id === activeRoute.puntos[activeRouteStep]);
             if (currentSite && currentSite.lat && currentSite.lng) {
                 map.panTo({ lat: currentSite.lat, lng: currentSite.lng });
                 map.setZoom(16);
                 return;
             }
         }
+        fitToSites(map, sites);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [map, sitesKey, activeRoute, activeRouteStep]);
 
-        // Auto-fit bounds logic
-        const bounds = new google.maps.LatLngBounds();
-        let hasPoints = false;
-        sites.forEach(site => {
-            if (site.lat && site.lng) {
-                bounds.extend({ lat: site.lat, lng: site.lng });
-                hasPoints = true;
-            }
-        });
-
-        if (hasPoints && !bounds.isEmpty()) {
-            map.fitBounds(bounds, 50);
-        }
-    }, [map, sites.length, activeRoute, activeRouteStep]); // Re-fit when list or step changes
+    const routeColor = tokenColor('--success', '#1f8a5b');
+    const plannedColor = tokenColor('--info', '#2563eb');
+    const primaryColor = 'hsl(var(--primary))';
 
     return (
         <>
-            {sites.map((site) => {
-                const type = getTranslated(site, 'tipo', language) as string;
-                const icon = getCategoryIcon(type);
-                let color = getCategoryColor(type);
-
-                let number: number | undefined;
-                let isActiveStop = false;
-                if (activeRoute) {
+            {activeRoute ? (
+                sites.filter(hasCoords).map((site) => {
                     const idx = activeRoute.puntos.indexOf(site.id);
-                    if (idx !== -1) {
-                        number = idx + 1;
-                        isActiveStop = idx === activeRouteStep;
-                        const routePalette = ['#fb923c', '#10b981', '#0ea5e9', '#8b5cf6', '#ec4899', '#eab308'];
-                        color = routePalette[idx % routePalette.length];
-                    }
-                }
-
-                return (
-                    <AdvancedMarker
-                        key={site.id}
-                        position={{ lat: site.lat, lng: site.lng }}
-                        onClick={() => setPreviewSite(site)}
-                        title={site.nombre}
-                        zIndex={20}
-                        className="custom-marker-host"
-                    >
-                        <CustomPin color={color} icon={icon} number={number} active={isActiveStop} />
-                    </AdvancedMarker>
-                );
-            })}
+                    const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+                    return (
+                        <AdvancedMarker
+                            key={site.id}
+                            position={{ lat: site.lat, lng: site.lng }}
+                            onClick={() => setPreviewSite(site)}
+                            title={site.nombre}
+                            zIndex={20}
+                        >
+                            <Pin
+                                color={idx !== -1 ? primaryColor : meta.color}
+                                Icon={meta.icon}
+                                number={idx !== -1 ? idx + 1 : undefined}
+                                active={idx !== -1 && idx === activeRouteStep}
+                            />
+                        </AdvancedMarker>
+                    );
+                })
+            ) : (
+                <ClusteredMarkers sites={sites} language={language} onPick={setPreviewSite} />
+            )}
 
             {userPos && <UserLocationMarker position={userPos} />}
 
@@ -265,44 +330,98 @@ const MapContent = ({
                     position={{ lat: previewSite.lat, lng: previewSite.lng }}
                     onCloseClick={() => setPreviewSite(null)}
                     pixelOffset={[0, -42]}
-                    headerContent={
-                        <div className="font-bold text-sm text-foreground flex items-center pr-4">
-                            {getTranslated(previewSite, 'nombre', language)}
-                        </div>
-                    }
+                    headerContent={<div className="flex items-center pr-4 text-label font-bold text-foreground">{getTranslated(previewSite, 'nombre', language)}</div>}
                 >
                     <div className="min-w-[200px] max-w-[240px] p-0 font-sans">
-                        <div className="relative w-full h-24 mb-2 rounded-md overflow-hidden bg-muted">
+                        <div className="relative mb-2 h-24 w-full overflow-hidden rounded-lg bg-muted">
                             <LazyImage
                                 src={getSiteImage(previewSite, activeRoute || undefined)}
                                 alt={previewSite.nombre}
                                 textFallback={previewSite.nombre}
-                                className="w-full h-full object-cover"
+                                className="h-full w-full object-cover"
                             />
-                            <Badge className="absolute top-1 right-1 text-[10px] px-1.5 h-5 backdrop-blur-sm bg-black/50 text-white border-none">
-                                ⭐ {previewSite.rating}
-                            </Badge>
+                            {!!previewSite.rating && (
+                                <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-caption font-semibold text-ink-foreground">
+                                    <Star className="h-3 w-3 fill-current text-gold" aria-hidden="true" />
+                                    {previewSite.rating}
+                                </span>
+                            )}
                         </div>
-                        <p className="text-xs text-secondary-foreground line-clamp-2 mb-3 leading-relaxed">
+                        <p className="mb-3 line-clamp-2 text-caption leading-relaxed text-muted-foreground">
                             {getTranslated(previewSite, 'descripcion', language)}
                         </p>
                         <Button
                             size="sm"
-                            className="w-full h-8 text-xs font-semibold shadow-sm"
+                            className="w-full"
                             onClick={() => {
                                 onSelect(previewSite);
                                 setPreviewSite(null);
                             }}
                         >
-                            {language === 'es' ? 'Ver Detalles Completos' : 'See Full Details'}
+                            {language === 'es' ? 'Ver detalles' : 'See details'}
                         </Button>
                     </div>
                 </InfoWindow>
             )}
 
-            {activePath.length > 1 && <RoutePolyline points={activePath} color="#10b981" dashed />}
-            {plannedPath.length > 1 && <RoutePolyline points={plannedPath} color="#3b82f6" dashed />}
+            {activePath.length > 1 && <RoutePolyline points={activePath} color={routeColor} dashed />}
+            {plannedPath.length > 1 && <RoutePolyline points={plannedPath} color={plannedColor} dashed />}
         </>
+    );
+};
+
+/** Quita tildes y mayúsculas para buscar por nombre sin importar cómo se escriba. */
+const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const MapSearch = ({ sites, onPick, language }: { sites: Site[]; onPick: (site: Site) => void; language: 'es' | 'en' }) => {
+    const [query, setQuery] = useState('');
+    const matches = useMemo(() => {
+        const q = normalize(query.trim());
+        if (q.length < 2) return [];
+        return sites.filter((s) => normalize(s.nombre).includes(q)).slice(0, 6);
+    }, [query, sites]);
+
+    return (
+        <div className="pointer-events-auto relative min-w-0 flex-1 md:max-w-sm" role="search">
+            <Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+                aria-label={language === 'es' ? 'Buscar un lugar en el mapa' : 'Search a place on the map'}
+                placeholder={language === 'es' ? 'Buscar un lugar' : 'Search a place'}
+                className="h-11 w-full rounded-full border bg-card pl-10 pr-4 text-body shadow-md placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            {query.trim().length >= 2 && (
+                <ul className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border bg-popover p-1 shadow-lg">
+                    {matches.length === 0 && (
+                        <li className="px-3 py-3 text-label text-muted-foreground">{language === 'es' ? 'Sin resultados' : 'No results'}</li>
+                    )}
+                    {matches.map((site) => {
+                        const meta = getCategoryMeta(getTranslated(site, 'tipo', language) as string);
+                        const Icon = meta.icon;
+                        return (
+                            <li key={site.id}>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setQuery('');
+                                        onPick(site);
+                                    }}
+                                    className="flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-xl px-3 text-left text-label hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-card" style={{ backgroundColor: meta.color }}>
+                                        <Icon className="h-4 w-4" aria-hidden="true" />
+                                    </span>
+                                    <span className="truncate">{site.nombre}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </div>
     );
 };
 
@@ -315,8 +434,8 @@ const MapWrapper = (props: MapaGoogleProps) => {
     const watchIdRef = useRef<number | null>(null);
     const [showFilterPanel, setShowFilterPanel] = useState(false);
     const isFirstLocationUpdate = useRef(true);
+    const es = language === 'es';
 
-    // Cleanup geolocation on unmount
     useEffect(() => {
         return () => {
             if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
@@ -336,7 +455,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
         }
 
         if (!navigator.geolocation) {
-            toast.error("Geolocation is not supported by this browser.");
+            toast.error(es ? 'Tu navegador no permite usar la ubicación.' : 'Geolocation is not supported by this browser.');
             return;
         }
 
@@ -352,40 +471,40 @@ const MapWrapper = (props: MapaGoogleProps) => {
 
                 if (map) {
                     map.panTo(newPos);
-
                     if (isFirstLocationUpdate.current) {
                         isFirstLocationUpdate.current = false;
-
                         let targetZoom = 17;
                         if (accuracy > 2000) targetZoom = 12;
                         else if (accuracy > 1000) targetZoom = 13;
                         else if (accuracy > 500) targetZoom = 14;
                         else if (accuracy > 100) targetZoom = 15;
-
                         map.setZoom(targetZoom);
                     }
                 }
             },
             (error) => {
-                console.error("Geolocation error:", error);
+                console.error('Geolocation error:', error);
                 setLocating(false);
-                let msg = "No se pudo obtener la ubicación.";
-                if (error.code === 1) msg = "Permiso de ubicación denegado. Actívalo en tu navegador.";
-                if (error.code === 2) msg = "Ubicación no disponible. Verifica tu GPS.";
-                if (error.code === 3) msg = "Tiempo de espera agotado.";
+                let msg = 'No se pudo obtener la ubicación.';
+                if (error.code === 1) msg = 'Permiso de ubicación denegado. Actívalo en tu navegador.';
+                if (error.code === 2) msg = 'Ubicación no disponible. Verifica tu GPS.';
+                if (error.code === 3) msg = 'Tiempo de espera agotado.';
                 toast.error(msg);
             },
             { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
         );
     };
 
+    const filtersActive = props.selectedCategories.length > 0 || (props.minRating && props.minRating > 0) || props.showAccessibilityOnly;
+    const iconButton = 'h-11 w-11 rounded-full border bg-card p-0 text-foreground shadow-md hover:bg-muted';
+
     return (
-        <div className="group relative h-full overflow-hidden rounded-b-xl font-sans">
+        <div className="relative h-full overflow-hidden font-sans">
             {props.isLoading && (
-                <div className="absolute inset-0 z-[500] bg-background/50 backdrop-blur-sm flex items-center justify-center">
+                <div className="absolute inset-0 z-[500] flex items-center justify-center bg-background/60 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-2">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm font-medium text-foreground">{t('loading') || 'Cargando mapa...'}</p>
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+                        <p className="text-label font-medium">{t('loading') || 'Cargando mapa...'}</p>
                     </div>
                 </div>
             )}
@@ -393,9 +512,9 @@ const MapWrapper = (props: MapaGoogleProps) => {
             <Map
                 defaultCenter={DEFAULT_CENTER}
                 defaultZoom={DEFAULT_ZOOM}
-                mapId="DEMO_MAP_ID"
-                gestureHandling={'greedy'}
-                disableDefaultUI={true}
+                mapId={MAP_ID}
+                gestureHandling="greedy"
+                disableDefaultUI
                 fullscreenControl={false}
                 className="h-full w-full"
             >
@@ -410,61 +529,23 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 />
             </Map>
 
-            {/* UI Overlay */}
-            <div className="absolute inset-0 z-[10] pointer-events-none p-3">
-                <div className="absolute top-3 left-3 pointer-events-auto flex flex-col gap-2 items-start">
-                    <Badge variant="secondary" className="shadow-md bg-background/90 backdrop-blur border-none px-3 py-1.5 text-sm font-medium flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-primary" />
-                        <span className="hidden xs:inline">{t('mappedSites', { count: props.sites.length })}</span>
-                        <span className="xs:hidden font-bold">{props.sites.length}</span>
-                    </Badge>
-                    {locating && gpsAccuracy !== null && (
-                        <div className="flex flex-col gap-1 items-start animate-in slide-in-from-left-2">
-                            <Badge variant={gpsAccuracy > 100 ? (gpsAccuracy > 1000 ? "destructive" : "secondary") : "default"} className="shadow-md backdrop-blur border-none px-3 py-1 text-xs font-medium flex items-center gap-1.5">
-                                <Navigation className="h-3 w-3" />
-                                <span className="hidden xs:inline">GPS: ±{gpsAccuracy}m</span>
-                            </Badge>
-                            {gpsAccuracy > 1000 && (
-                                <Badge variant="outline" className="bg-background/90 text-[10px] text-muted-foreground border-none shadow-sm px-2 py-0.5">
-                                    {language === 'es' ? "Ubicación aprox." : "Approx location"}
-                                </Badge>
-                            )}
-                        </div>
-                    )}
-                </div>
+            {/* Controles */}
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-[10] flex flex-col gap-2">
+                <div className="flex items-start gap-2">
+                    <MapSearch sites={props.sites} onPick={props.onSelect} language={language} />
 
-                <div className="absolute top-3 right-3 flex flex-col items-end gap-2 pointer-events-auto">
-                    {props.isFiltered && (
-                        <Button onClick={props.onResetFilter} size="sm" variant="secondary" className="shadow-md h-10 w-auto px-3 rounded-full md:rounded-md bg-background/90 text-primary border border-primary/20">
-                            <X className="h-4 w-4 mr-1" />
-                            <span className="text-xs font-semibold">{t('showAll')}</span>
-                        </Button>
-                    )}
-
-                    <Button
-                        onClick={toggleLocation}
-                        size="sm"
-                        className={cn(
-                            "shadow-md transition-all h-10 w-10 p-0 md:h-9 md:w-auto md:px-3 rounded-full md:rounded-md",
-                            locating ? "bg-blue-600 animate-pulse text-white border-blue-500" : "bg-background/90 text-foreground hover:bg-background"
-                        )}
-                        variant={locating ? 'default' : 'outline'}
-                    >
-                        {locating ? <Loader2 className="h-5 w-5 md:h-4 md:w-4 animate-spin md:mr-2" /> : <Navigation className="h-5 w-5 md:h-4 md:w-4 md:mr-2" />}
-                        <span className="hidden md:inline">{locating ? t('locating') : t('myLocation')}</span>
-                    </Button>
-
-                    <div className="relative">
+                    <div className="pointer-events-auto relative ml-auto shrink-0">
                         <Button
-                            variant={props.selectedCategories.length > 0 ? "default" : "secondary"}
-                            size="sm"
-                            className={cn("bg-background/95 backdrop-blur shadow-lg h-10 w-10 p-0 md:h-10 md:w-auto md:px-4 rounded-full md:rounded-xl border border-border/50 text-foreground hover:bg-background/80")}
-                            onClick={() => setShowFilterPanel(s => !s)}
+                            variant="secondary"
+                            aria-label={es ? 'Filtros' : 'Filters'}
+                            aria-expanded={showFilterPanel}
+                            className={cn(iconButton, 'relative md:w-auto md:px-4', filtersActive && 'border-primary')}
+                            onClick={() => setShowFilterPanel((s) => !s)}
                         >
-                            <Filter className="h-5 w-5 md:h-4 md:w-4 md:mr-2 text-primary" />
-                            <span className="hidden md:inline font-semibold">{language === 'es' ? 'Filtros' : 'Filters'}</span>
+                            <Filter className="h-5 w-5 text-primary" aria-hidden="true" />
+                            <span className="hidden font-semibold md:inline">{es ? 'Filtros' : 'Filters'}</span>
                             {props.selectedCategories.length > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground md:static md:ml-1.5 ring-2 ring-white">
+                                <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-bold text-primary-foreground ring-2 ring-card">
                                     {props.selectedCategories.length}
                                 </span>
                             )}
@@ -472,80 +553,133 @@ const MapWrapper = (props: MapaGoogleProps) => {
 
                         {showFilterPanel && (
                             <>
-                            {/* Fondo para cerrar en móvil (la hoja inferior cubre parte de la pantalla). */}
-                            <div className="fixed inset-0 z-[999] bg-black/40 md:hidden" onClick={() => setShowFilterPanel(false)} aria-hidden />
-                            {/* Móvil: hoja inferior a lo ancho; escritorio: dropdown anclado al botón. */}
-                            <Card className="fixed inset-x-0 bottom-0 z-[1000] w-full max-h-[78vh] rounded-t-2xl shadow-2xl border-border/50 bg-card/95 backdrop-blur animate-in fade-in slide-in-from-bottom-4 overflow-hidden md:absolute md:inset-x-auto md:bottom-auto md:top-full md:right-0 md:mt-3 md:w-64 md:max-h-none md:rounded-2xl md:slide-in-from-top-2">
-                                <div className="p-3 border-b bg-muted/20 flex items-center justify-between w-full">
-                                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2 m-0">
-                                        <Filter className="h-4 w-4 text-primary" />
-                                        {language === 'es' ? 'Filtros' : 'Filters'}
-                                    </h3>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full bg-background shadow-sm border hover:bg-muted flex-shrink-0" onClick={() => setShowFilterPanel(false)}><X className="h-3.5 w-3.5" /></Button>
-                                </div>
-                                <div className="p-0 flex flex-col">
-                                    <ScrollArea className="h-[36vh] p-2 md:h-[200px]">
-                                        <div className="space-y-1">
-                                            {props.allCategories.map(cat => (
-                                                <label key={cat} className="flex items-center gap-2 p-2 hover:bg-muted/50 rounded-md cursor-pointer text-sm">
-                                                    <input type="checkbox" className="rounded border-gray-300" checked={props.selectedCategories.includes(cat)} onChange={(e) => props.onCategoryChange(cat, e.target.checked)} />
-                                                    <span className="flex-1 truncate flex items-center gap-1.5">
-                                                        <span>{getCategoryIcon(cat)}</span>
-                                                        <span>{cat}</span>
-                                                    </span>
-                                                </label>
-                                            ))}
+                                <div className="fixed inset-0 z-overlay bg-ink/50 md:hidden" onClick={() => setShowFilterPanel(false)} aria-hidden="true" />
+                                <Card
+                                    role="dialog"
+                                    aria-label={es ? 'Filtros' : 'Filters'}
+                                    className="fixed inset-x-0 bottom-0 z-modal flex max-h-[78dvh] w-full flex-col overflow-hidden rounded-b-none rounded-t-3xl border bg-popover shadow-lg animate-in fade-in slide-in-from-bottom-4 md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:max-h-none md:w-72 md:rounded-2xl"
+                                >
+                                    <div className="flex items-center justify-between border-b px-4 py-3">
+                                        <h3 className="flex items-center gap-2 text-heading">
+                                            <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
+                                            {es ? 'Filtros' : 'Filters'}
+                                        </h3>
+                                        <Button variant="ghost" size="icon" className="rounded-full" aria-label={es ? 'Cerrar' : 'Close'} onClick={() => setShowFilterPanel(false)}>
+                                            <X className="h-4 w-4" aria-hidden="true" />
+                                        </Button>
+                                    </div>
+
+                                    <ScrollArea className="h-[36dvh] px-2 py-2 md:h-[220px]">
+                                        <div className="space-y-0.5">
+                                            {props.allCategories.map((cat) => {
+                                                const meta = getCategoryMeta(cat);
+                                                const Icon = meta.icon;
+                                                return (
+                                                    <label key={cat} className="flex min-h-[2.75rem] cursor-pointer items-center gap-2.5 rounded-xl px-2 text-label hover:bg-muted">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="h-4 w-4 accent-[hsl(var(--primary))]"
+                                                            checked={props.selectedCategories.includes(cat)}
+                                                            onChange={(e) => props.onCategoryChange(cat, e.target.checked)}
+                                                        />
+                                                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-card" style={{ backgroundColor: meta.color }}>
+                                                            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                                                        </span>
+                                                        <span className="flex-1 truncate">{cat}</span>
+                                                    </label>
+                                                );
+                                            })}
                                         </div>
                                     </ScrollArea>
 
-                                    <div className="p-3 pb-5 border-t space-y-3 bg-muted/10">
-                                        <div className="space-y-1.5">
-                                            <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
-                                                {language === 'es' ? 'Calificación Mínima' : 'Min Rating'}
-                                                <span className="text-primary font-bold">{props.minRating && props.minRating > 0 ? props.minRating : ''}</span>
-                                            </label>
-                                            <div className="flex gap-1 justify-between px-1">
-                                                {[1, 2, 3, 4, 5].map(star => (
-                                                    <Button
+                                    <div className="space-y-3 border-t px-4 py-3 pb-5">
+                                        <div>
+                                            <p className="mb-1 flex items-center justify-between text-label font-semibold text-muted-foreground">
+                                                {es ? 'Calificación mínima' : 'Minimum rating'}
+                                                <span className="text-primary">{props.minRating && props.minRating > 0 ? props.minRating : ''}</span>
+                                            </p>
+                                            <div className="flex gap-1">
+                                                {[1, 2, 3, 4, 5].map((star) => (
+                                                    <button
                                                         key={star}
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className={cn("h-6 w-6 hover:bg-transparent p-0", star <= (props.minRating || 0) ? "text-yellow-500" : "text-muted-foreground/30")}
+                                                        type="button"
+                                                        aria-label={`${star} ${es ? 'estrellas' : 'stars'}`}
+                                                        aria-pressed={star <= (props.minRating || 0)}
+                                                        className={cn(
+                                                            'grid h-11 w-11 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                            star <= (props.minRating || 0) ? 'text-gold' : 'text-muted-foreground/40'
+                                                        )}
                                                         onClick={() => props.onRatingChange?.(props.minRating === star ? 0 : star)}
                                                     >
-                                                        <Star className={cn("h-5 w-5", star <= (props.minRating || 0) && "fill-current")} />
-                                                    </Button>
+                                                        <Star className={cn('h-5 w-5', star <= (props.minRating || 0) && 'fill-current')} aria-hidden="true" />
+                                                    </button>
                                                 ))}
                                             </div>
                                         </div>
-                                        <div className="flex items-center justify-between">
-                                            <label className="text-xs font-semibold text-muted-foreground flex items-center gap-2">
-                                                {language === 'es' ? 'Solo Accesibles' : 'Accessible Only'}
-                                            </label>
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="text-label font-semibold text-muted-foreground">{es ? 'Solo accesibles' : 'Accessible only'}</span>
                                             <Switch
+                                                aria-label={es ? 'Solo accesibles' : 'Accessible only'}
                                                 checked={props.showAccessibilityOnly || false}
                                                 onChange={(e) => props.onAccessibilityChange?.(e.target.checked)}
-                                                className="scale-75 origin-right"
                                             />
                                         </div>
+                                        {filtersActive && (
+                                            <Button variant="ghost" className="w-full text-muted-foreground" onClick={props.onClearCategories}>
+                                                {t('clearFilters')}
+                                            </Button>
+                                        )}
                                     </div>
-
-                                    {(props.selectedCategories.length > 0 || (props.minRating && props.minRating > 0) || props.showAccessibilityOnly) && (
-                                        <div className="p-2 border-t bg-muted/20">
-                                            <Button variant="ghost" size="sm" className="w-full h-7 text-xs text-muted-foreground hover:text-destructive" onClick={props.onClearCategories}>{t('clearFilters')}</Button>
-                                        </div>
-                                    )}
-                                </div>
-                            </Card>
+                                </Card>
                             </>
                         )}
                     </div>
                 </div>
+
+                <div className="flex items-start justify-between gap-2">
+                    <div className="pointer-events-auto flex flex-col items-start gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-label font-medium shadow-md">
+                            <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                            {t('mappedSites', { count: props.sites.length })}
+                        </span>
+                        {locating && gpsAccuracy !== null && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-caption font-medium shadow-md">
+                                <Navigation className="h-3 w-3 text-info" aria-hidden="true" />
+                                GPS ±{gpsAccuracy} m{gpsAccuracy > 1000 ? (es ? ' · ubicación aprox.' : ' · approx.') : ''}
+                            </span>
+                        )}
+                    </div>
+
+                    <div className="pointer-events-auto flex flex-col items-end gap-2">
+                        {props.isFiltered && (
+                            <Button onClick={props.onResetFilter} variant="secondary" className="rounded-full border border-primary/30 px-4 shadow-md">
+                                <X className="h-4 w-4" aria-hidden="true" />
+                                {t('showAll')}
+                            </Button>
+                        )}
+                        <Button
+                            onClick={toggleLocation}
+                            variant={locating ? 'default' : 'secondary'}
+                            aria-label={locating ? t('locating') : t('myLocation')}
+                            aria-pressed={locating}
+                            className={cn(iconButton, locating && 'border-primary bg-primary text-primary-foreground hover:bg-primary/90')}
+                        >
+                            {locating ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Navigation className="h-5 w-5" aria-hidden="true" />}
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            aria-label={es ? 'Ver todo Cali' : 'See all of Cali'}
+                            title={es ? 'Ver todo' : 'See all'}
+                            className={iconButton}
+                            onClick={() => map && fitToSites(map, props.sites)}
+                        >
+                            <Maximize className="h-5 w-5" aria-hidden="true" />
+                        </Button>
+                    </div>
+                </div>
             </div>
 
-            {/* Map Legend */}
             {!props.activeRoute && <MapLegend language={language} />}
-
         </div>
     );
 };
@@ -553,14 +687,10 @@ const MapWrapper = (props: MapaGoogleProps) => {
 export default function MapaGoogle(props: MapaGoogleProps) {
     const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-    // useEffect(() => {
-    //      console.log("MapaGoogle mounted. API Key present:", !!API_KEY);
-    // }, [API_KEY]);
-
     if (!API_KEY) {
         return (
-            <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed bg-muted">
-                <div className="text-center p-6 space-y-4">
+            <div className="flex h-full items-center justify-center bg-muted">
+                <div className="space-y-4 p-6 text-center">
                     <AlertTriangle className="mx-auto h-10 w-10 text-warning" aria-hidden="true" />
                     <h3 className="text-heading">El mapa no está disponible por ahora</h3>
                     <p className="mx-auto max-w-sm text-center text-label text-muted-foreground">
