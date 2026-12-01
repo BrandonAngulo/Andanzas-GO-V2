@@ -13,6 +13,7 @@ import { Site, Evento, Ruta, ActivePanelType } from './types';
 import { cn } from './lib/utils';
 import Sidebar from "./components/layout/Sidebar";
 import BottomNav from "./components/layout/BottomNav";
+import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs";
 
 import MapaGoogle from "./components/map/MapaGoogle";
 import ExplorarPanel from "./components/panels/ExplorarPanel";
@@ -422,8 +423,7 @@ export default function App() {
         if (bellButton && !bellButton.contains(event.target as Node)) setShowNotifications(false);
       }
       if (accessibilityMenuRef.current && !accessibilityMenuRef.current.contains(event.target as Node)) {
-        const accessibilityButton = document.getElementById('accessibility-button');
-        if (accessibilityButton && !accessibilityButton.contains(event.target as Node)) setShowAccessibilityMenu(false);
+        setShowAccessibilityMenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -642,20 +642,18 @@ export default function App() {
 
       {/* Header */}
       <header className={cn("z-[1000] mx-auto w-full flex-shrink-0 pt-[env(safe-area-inset-top)] transition-all duration-300 md:max-w-[100rem] md:px-4 md:pt-3", activeGuidedRoute && "hidden")}>
-        <div className="glass-panel flex w-full items-center gap-1.5 border-b px-2 py-1.5 shadow-sm sm:gap-2 sm:px-3 md:gap-2.5 md:rounded-xl md:border md:px-3.5 md:py-2 md:shadow-md">
-          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full md:h-10 md:w-10" aria-label={t('openMenu')} onClick={() => setOpenMenu(true)}><Menu className="h-5 w-5" /></Button>
+        <div className="flex w-full items-center gap-1 border-b bg-card px-2 py-1 sm:gap-2 sm:px-3 md:gap-3 md:rounded-2xl md:border md:px-3.5 md:py-2 md:shadow-sm">
+          <Button variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label={t('openMenu')} onClick={() => setOpenMenu(true)}><Menu className="h-5 w-5" /></Button>
           <div className="mr-1 flex shrink-0 items-center gap-2 md:mr-2"><Logo /></div>
 
-          <nav className="hidden md:flex items-center gap-1 bg-muted/50 p-1 rounded-full border border-black/5 dark:border-white/5" aria-label="Main Navigation">
+          <nav className="hidden items-center gap-1 rounded-full border bg-muted/60 p-1 md:flex" aria-label="Navegación principal">
             {[
-              { id: 'mapa', label: 'nav.map' },
-              { id: 'explorar', label: 'nav.explore' },
-              { id: 'rutas', label: 'nav.routes' },
-              { id: 'eventos', label: 'nav.events' },
-              { id: 'juegos', label: 'nav.games' },
-              { id: 'paquesepas', label: 'nav.aprende' }
+              { id: 'mapa', label: 'nav.map', active: activePanel === 'mapa' },
+              { id: 'explorar', label: 'nav.discover', active: DISCOVER_PANELS.includes(activePanel) },
+              { id: 'rutas', label: 'nav.routes', active: activePanel === 'rutas' },
+              { id: 'juegos', label: 'nav.games', active: activePanel === 'juegos' },
             ].map(item => (
-              <Button key={item.id} size="sm" className="rounded-full px-4 whitespace-nowrap" variant={activePanel === item.id ? "default" : "ghost"} onClick={() => setActivePanel(item.id as any)}>{t(item.label)}</Button>
+              <Button key={item.id} size="sm" className="rounded-full px-4" variant={item.active ? 'default' : 'ghost'} aria-current={item.active ? 'page' : undefined} onClick={() => setActivePanel(item.id as any)}>{t(item.label)}</Button>
             ))}
           </nav>
 
@@ -664,11 +662,11 @@ export default function App() {
           {/* Search Bar */}
           <div className="hidden md:flex items-center gap-2 w-[300px] lg:w-[360px]" role="search">
             <div className="relative w-full group">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+              <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
                 aria-label="Buscar lugares"
                 placeholder={t('searchPlaceholder')}
-                className="pl-9 rounded-full bg-muted/50 border-transparent focus:bg-background focus:border-primary/50 transition-all shadow-none"
+                className="rounded-full bg-muted pl-9 border-transparent shadow-none focus-visible:bg-card"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -698,18 +696,7 @@ export default function App() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 rounded-full hover:bg-muted sm:hidden"
-              aria-label={language === 'es' ? 'Compartir Andanzas GO' : 'Share Andanzas GO'}
-              title={language === 'es' ? 'Compartir' : 'Share'}
-              onClick={handleShare}
-            >
-              <Share2 className="h-4 w-4" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:hidden"
+              className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:hidden"
               aria-label={language === 'es' ? 'Abrir ayuda de emergencia' : 'Open emergency help'}
               title={language === 'es' ? 'Ayuda de emergencia' : 'Emergency help'}
               onClick={() => handleShowSOS(true)}
@@ -718,9 +705,9 @@ export default function App() {
             </Button>
 
             <div className="relative" ref={notificationsRef}>
-              <Button id="notifications-bell" variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-muted md:h-10 md:w-10" aria-label={language === 'es' ? 'Notificaciones' : 'Notifications'} onClick={() => handleShowNotifications(!showNotifications)}>
+              <Button id="notifications-bell" variant="ghost" size="icon" className="rounded-full" aria-label={language === 'es' ? 'Notificaciones' : 'Notifications'} onClick={() => handleShowNotifications(!showNotifications)}>
                 <Bell className="h-5 w-5" />
-                {unreadCount > 0 && <div className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-orange-500 border border-background" />}
+                {unreadCount > 0 && <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-warm" />}
               </Button>
               {showNotifications && <NotificationsPanel 
                   notifications={notifications} 
@@ -776,13 +763,10 @@ export default function App() {
             </div>
 
             <div className="relative" ref={accessibilityMenuRef}>
-              <Button id="accessibility-button" variant="ghost" size="icon" className="hidden h-9 w-9 rounded-full hover:bg-muted sm:inline-flex md:h-10 md:w-10" aria-label={language === 'es' ? 'Accesibilidad y ajustes visuales' : 'Accessibility and display settings'} onClick={() => handleShowAccessibilityMenu(!showAccessibilityMenu)}>
-                <Settings2 className="h-5 w-5 md:h-6 md:w-6" />
-              </Button>
               {showAccessibilityMenu && <AccessibilityMenu settings={accessibilitySettings} onSettingsChange={setAccessibilitySettings} onReset={() => setAccessibilitySettings(defaultAccessibilitySettings)} />}
             </div>
 
-            <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("h-9 w-9 overflow-hidden rounded-full p-0 hover:bg-muted md:h-10 md:w-10", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
+            <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("overflow-hidden rounded-full p-0", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
               {isAuthenticated ? (
                 <UserAvatar userProfile={userProfile} className="w-full h-full" />
               ) : (
@@ -795,14 +779,14 @@ export default function App() {
 
       <main ref={mainRef} id="main-content" tabIndex={-1} className={cn("mx-auto w-full max-w-[100rem] flex-1 min-h-0 px-0 pb-[calc(4.6rem+env(safe-area-inset-bottom))] pt-1.5 focus:outline-none md:px-4 md:pb-3 md:pt-3", "gap-2 md:gap-4")}>
         <section className="relative h-full flex flex-col min-h-0 w-full">
-          <Card className="flex h-full flex-col overflow-hidden rounded-none border-none bg-card/80 shadow-none ring-1 ring-black/5 backdrop-blur-sm dark:ring-white/10 md:rounded-xl md:shadow-medium">
+          <Card className="flex h-full flex-col overflow-hidden rounded-none border-0 shadow-none md:rounded-2xl md:border md:shadow-sm">
             <CardHeader className={cn(
-              "flex min-h-[3rem] flex-row items-center justify-between border-b bg-muted/30 px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
+              "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
             )}>
-              <CardTitle className="flex min-w-0 items-center gap-1.5 text-base text-foreground/80 md:gap-2 md:text-lg">
+              <CardTitle className="flex min-w-0 items-center gap-1.5 text-heading md:gap-2">
                 {activePanel !== 'mapa' && (
-                  <Button type="button" size="icon" variant="ghost" className="-ml-2 h-9 w-9 shrink-0 rounded-full md:-ml-3 md:h-10 md:w-10" aria-label="Volver al panel anterior" title="Volver" onClick={() => window.history.back()}>
+                  <Button type="button" size="icon" variant="ghost" className="-ml-2 shrink-0 rounded-full" aria-label="Volver al panel anterior" title="Volver" onClick={() => window.history.back()}>
                     <ArrowLeft className="h-5 w-5" />
                   </Button>
                 )}
@@ -812,8 +796,9 @@ export default function App() {
                   return <InfoHint size="sm" title={help.title} label={help.title} body={help.body} />;
                 })()}
               </CardTitle>
-              {activePanel === "mapa" && <Button variant="default" size="sm" onClick={startNewRoute} className="h-9 shrink-0 rounded-full px-3 text-xs shadow-lg shadow-primary/20 md:text-sm"><Route className="mr-1 h-4 w-4" /><span className="hidden min-[390px]:inline">{language === 'es' ? 'Vivir / Crear Ruta' : 'Live / Create Route'}</span><span className="min-[390px]:hidden">{language === 'es' ? 'Crear ruta' : 'Create'}</span></Button>}
+              {activePanel === "mapa" && <Button variant="default" size="sm" onClick={startNewRoute} className="shrink-0 rounded-full px-4"><Route className="mr-1 h-4 w-4" /><span className="hidden min-[390px]:inline">{language === 'es' ? 'Vivir / Crear Ruta' : 'Live / Create Route'}</span><span className="min-[390px]:hidden">{language === 'es' ? 'Crear ruta' : 'Create'}</span></Button>}
             </CardHeader>
+            {DISCOVER_PANELS.includes(activePanel) && <DiscoverTabs activePanel={activePanel} onChange={setActivePanel} />}
             <CardContent className="ui-density-balanced relative min-h-0 flex-1 overflow-hidden p-0">
               {/* PANELS */}
               {activePanel === 'mapa' && (
@@ -939,7 +924,7 @@ export default function App() {
       {/* Menus / Modals */}
       <Sheet open={openMenu} onOpenChange={setOpenMenu} side="left">
         <SheetContent className="w-[18rem] p-0 sm:w-[19rem]" showCloseButton={false}>
-          <Sidebar onNavigate={(k) => { if (k === 'diccionario' && !isAuthenticated) { setAuthDialogOpen(true); } else { setActivePanel(k as any); } setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} />
+          <Sidebar onNavigate={(k) => { if (k === 'diccionario' && !isAuthenticated) { setAuthDialogOpen(true); } else { setActivePanel(k as any); } setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} />
         </SheetContent>
       </Sheet>
 

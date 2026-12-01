@@ -1,12 +1,18 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Solo las tarjetas que se pueden pulsar reaccionan al puntero (antes todas lo hacían). */
+  interactive?: boolean;
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, interactive = false, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:shadow-md',
+        'rounded-2xl border bg-card text-card-foreground shadow-sm',
+        interactive && 'cursor-pointer transition-shadow duration-200 hover:shadow-md',
         className
       )}
       {...props}
@@ -24,7 +30,7 @@ CardHeader.displayName = 'CardHeader';
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('font-bold leading-none tracking-tight', className)} {...props} />
+    <h3 ref={ref} className={cn('text-heading', className)} {...props} />
   )
 );
 CardTitle.displayName = 'CardTitle';

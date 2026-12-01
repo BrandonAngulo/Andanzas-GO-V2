@@ -21,12 +21,13 @@ const es = {
     // Header
     openMenu: "Abrir menú",
     nav: {
+        discover: "Descubrir",
         map: "Mapa",
         explore: "Sitios",
         routes: "Rutas",
         news: "Noticias",
         events: "Eventos",
-        games: "Entretenimiento",
+        games: "Jugar",
         aprende: "Aprende",
     },
     searchPlaceholder: "Buscar museos, teatros, murales…",
@@ -211,7 +212,7 @@ const es = {
     // Bottom Nav
     bottomNav: {
         map: "Mapa",
-        explore: "Sitios",
+        explore: "Descubrir",
         routes: "Rutas",
         games: "Jugar",
         favs: "Favs",

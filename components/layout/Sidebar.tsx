@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { Compass, TrendingUp, Calendar, Heart, Star, Route, User, Info, HelpCircle, LogOut, Wand2, X, ScrollText, Settings, BookOpen, ShieldAlert, Handshake, Gamepad2 } from 'lucide-react';
+import { Heart, Star, User, Info, HelpCircle, LogOut, X, Settings, BookOpen, ShieldAlert, Handshake, Share2, Accessibility } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ActivePanelType } from '../../types';
 import { ScrollArea } from '../ui/scroll-area';
@@ -15,120 +14,101 @@ interface SidebarProps {
   activePanel: ActivePanelType;
   onOpenSupport?: () => void;
   onOpenAlliances?: () => void;
+  onShare?: () => void;
+  onOpenAccessibility?: () => void;
   showDictionary?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onOpenSupport, onOpenAlliances, showDictionary = false }) => {
-  const { t } = useI18n();
-  const { logout, isAuthenticated, user } = useAuth();
+const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="type-overline px-3 pb-1 pt-4 text-muted-foreground">{children}</p>
+);
+
+/**
+ * Menú lateral. Los cinco destinos principales (Mapa, Descubrir, Rutas, Jugar, Perfil) viven en la
+ * navegación; aquí solo hay lo que no cabe allí, en tres grupos: tu espacio, ayuda y ajustes, y Andanzas.
+ */
+const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onOpenSupport, onOpenAlliances, onShare, onOpenAccessibility, showDictionary = false }) => {
+  const { t, language } = useI18n();
+  const es = language === 'es';
+  const { logout, isAuthenticated } = useAuth();
   const { userProfile } = useUserData();
+  const canAdmin = userProfile?.role === 'admin' || userProfile?.role === 'editor';
 
-  const handleLogout = async () => {
-    await logout();
-  };
+  const rowClass = (active: boolean) =>
+    cn(
+      'flex min-h-[2.75rem] w-full items-center gap-3 rounded-xl px-3 text-left text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      active ? 'bg-accent text-primary' : 'text-foreground hover:bg-muted'
+    );
 
-  const Item = ({ id, icon: Icon, label }: { id: ActivePanelType, icon: React.ElementType, label: string }) => {
-    const isActive = activePanel === id;
+  const Item = ({ id, icon: Icon, label }: { id: ActivePanelType; icon: React.ElementType; label: string }) => {
+    const active = activePanel === id;
     return (
-      <button
-        onClick={() => onNavigate(id)}
-        className={cn(
-          "group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-all duration-200",
-          isActive
-            ? "bg-primary/10 text-primary font-semibold shadow-sm"
-            : "hover:bg-muted/80 text-foreground/80 hover:text-foreground"
-        )}
-      >
-        <Icon className={cn("h-4 w-4 transition-colors", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+      <button type="button" onClick={() => onNavigate(id)} aria-current={active ? 'page' : undefined} className={rowClass(active)}>
+        <Icon className={cn('h-5 w-5', active ? 'text-primary' : 'text-muted-foreground')} aria-hidden="true" />
         {label}
       </button>
     );
   };
 
+  const Action = ({ icon: Icon, label, onClick }: { icon: React.ElementType; label: string; onClick?: () => void }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        onClick?.();
+      }}
+      className={rowClass(false)}
+    >
+      <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+      {label}
+    </button>
+  );
+
   return (
-    <div className="flex flex-col h-full bg-background/50 backdrop-blur-sm">
-      <div className="flex flex-shrink-0 items-center justify-between border-b bg-background/30 px-4 py-3">
-        <h3 className="font-semibold tracking-tight">{t('menu')}</h3>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={onClose}>
-          <X className="h-4 w-4" />
+    <div className="flex h-full flex-col bg-card">
+      <div className="flex shrink-0 items-center justify-between border-b px-4 py-3">
+        <h3 className="text-heading">{t('menu')}</h3>
+        <Button variant="ghost" size="icon" className="rounded-full" onClick={onClose} aria-label={es ? 'Cerrar menú' : 'Close menu'}>
+          <X className="h-5 w-5" />
         </Button>
       </div>
+
       <ScrollArea className="flex-1">
         <div className="space-y-0.5 p-2.5">
-          <div className="text-xs font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider opacity-70">
-            Explorar
-          </div>
-          <Item id="mapa" icon={Compass} label={t('panelTitles.mapa')} />
-          <Item id="explorar" icon={TrendingUp} label={t('panelTitles.explorar')} />
-          <Item id="eventos" icon={Calendar} label={t('panelTitles.eventos')} />
-          <Item id="juegos" icon={Gamepad2} label={t('panelTitles.juegos')} />
-          <Item id="paquesepas" icon={BookOpen} label={"Pa' que sepás"} />
-          {showDictionary && <Item id="diccionario" icon={BookOpen} label={t('panelTitles.diccionario')} />}
-          <Item id="noticias" icon={ScrollText} label={t('panelTitles.noticias')} />
-
-          <div className="my-2 border-t border-border/40 mx-2" />
-          <div className="text-xs font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider opacity-70">
-            Personal
-          </div>
-          <Item id="rutas" icon={Route} label={t('panelTitles.rutas')} />
+          <GroupLabel>{es ? 'Tu espacio' : 'Your space'}</GroupLabel>
+          <Item id="perfil" icon={User} label={t('panelTitles.perfil')} />
           <Item id="favoritos" icon={Heart} label={t('panelTitles.favoritos')} />
           <Item id="reseñas" icon={Star} label={t('panelTitles.reseñas')} />
-          <Item id="perfil" icon={User} label={t('panelTitles.perfil')} />
+          {showDictionary && <Item id="diccionario" icon={BookOpen} label={t('panelTitles.diccionario')} />}
 
-          <div className="my-2 border-t border-border/40 mx-2" />
-          <div className="text-xs font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider opacity-70">
-            App
-          </div>
-          <Item id="tendencias" icon={TrendingUp} label={import.meta.env.VITE_ENABLE_MOCK_DATA === 'false' ? 'Recomendados' : t('panelTitles.tendencias')} />
+          <GroupLabel>{es ? 'Ayuda y ajustes' : 'Help & settings'}</GroupLabel>
           <Item id="configuracion" icon={Settings} label={t('panelTitles.configuracion')} />
+          {onOpenAccessibility && <Action icon={Accessibility} label={es ? 'Accesibilidad e idioma' : 'Accessibility & language'} onClick={onOpenAccessibility} />}
           <Item id="soporte" icon={HelpCircle} label={t('panelTitles.soporte')} />
+          {onShare && <Action icon={Share2} label={es ? 'Compartir Andanzas GO' : 'Share Andanzas GO'} onClick={onShare} />}
+
+          <GroupLabel>Andanzas</GroupLabel>
           <Item id="sobre" icon={Info} label={t('panelTitles.sobre') || 'Sobre Andanzas GO'} />
-          {onOpenAlliances && (
-            <button
-              onClick={() => { onOpenAlliances(); onClose(); }}
-              className="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-semibold text-emerald-600 transition-all duration-200 hover:bg-emerald-500/10 dark:text-emerald-400"
-            >
-              <Handshake className="h-4 w-4 transition-colors" />
-              Alianzas
-            </button>
-          )}
-          {onOpenSupport && (
-            <button
-              onClick={() => { onOpenSupport(); onClose(); }}
-              className="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-semibold text-pink-600 transition-all duration-200 hover:bg-pink-500/10 dark:text-pink-400"
-            >
-              <Heart className="h-4 w-4 fill-current transition-colors" />
-              Apóyanos
-            </button>
-          )}
-          {((userProfile?.role === 'admin' || userProfile?.role === 'editor') || user?.email?.trim().toLowerCase() === 'gruesobrandon@gmail.com' || userProfile?.email?.trim().toLowerCase() === 'gruesobrandon@gmail.com') && (
+          {onOpenAlliances && <Action icon={Handshake} label={es ? 'Alianzas' : 'Partners'} onClick={onOpenAlliances} />}
+          {onOpenSupport && <Action icon={Heart} label={es ? 'Apóyanos' : 'Support us'} onClick={onOpenSupport} />}
+
+          {canAdmin && (
             <>
-              <div className="my-2 border-t border-border/40 mx-2" />
-              <div className="text-xs font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider opacity-70">
-                Administración
-              </div>
+              <GroupLabel>{es ? 'Administración' : 'Administration'}</GroupLabel>
               <Item id="admin" icon={ShieldAlert} label="Panel Admin" />
             </>
           )}
         </div>
       </ScrollArea>
 
-      <div className="mt-auto border-t bg-background/50 p-3 backdrop-blur-sm">
+      <div className="mt-auto border-t p-3">
         {isAuthenticated ? (
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 rounded-xl"
-            onClick={handleLogout}
-          >
-            <LogOut className="h-4 w-4 mr-2" /> {t('logOutButton')}
+          <Button variant="ghost" className="w-full justify-start gap-2 text-destructive hover:bg-destructive/10" onClick={() => logout()}>
+            <LogOut className="h-4 w-4" aria-hidden="true" /> {t('logOutButton')}
           </Button>
         ) : (
-          <Button
-            variant="default"
-            className="w-full justify-start shadow-md rounded-xl"
-            onClick={() => onNavigate('perfil')}
-          >
-            <User className="h-4 w-4 mr-2" /> {t('loginTitle') || "Iniciar Sesión"}
+          <Button className="w-full justify-start gap-2" onClick={() => onNavigate('perfil')}>
+            <User className="h-4 w-4" aria-hidden="true" /> {t('loginTitle') || 'Iniciar sesión'}
           </Button>
         )}
       </div>

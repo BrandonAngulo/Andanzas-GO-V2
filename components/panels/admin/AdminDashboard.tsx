@@ -276,8 +276,8 @@ const AdminDashboard: React.FC = () => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState<'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda'>('overview');
     const [showIntroModal, setShowIntroModal] = useState(false);
-    const isAdmin = userProfile?.role === 'admin' || userProfile?.email?.trim().toLowerCase() === 'gruesobrandon@gmail.com';
-    const hasManagementAccess = isAdmin || userProfile?.role === 'editor' || user?.email?.trim().toLowerCase() === 'gruesobrandon@gmail.com';
+    const isAdmin = userProfile?.role === 'admin';
+    const hasManagementAccess = isAdmin || userProfile?.role === 'editor';
 
     useEffect(() => {
         if (hasManagementAccess && userProfile && userProfile.admin_tutorial_version !== ADMIN_TUTORIAL_VERSION) {
@@ -459,7 +459,7 @@ const AdminDashboard: React.FC = () => {
                     >
                         <ShieldAlert className="w-4 h-4 mr-2" /> Legal y Moderación
                     </Button>
-                    {(userProfile?.role === 'admin' || userProfile?.email?.trim().toLowerCase() === 'gruesobrandon@gmail.com') && (
+                    {userProfile?.role === 'admin' && (
                         <Button 
                             variant={activeTab === 'usuarios' ? 'default' : 'outline'} 
                             onClick={() => setActiveTab('usuarios')}
