@@ -219,13 +219,6 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
             compact
             panelKey="eventos"
             defaultImage="/images/banners/unified/eventos-v2.webp"
-            gradientClass="from-orange-50/95 via-orange-50/70 to-transparent dark:from-slate-900/95 dark:via-slate-900/70 dark:to-transparent"
-            icon={
-                <div className="bg-orange-600 p-2.5 rounded-2xl shadow-md text-white">
-                    <Calendar className="h-6 w-6" />
-                </div>
-            }
-            titleClassName="text-2xl font-extrabold tracking-tight text-orange-950 dark:text-orange-50 sm:text-3xl md:text-4xl"
             defaultTitle={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'}
             defaultSubtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explora lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'}
         />

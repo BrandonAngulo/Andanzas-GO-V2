@@ -129,13 +129,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                 <PanelBanner
                     panelKey="juegos"
                     defaultImage="/images/banners/unified/entretenimiento-v2.webp"
-                    gradientClass="from-purple-50/95 via-purple-50/70 to-transparent dark:from-slate-900/95 dark:via-slate-900/70 dark:to-transparent"
-                    icon={
-                        <div className="bg-purple-600 p-2.5 rounded-2xl shadow-md text-white">
-                            <Gamepad2 className="h-6 w-6" />
-                        </div>
-                    }
-                    titleClassName="text-2xl font-black tracking-tight text-purple-950 dark:text-purple-50 md:text-3xl"
                     defaultTitle="Jugar"
                     defaultSubtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento."
                     marginClass="mx-0"

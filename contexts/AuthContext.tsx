@@ -34,11 +34,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    authService.getSession().then((session) => {
-      setSession(session);
-      setSessionUser(session?.user ?? null);
-      setLoading(false);
-    });
+    // Si Supabase tarda o falla (red lenta, sesión vencida), la app no debe quedarse en blanco:
+    // se muestra como sin sesión y se actualiza cuando la respuesta llegue.
+    const giveUp = window.setTimeout(() => setLoading(false), 4000);
+    authService
+      .getSession()
+      .then((session) => {
+        setSession(session);
+        setSessionUser(session?.user ?? null);
+      })
+      .catch((error) => console.error('No se pudo leer la sesión:', error))
+      .finally(() => {
+        window.clearTimeout(giveUp);
+        setLoading(false);
+      });
 
     const { data: { subscription } } = authService.onAuthStateChange((_event, session) => {
       setSession(session);

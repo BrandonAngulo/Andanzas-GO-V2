@@ -81,10 +81,13 @@ export const PanelBanner: React.FC<PanelBannerProps> = ({
                 />
             </div>
 
-            <div className={cn('relative z-10 max-w-xl', compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7')}>
-                <h2 className="text-balance text-title text-ink-foreground sm:text-display">{title}</h2>
-                <p className="mt-2 text-body text-ink-foreground/80">{subtitle}</p>
-                {children && <div className="mt-4">{children}</div>}
+            <div className={cn('relative z-10', compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7')}>
+                <div className="max-w-xl">
+                    <h2 className="text-balance text-title text-ink-foreground sm:text-display">{title}</h2>
+                    <p className="mt-2 text-body text-ink-foreground/80">{subtitle}</p>
+                </div>
+                {/* El contenido interno (p. ej. categorías) usa todo el ancho, no el del texto. */}
+                {children && <div className="mt-4 w-full">{children}</div>}
             </div>
 
             {andiMessage && (
