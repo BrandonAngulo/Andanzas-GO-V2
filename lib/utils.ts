@@ -1,6 +1,20 @@
+import { clsx, type ClassValue } from 'clsx';
+import { extendTailwindMerge } from 'tailwind-merge';
 
-export function cn(...inputs: (string | undefined | null | false)[]): string {
-  return inputs.filter(Boolean).join(' ');
+// tailwind-merge necesita conocer las utilidades propias del sistema de diseño
+// (tailwind.config.js) para no confundir `text-caption` (tamaño) con un color.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      'font-size': [{ text: ['display', 'title', 'heading', 'body', 'label', 'caption'] }],
+      z: [{ z: ['nav', 'header', 'overlay', 'modal', 'toast'] }],
+    },
+  },
+});
+
+/** Une clases y resuelve conflictos de Tailwind: la última gana (p. ej. `p-2` + `p-4` → `p-4`). */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
 }
 
 // FIX: Add 'extends object' constraint to generic type T to ensure 'item' can be used with the 'in' operator.

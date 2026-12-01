@@ -72,6 +72,15 @@ import { useRouteNavigation } from './hooks/useRouteNavigation';
 import { useTheme } from './hooks/useTheme';
 import { useFeatures } from './contexts/FeatureContext';
 
+// Guía viva del sistema de diseño (/sistema): solo en desarrollo, con VITE_ENABLE_STYLEGUIDE=true
+// o en previews de rama de Vercel (host con "-git-", salvo el alias de main). Nunca llega a usuarios.
+const StyleGuide = React.lazy(() => import('./components/system/StyleGuide'));
+const isStyleGuideEnabled = () => {
+  if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_STYLEGUIDE === 'true') return true;
+  const host = window.location.hostname;
+  return host.includes('-git-') && !host.includes('-git-main-');
+};
+
 // Helpers
 const parseHash = () => {
   const h = (window.location.hash || "").replace(/^#/, "");
@@ -117,6 +126,13 @@ export default function App() {
   if (path === '/privacy') return <PrivacyPolicy />;
   if (path === '/terms') return <TermsOfService />;
   if (path === '/auth/confirmed') return <EmailConfirmationPage />;
+  if (path === '/sistema' && isStyleGuideEnabled()) {
+    return (
+      <React.Suspense fallback={null}>
+        <StyleGuide />
+      </React.Suspense>
+    );
+  }
 
   const { t, language } = useI18n();
   const { getHelp } = useHelpContent();

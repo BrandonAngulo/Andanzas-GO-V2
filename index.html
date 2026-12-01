@@ -16,18 +16,32 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Andanzas GO | Rutas y experiencias culturales en Cali" />
   <meta name="twitter:description" content="Descubre rutas, lugares, eventos, contenidos y juegos para explorar la cultura y la memoria de Cali." />
-  <meta name="theme-color" content="#1eb866" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Andanzas GO" />
-  <link rel="apple-touch-icon" href="/pwa-icon-192.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
 
-  <!-- Google Fonts: Outfit & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Aplica el tema antes del primer pintado: evita el destello claro en modo oscuro.
+       Debe mantenerse alineado con hooks/useTheme.ts (misma clave y mismos colores). -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('andanzas_theme') || 'light';
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var r = document.documentElement;
+        if (dark) r.classList.add('dark');
+        r.style.colorScheme = dark ? 'dark' : 'light';
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', dark ? '#0B1419' : '#FAF8F5');
+      } catch (e) { /* almacenamiento bloqueado: se queda en claro */ }
+    })();
+  </script>
 
   <link rel="stylesheet" href="/index.css">
 </head>

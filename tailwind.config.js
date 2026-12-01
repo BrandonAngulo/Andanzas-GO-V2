@@ -1,40 +1,122 @@
+import tailwindcssAnimate from 'tailwindcss-animate';
+
+// Helper: color de token con soporte de opacidad (bg-primary/20).
+const token = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+const pair = (name) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) });
+
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: 'class',
     content: [
-        "./index.html",
-        "./App.tsx",
-        "./index.tsx",
-        "./components/**/*.{js,ts,jsx,tsx}",
-        "./views/**/*.{js,ts,jsx,tsx}",
-        "./src/**/*.{js,ts,jsx,tsx}"
+        './index.html',
+        './App.tsx',
+        './index.tsx',
+        './constants.ts',
+        './components/**/*.{js,ts,jsx,tsx}',
+        './lib/**/*.{js,ts,jsx,tsx}',
+        './hooks/**/*.{js,ts,jsx,tsx}',
+        './contexts/**/*.{js,ts,jsx,tsx}',
+        './services/**/*.{js,ts,jsx,tsx}',
+        './data/**/*.{js,ts,jsx,tsx}',
+        './i18n/**/*.{js,ts,jsx,tsx}',
     ],
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                heading: ['Outfit', 'sans-serif'],
+                sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
+                heading: ['"Outfit Variable"', 'Outfit', '"Inter Variable"', 'sans-serif'],
             },
+
+            // Escala tipográfica semántica. Sustituye a los text-[Npx] sueltos:
+            // ningún texto de lectura baja de 12px (caption).
+            fontSize: {
+                display: ['2.25rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '700' }],
+                title: ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.015em', fontWeight: '700' }],
+                heading: ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' }],
+                body: ['1rem', { lineHeight: '1.5' }],
+                label: ['0.875rem', { lineHeight: '1.35', fontWeight: '500' }],
+                caption: ['0.75rem', { lineHeight: '1.4' }],
+            },
+
+            // Fuentes variables exponen todos los pesos; antes 800/900 se renderizaban
+            // como 700 (solo se cargaban 600/700). Se mantiene ese aspecto explícitamente
+            // para que migrar de fuentes no engrose 285 usos de font-black.
+            fontWeight: {
+                extrabold: '700',
+                black: '700',
+            },
+
             colors: {
-                border: 'hsl(var(--border))',
-                input: 'hsl(var(--input))',
-                ring: 'hsl(var(--ring))',
-                background: 'hsl(var(--background))',
-                foreground: 'hsl(var(--foreground))',
-                primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
-                secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
-                destructive: { DEFAULT: 'hsl(var(--destructive))', foreground: 'hsl(var(--destructive-foreground))' },
-                muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
-                accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
-                popover: { DEFAULT: 'hsl(var(--popover))', foreground: 'hsl(var(--popover-foreground))' },
-                card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+                border: token('border'),
+                input: token('input'),
+                ring: token('ring'),
+                background: token('background'),
+                foreground: token('foreground'),
+                primary: pair('primary'),
+                secondary: pair('secondary'),
+                destructive: pair('destructive'),
+                muted: pair('muted'),
+                accent: pair('accent'),
+                popover: pair('popover'),
+                card: pair('card'),
+
+                // Marca extendida
+                ink: pair('ink'),
+                paper: token('paper'),
+                warm: pair('warm'),
+                gold: pair('gold'),
+
+                // Estados
+                success: { DEFAULT: token('success'), foreground: token('success-foreground'), soft: token('success-soft') },
+                warning: { DEFAULT: token('warning'), foreground: token('warning-foreground'), soft: token('warning-soft'), ink: token('warning-ink') },
+                info: { DEFAULT: token('info'), foreground: token('info-foreground'), soft: token('info-soft') },
+
+                // Categorías de sitios (mapa, chips y leyenda comparten este set)
+                cat: {
+                    parques: token('cat-parques'),
+                    museos: token('cat-museos'),
+                    bibliotecas: token('cat-bibliotecas'),
+                    arte: token('cat-arte'),
+                    musica: token('cat-musica'),
+                    gastronomia: token('cat-gastronomia'),
+                    deportes: token('cat-deportes'),
+                    historia: token('cat-historia'),
+                    institucional: token('cat-institucional'),
+                },
             },
+
+            // Escala de radios: sm 8 · md 12 · lg 16 · xl 20 · 2xl 24 · 3xl 32.
+            // (antes md/sm dependían de --radius y xl/2xl eran los valores por defecto de Tailwind)
             borderRadius: {
-                lg: 'var(--radius)',
-                md: 'calc(var(--radius) - 2px)',
-                sm: 'calc(var(--radius) - 4px)',
+                sm: '0.5rem',
+                md: '0.75rem',
+                lg: '1rem',
+                xl: '1.25rem',
+                '2xl': '1.5rem',
+                '3xl': '2rem',
+            },
+
+            // Tres niveles de elevación, tintados con la tinta de marca (no negro puro).
+            // xl y 2xl se pliegan a lg para no tener sombras “flotantes” sueltas.
+            boxShadow: {
+                sm: '0 1px 2px 0 hsl(var(--shadow) / 0.06)',
+                DEFAULT: '0 1px 3px 0 hsl(var(--shadow) / 0.08), 0 1px 2px -1px hsl(var(--shadow) / 0.06)',
+                md: '0 2px 8px -2px hsl(var(--shadow) / 0.10), 0 1px 3px -1px hsl(var(--shadow) / 0.06)',
+                lg: '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
+                xl: '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
+                '2xl': '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
+                inner: 'inset 0 1px 2px 0 hsl(var(--shadow) / 0.06)',
+            },
+
+            // Capas con nombre (sustituye los z-[45]…z-[10050] ad hoc al migrar)
+            zIndex: {
+                nav: '40',
+                header: '45',
+                overlay: '60',
+                modal: '70',
+                toast: '90',
             },
         },
     },
-    plugins: [],
+    plugins: [tailwindcssAnimate],
 }

@@ -1,53 +1,145 @@
+/* Fuentes autoalojadas (variables). Sustituyen al <link> de Google Fonts: sin bloqueo de
+   render, funcionan offline (PWA) y cargan los pesos que realmente se usan. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/outfit/wght.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   SISTEMA DE DISEÑO ANDANZAS GO — tokens
+   Todos los colores son triplets HSL ("H S% L%") consumidos como hsl(var(--x)).
+   Se mantienen los nombres shadcn (primary, muted, card…) para que los componentes
+   existentes hereden la paleta nueva sin cambios. La guía viva está en /sistema.
+   Los pares texto/fondo se validan en AA con `npm run check:contrast`.
+   ========================================================================== */
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 224 71.4% 4.1%;
+    /* Superficies */
+    --background: 40 30% 97%;          /* papel cálido muy claro */
+    --foreground: 200 55% 11%;         /* tinta */
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 200 55% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 152 75% 35%;
+    --popover-foreground: 200 55% 11%;
+
+    /* Marca: verde Andi (oscurecido para cumplir AA con texto blanco) */
+    --primary: 158 85% 26%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 152 75% 35%;
+    --ring: 158 85% 26%;
+
+    /* Neutros */
+    --secondary: 40 20% 94%;
+    --secondary-foreground: 200 55% 11%;
+    --muted: 40 20% 94%;
+    --muted-foreground: 200 12% 36%;
+    --accent: 158 30% 92%;             /* hover/seleccion con tinte de marca */
+    --accent-foreground: 200 55% 11%;
+    --border: 40 15% 88%;
+    --input: 200 10% 55%;
+
+    /* Estado destructivo */
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Marca extendida */
+    --ink: 193 85% 16%;                /* verde-petróleo: navegación, héroes oscuros */
+    --ink-foreground: 40 30% 97%;
+    --paper: 41 47% 94%;               /* superficie cálida secundaria */
+    --warm: 28 92% 52%;                /* naranja: acento de viaje / acción secundaria */
+    --warm-foreground: 200 55% 11%;
+    --gold: 42 91% 58%;                /* dorado: solo recompensa y progreso */
+    --gold-foreground: 200 55% 11%;
+
+    /* Estados (independientes de la marca) */
+    --success: 150 65% 26%;
+    --success-foreground: 0 0% 100%;
+    --success-soft: 150 40% 92%;
+    --warning: 38 95% 50%;
+    --warning-foreground: 200 55% 11%;
+    --warning-soft: 45 100% 91%;
+    --warning-ink: 28 80% 26%;         /* texto sobre warning-soft */
+    --info: 205 85% 36%;
+    --info-foreground: 0 0% 100%;
+    --info-soft: 205 70% 93%;
+
+    /* Categorías de sitios: set categórico único para mapa, chips y leyenda */
+    --cat-parques: 150 55% 32%;
+    --cat-museos: 212 70% 42%;
+    --cat-bibliotecas: 236 45% 50%;
+    --cat-arte: 270 45% 50%;
+    --cat-musica: 345 70% 45%;
+    --cat-gastronomia: 22 85% 42%;
+    --cat-deportes: 188 80% 32%;
+    --cat-historia: 38 80% 36%;
+    --cat-institucional: 215 18% 40%;
+
+    /* Forma y elevación */
     --radius: 1rem;
+    --shadow: 200 50% 10%;             /* color base de las sombras (tinta, no negro) */
+
+    /* Accesibilidad: multiplicadores controlados por el menú de accesibilidad */
     --font-size-multiplier: 1;
     --line-height-multiplier: 1;
   }
 
   .dark {
-    --background: 224 25% 6%;
-    --foreground: 210 20% 98%;
-    --card: 224 20% 10%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 20% 9%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 152 75% 35%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 224 15% 15%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 224 15% 15%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 224 15% 18%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 224 15% 22%;
-    --input: 224 15% 16%;
-    --ring: 152 75% 35%;
+    --background: 200 40% 7%;
+    --foreground: 40 25% 95%;
+    --card: 200 32% 10%;
+    --card-foreground: 40 25% 95%;
+    --popover: 200 32% 11%;
+    --popover-foreground: 40 25% 95%;
+
+    /* En oscuro, marca y destructivo son tonos claros con texto oscuro encima:
+       cumplen AA tanto como fondo de botón como texto sobre la superficie. */
+    --primary: 154 62% 50%;
+    --primary-foreground: 200 55% 8%;
+    --ring: 154 62% 50%;
+
+    --secondary: 200 25% 14%;
+    --secondary-foreground: 40 25% 95%;
+    --muted: 200 25% 14%;
+    --muted-foreground: 200 12% 70%;
+    --accent: 200 25% 18%;
+    --accent-foreground: 40 25% 95%;
+    --border: 200 20% 20%;
+    --input: 200 12% 42%;
+
+    --destructive: 0 75% 66%;
+    --destructive-foreground: 200 55% 8%;
+
+    --ink: 193 60% 10%;
+    --ink-foreground: 40 25% 95%;
+    --paper: 200 25% 14%;
+    --warm: 28 92% 58%;
+    --warm-foreground: 200 55% 8%;
+    --gold: 42 91% 58%;
+    --gold-foreground: 200 55% 8%;
+
+    --success: 152 55% 50%;
+    --success-foreground: 200 55% 8%;
+    --success-soft: 150 30% 16%;
+    --warning: 40 95% 56%;
+    --warning-foreground: 200 55% 8%;
+    --warning-soft: 40 40% 16%;
+    --warning-ink: 42 90% 72%;
+    --info: 205 85% 62%;
+    --info-foreground: 200 55% 8%;
+    --info-soft: 205 40% 17%;
+
+    --cat-parques: 150 50% 52%;
+    --cat-museos: 212 75% 62%;
+    --cat-bibliotecas: 236 70% 72%;
+    --cat-arte: 270 65% 70%;
+    --cat-musica: 345 75% 64%;
+    --cat-gastronomia: 22 90% 60%;
+    --cat-deportes: 188 70% 50%;
+    --cat-historia: 40 80% 56%;
+    --cat-institucional: 215 20% 66%;
+
+    --shadow: 0 0% 0%;
   }
 
   html {
@@ -57,13 +149,15 @@
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: var(--line-height-multiplier);
+    font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* Base 1.5 (antes 1: el texto sin leading-* quedaba apretado). El ajuste de
+       accesibilidad sigue siendo 1 = neutro (0.9–1.5), aplicado como delta: 1.4–2.0. */
+    line-height: calc(1.5 + var(--line-height-multiplier) - 1);
     overscroll-behavior: none;
   }
 
   h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Outfit Variable', Outfit, 'Inter Variable', sans-serif !important;
   }
 }
 
@@ -84,6 +178,8 @@ button, a, input, select, textarea {
 
 html[data-grayscale="true"] { filter: grayscale(100%); }
 
+/* Alto contraste: sobrescribe tokens. Los tokens nuevos también se remapean para que
+   los componentes que los usen respeten el modo. */
 html[data-high-contrast="true"] {
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
@@ -104,6 +200,13 @@ html[data-high-contrast="true"] {
   --border: 0 0% 100%;
   --input: 0 0% 100%;
   --ring: 60 100% 50%;
+  --ink: 0 0% 0%;
+  --ink-foreground: 0 0% 100%;
+  --paper: 0 0% 8%;
+  --warm: 60 100% 50%;
+  --warm-foreground: 0 0% 0%;
+  --gold: 60 100% 50%;
+  --gold-foreground: 0 0% 0%;
 }
 
 html[data-high-contrast="true"] * { border-color: #fff !important; }
@@ -118,6 +221,17 @@ html[data-high-contrast="true"] .text-muted-foreground { color: #ddd !important;
 /* Oculta por completo la barra de scroll (carruseles horizontales, chips, etc.) */
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Roles tipográficos que no caben en una sola utilidad de Tailwind. */
+@layer components {
+  .type-overline {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
 
 /* CardContent recupera padding uniforme; solo cuando va justo después de un
    CardHeader se pega al header (padding-top 0), como en el patrón original. */
@@ -173,60 +287,19 @@ html[data-high-contrast="true"] .text-muted-foreground { color: #ddd !important;
   .ui-density-compact .pb-20 { padding-bottom: 1rem; }
 }
 
-/* Micro-animaciones para los iconos de economía (Puntos, Monedas, Gemas, Vidas) */
+/* Micro-animaciones de los iconos de economía (Puntos, Monedas, Gemas, Vidas) */
 @keyframes heartbeat { 0%,100% { transform: scale(1); } 10% { transform: scale(1.28); } 20% { transform: scale(1); } 30% { transform: scale(1.18); } 42% { transform: scale(1); } }
 @keyframes coinBob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-10deg); } }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes sparkle { 0%,100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.2) rotate(15deg); opacity: 0.7; } }
 
-.emoji-marker {
-  background-color: white;
-  border: 3px solid hsl(var(--primary));
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.emoji-marker:hover {
-  transform: translateY(-4px) scale(1.15);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-  z-index: 1000 !important;
-}
-
+/* Cabecera translúcida (única superficie con blur del sistema). */
 .glass-panel {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  background-color: hsl(var(--card) / 0.8) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid hsl(var(--border) / 0.7) !important;
 }
-
-.dark .glass-panel {
-  background-color: rgba(10, 15, 30, 0.7) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-.card-hover { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-.card-hover:hover {
-  transform: translateY(-4px) scale(1.01) !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03) !important;
-  border-color: hsl(var(--primary) / 0.4) !important;
-}
-.dark .card-hover:hover {
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.2) !important;
-  border-color: hsl(var(--primary) / 0.6) !important;
-}
-.gradient-text {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, #8b5cf6 100%) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-}
-.neon-glow { box-shadow: 0 0 20px -3px hsl(var(--primary) / 0.3) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

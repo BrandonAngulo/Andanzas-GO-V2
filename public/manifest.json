@@ -1,22 +1,32 @@
 {
   "name": "Andanzas GO",
-  "short_name": "AndanzasGO",
-  "description": "Explora la agenda cultural y los sitios históricos de Cali.",
+  "short_name": "Andanzas GO",
+  "description": "Explora Cali: rutas, lugares, eventos y juegos para vivir la cultura y la memoria de la ciudad.",
+  "lang": "es-CO",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#268c80",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
   "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/pwa-icon-192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "/pwa-icon-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ]
 }
