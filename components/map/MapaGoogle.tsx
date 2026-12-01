@@ -65,7 +65,8 @@ function fitToSites(map: google.maps.Map, sites: Site[], showAll = false) {
     const valid = sites.filter(hasCoords);
     const center = valid.length > 0 ? { lat: median(valid.map((s) => s.lat)), lng: median(valid.map((s) => s.lng)) } : DEFAULT_CENTER;
     const core = valid.filter((s) => kmBetween(s, center) <= CORE_RADIUS_KM);
-    const list = !showAll && core.length > 0 ? core : valid;
+    // Solo se recorta en la vista completa; con pocos sitios (filtros) se encuadran todos.
+    const list = !showAll && valid.length > 40 && core.length > 0 ? core : valid;
 
     if (list.length === 0) {
         map.setCenter(DEFAULT_CENTER);
