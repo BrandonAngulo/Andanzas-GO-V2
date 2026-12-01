@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
 import { Image as ImageIcon } from 'lucide-react';
 
@@ -21,6 +21,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     // State machine: 'loading' | 'loaded' | 'error'
     const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
     const [resolvedSrc, setResolvedSrc] = useState(src);
+    const imgRef = useRef<HTMLImageElement>(null);
 
     // Reset status when src changes
     useEffect(() => {
@@ -31,6 +32,13 @@ export const LazyImage: React.FC<LazyImageProps> = ({
             setStatus('loading');
         }
     }, [src]);
+
+    // Una imagen en caché puede terminar de cargar antes de que corra el efecto anterior (que la
+    // devolvía a 'loading' y la dejaba en el esqueleto para siempre): se vuelve a comprobar aquí.
+    useEffect(() => {
+        const img = imgRef.current;
+        if (img && img.complete && img.naturalWidth > 0) setStatus('loaded');
+    }, [resolvedSrc]);
 
     const handleLoad: React.ReactEventHandler<HTMLImageElement> = (event) => {
         setStatus('loaded');
@@ -69,6 +77,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
             {/* 3. Real Image (Always rendered to trigger load/error events, hidden if error) */}
             {resolvedSrc && (
                 <img
+                    ref={imgRef}
                     src={resolvedSrc}
                     alt={alt}
                     loading="eager" // Changed to eager to force immediate attempt and likely trigger onError faster if broken
