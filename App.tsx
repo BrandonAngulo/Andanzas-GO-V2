@@ -290,7 +290,25 @@ export default function App() {
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [aiTips, setAiTips] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
-  const [showPrivacyBanner, setShowPrivacyBanner] = useState(true);
+  // Nota de privacidad: se muestra una sola vez (descarte persistente) y solo cuando el
+  // tutorial ya no está en pantalla, para no apilar interrupciones en el primer uso.
+  const PRIVACY_NOTE_KEY = 'andanzas_privacy_note_v1';
+  const [showPrivacyBanner, setShowPrivacyBanner] = useState(() => {
+    try {
+      return !localStorage.getItem(PRIVACY_NOTE_KEY) && !!localStorage.getItem('hasSeenAppTutorial_v1');
+    } catch { return false; }
+  });
+  useEffect(() => {
+    const onTutorialClosed = () => {
+      try { if (!localStorage.getItem(PRIVACY_NOTE_KEY)) setShowPrivacyBanner(true); } catch { /* noop */ }
+    };
+    window.addEventListener('andanzas:tutorial-closed', onTutorialClosed);
+    return () => window.removeEventListener('andanzas:tutorial-closed', onTutorialClosed);
+  }, []);
+  const dismissPrivacyNote = () => {
+    try { localStorage.setItem(PRIVACY_NOTE_KEY, '1'); } catch { /* noop */ }
+    setShowPrivacyBanner(false);
+  };
 
   // New Routes State (User created - kept local for now/service call wrapper)
   // TODO: Move completely to UserDataContext if desired, or keep as simple wrapper
@@ -907,12 +925,14 @@ export default function App() {
         </DialogContent>
       </Dialog>
       
-      {/* Privacy Banner */}
+      {/* Nota de privacidad (discreta, una sola vez) */}
       {showPrivacyBanner && (
-        <div className="fixed bottom-[calc(4.55rem+env(safe-area-inset-bottom))] left-2 right-2 z-[2000] flex items-center gap-2 rounded-2xl border bg-background/95 p-3 text-sm shadow-xl backdrop-blur-lg md:bottom-0 md:left-0 md:right-0 md:rounded-none md:border-x-0">
-          <Shield className="h-4 w-4 text-primary" />
-          <span className="flex-1">Tus datos están protegidos.</span>
-          <Button size="sm" onClick={() => setShowPrivacyBanner(false)} className="rounded-full">Aceptar</Button>
+        <div role="status" className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card p-3 text-label shadow-lg md:bottom-4 md:left-auto md:right-4 md:mx-0">
+          <Shield className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span className="flex-1">
+            Cuidamos tus datos. <a href="/privacy" className="font-medium text-primary underline underline-offset-2">Más información</a>
+          </span>
+          <Button size="sm" variant="secondary" onClick={dismissPrivacyNote}>Entendido</Button>
         </div>
       )}
 
