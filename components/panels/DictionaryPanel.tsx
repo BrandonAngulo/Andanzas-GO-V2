@@ -7,7 +7,7 @@ import { DictionaryCard } from '../dictionary/DictionaryCard';
 import { DictionaryDetail } from '../dictionary/DictionaryDetail';
 import { RegionChapterSelector } from '../dictionary/RegionChapterSelector';
 import { WordOfTheDayCard } from '../dictionary/WordOfTheDayCard';
-import { dictionaryService } from '../../services/dictionary.service';
+import { DICTIONARY_LICENSE, dictionaryService } from '../../services/dictionary.service';
 import type { DictionaryEntry, DictionaryFacets } from '../../types';
 
 const EMPTY_FACETS: DictionaryFacets = { letters: [], tags: [], temporalStatuses: [], regions: [] };
@@ -135,6 +135,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
       {!loading && entries.length > 0 && <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{entries.map((entry) => <DictionaryCard key={entry.id} entry={entry} onOpen={setSelectedEntry} />)}</div>}
       {!loading && entries.length < total && <div className="flex justify-center"><Button onClick={loadMore} disabled={loadingMore}>{loadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Cargar más</Button></div>}
       <DictionaryDetail entry={selectedEntry} onClose={() => setSelectedEntry(null)} />
+      <p className="border-t pt-4 text-caption text-muted-foreground">{DICTIONARY_LICENSE}</p>
     </div>
     </ScrollArea>
   );

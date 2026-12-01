@@ -96,6 +96,34 @@ export const isFeaturePublic = (feature: AppFeature | null | undefined): boolean
   return !feature.release_at || new Date(feature.release_at).getTime() <= Date.now();
 };
 
+/** Normaliza una fila (del nivel abierto o completo) al tipo de entrada del cliente. */
+const normalizeEntry = (row: any): DictionaryEntry => ({
+  ...row,
+  variants: Array.isArray(row.variants) ? row.variants : [],
+  geographic_scope: Array.isArray(row.geographic_scope) ? row.geographic_scope.join(', ') : row.geographic_scope,
+  social_register: Array.isArray(row.social_register) ? row.social_register.join(', ') : row.social_register,
+  tags: Array.isArray(row.tags) ? row.tags.map(normalizeTag).filter(Boolean) as DictionaryTag[] : [],
+  regions: Array.isArray(row.regions) ? row.regions.map(normalizeRegion).filter(Boolean) as DictionaryRegion[] : [],
+}) as DictionaryEntry;
+
+/** ¿El error es el límite de consultas del diccionario? */
+export const isDictionaryRateLimit = (error: unknown): boolean =>
+  String((error as { message?: string } | null)?.message || error || '').includes('DICTIONARY_RATE_LIMIT');
+
+/** ¿La ficha completa exige cuenta registrada? */
+export const isRegistrationRequired = (error: unknown): boolean =>
+  String((error as { message?: string } | null)?.message || error || '').includes('REGISTRATION_REQUIRED');
+
+/** Texto de licencia que acompaña al contenido del diccionario. */
+export const DICTIONARY_LICENSE =
+  '© Andanzas Centro Cultural. Derechos reservados. Puedes leer, citar y usar estas fichas en clase o en tus trabajos indicando la fuente; no está permitido copiarlas en bloque, republicarlas ni usarlas con fines comerciales sin autorización.';
+
+/** Cita sugerida de una palabra. */
+export const dictionaryCitation = (term: string, date: Date = new Date()): string => {
+  const consulted = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(date);
+  return `Andanzas Centro Cultural. «${term}». Diccionario de jergas y culturas, Andanzas GO. Consultado el ${consulted}.`;
+};
+
 export const dictionaryService = {
   async getFeature(): Promise<AppFeature | null> {
     const { data, error } = await supabase.from('app_features').select('*').eq('feature_key', DICTIONARY_FEATURE_KEY).maybeSingle();
@@ -103,8 +131,9 @@ export const dictionaryService = {
     return data as AppFeature | null;
   },
 
+  /** Búsqueda del nivel abierto (término, definición corta, regiones, etiquetas). Sin cuenta. */
   async search(params: DictionarySearchParams = {}): Promise<{ entries: DictionaryEntry[]; total: number }> {
-    const { data, error } = await supabase.rpc('search_dictionary_cards', {
+    const { data, error } = await supabase.rpc('dictionary_public_search', {
       p_query: params.query?.trim() || null,
       p_letter: params.letter || null,
       p_tag: params.tag || null,
@@ -114,12 +143,8 @@ export const dictionaryService = {
       p_region_slug: params.regionSlug || null,
     });
     if (error) throw error;
-    const entries = ((data ?? []) as DictionaryEntry[]).map((entry) => ({
-      ...entry,
-      tags: Array.isArray(entry.tags) ? entry.tags.map(normalizeTag).filter(Boolean) as DictionaryTag[] : [],
-      regions: Array.isArray(entry.regions) ? entry.regions.map(normalizeRegion).filter(Boolean) as DictionaryRegion[] : [],
-    }));
-    return { entries, total: Number(entries[0]?.total_count ?? entries.length) };
+    const entries = ((data ?? []) as any[]).map(normalizeEntry);
+    return { entries, total: Number((data as any[] | null)?.[0]?.total_count ?? entries.length) };
   },
 
   /** Facetas del diccionario. Con `regionSlug`, letras/categorías/vigencias se acotan a ese capítulo. */
@@ -132,15 +157,6 @@ export const dictionaryService = {
     const temporalStatuses = ((record.temporal_statuses ?? record.temporalStatus ?? record.vigencias ?? []) as unknown[]).map(normalizeFacet).filter(Boolean) as DictionaryFacets['temporalStatuses'];
     const regions = ((record.regions ?? []) as unknown[]).map(normalizeRegionFacet).filter(Boolean) as DictionaryRegionFacet[];
     return { letters, tags, temporalStatuses, regions };
-  },
-
-  async getSources(entryId: string): Promise<DictionarySource[]> {
-    const { data, error } = await supabase
-      .from('dictionary_entry_sources')
-      .select('dictionary_sources(*)')
-      .eq('entry_id', entryId);
-    if (error) throw error;
-    return (data ?? []).flatMap((row: any) => row.dictionary_sources ? [row.dictionary_sources as DictionarySource] : []);
   },
 
   async getEntryCount(): Promise<number> {
@@ -256,52 +272,37 @@ export const dictionaryService = {
 
   // --- Palabra del día ---
 
-  /** Devuelve la palabra del día: cualquier entrada publicada del diccionario, misma para todos y rotando a diario. */
+  /** Palabra del día (nivel abierto): misma para todos y rotando a diario. */
   async getWordOfTheDay(): Promise<DictionaryEntry | null> {
-    const { data, error } = await supabase.rpc('get_word_of_the_day');
+    const { data, error } = await supabase.rpc('dictionary_word_of_the_day');
     if (error) throw error;
-    if (!data) return null;
-    const row = data as any;
-    return {
-      ...row,
-      variants: Array.isArray(row.variants) ? row.variants : [],
-      geographic_scope: Array.isArray(row.geographic_scope) ? row.geographic_scope.join(', ') : row.geographic_scope,
-      social_register: Array.isArray(row.social_register) ? row.social_register.join(', ') : row.social_register,
-    } as DictionaryEntry;
+    return data ? normalizeEntry(data) : null;
   },
 
+  /** Una palabra del nivel abierto, por id o por slug (enlaces directos). */
+  async getPublicEntry(params: { id?: string; slug?: string }): Promise<DictionaryEntry | null> {
+    const { data, error } = await supabase.rpc('dictionary_public_entry', { p_id: params.id ?? null, p_slug: params.slug ?? null });
+    if (error) throw error;
+    return data ? normalizeEntry(data) : null;
+  },
+
+  /** Compatibilidad: abre una palabra por id con el nivel abierto. */
   async getEntryById(id: string): Promise<DictionaryEntry | null> {
-    const { data, error } = await supabase
-      .from('dictionary_entries')
-      .select('*')
-      .eq('id', id)
-      .eq('status', 'published')
-      .maybeSingle();
-    if (error) throw error;
-    if (!data) return null;
-    const row = data as any;
-    return {
-      ...row,
-      variants: Array.isArray(row.variants) ? row.variants : [],
-      geographic_scope: Array.isArray(row.geographic_scope) ? row.geographic_scope.join(', ') : row.geographic_scope,
-      social_register: Array.isArray(row.social_register) ? row.social_register.join(', ') : row.social_register,
-    } as DictionaryEntry;
+    return this.getPublicEntry({ id });
   },
 
-  /** Todas las entradas publicadas (para auto-enlazar términos en textos como las trivias). */
+  /** Ficha completa (definición, ejemplos, etimología, audio, variantes y fuentes). Solo cuentas registradas. */
+  async getFullEntry(id: string): Promise<DictionaryEntry | null> {
+    const { data, error } = await supabase.rpc('dictionary_full_entry', { p_id: id, p_slug: null });
+    if (error) throw error;
+    return data ? normalizeEntry(data) : null;
+  },
+
+  /** Términos para auto-enlazar en textos como las trivias: solo término, variantes y definición corta. */
   async listPublishedForLinking(): Promise<DictionaryEntry[]> {
-    const { data, error } = await supabase
-      .from('dictionary_entries')
-      .select('*')
-      .eq('status', 'published')
-      .order('term', { ascending: true });
+    const { data, error } = await supabase.rpc('dictionary_link_terms');
     if (error) { console.error('No se pudieron cargar términos del diccionario:', error); return []; }
-    return ((data ?? []) as any[]).map((row) => ({
-      ...row,
-      variants: Array.isArray(row.variants) ? row.variants : [],
-      geographic_scope: Array.isArray(row.geographic_scope) ? row.geographic_scope.join(', ') : row.geographic_scope,
-      social_register: Array.isArray(row.social_register) ? row.social_register.join(', ') : row.social_register,
-    })) as DictionaryEntry[];
+    return ((data ?? []) as any[]).map(normalizeEntry);
   },
 
   /** Reclama la palabra del día (una vez por día): otorga puntos, racha y, a los 7 días, la insignia Caleñólogo. */

@@ -246,11 +246,17 @@ export default function App() {
     prevActivePanelRef.current = activePanel;
   }, [activePanel]);
   useEffect(() => {
-    if (activePanel === 'diccionario' && (!dictionaryVisible || !isAuthenticated)) {
+    // El diccionario es abierto: la ficha completa (no la lista) es lo que pide cuenta.
+    if (activePanel === 'diccionario' && !dictionaryVisible) {
       setActivePanel('mapa');
-      if (dictionaryVisible && !isAuthenticated) setAuthDialogOpen(true);
     }
-  }, [activePanel, dictionaryVisible, isAuthenticated]);
+  }, [activePanel, dictionaryVisible]);
+  // Cualquier pantalla puede pedir abrir el inicio de sesión / registro (p. ej. la ficha del diccionario).
+  useEffect(() => {
+    const open = () => setAuthDialogOpen(true);
+    window.addEventListener('open-auth-dialog', open);
+    return () => window.removeEventListener('open-auth-dialog', open);
+  }, []);
   const [showNotifications, setShowNotifications] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -835,7 +841,7 @@ export default function App() {
               {activePanel === 'paquesepas' && <PaQueSepasPanel entries={learnEntries} isLoading={isLoading} onOpenSite={(id) => openSite(getSiteById(id)!)} initialEntryId={pendingLearnEntryId} onInitialConsumed={() => setPendingLearnEntryId(null)} dictionaryVisible={dictionaryVisible} onOpenDictionary={() => setActivePanel('diccionario')} />}
               {activePanel === 'juegos' && !hasGameAccess && <GuestPlayGate onRequestAccount={() => setAuthDialogOpen(true)} />}
               {activePanel === 'juegos' && hasGameAccess && <JuegosPanel onRequestAccount={() => setAuthDialogOpen(true)} onPlayGame={(gameId, mode, theme, sessionMode) => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId, mode, theme, sessionMode } }))} />}
-              {activePanel === 'diccionario' && dictionaryVisible && isAuthenticated && (
+              {activePanel === 'diccionario' && dictionaryVisible && (
                 <DictionaryPanel
                   initialEntryId={pendingDictionaryEntryId}
                   onInitialConsumed={() => setPendingDictionaryEntryId(null)}
@@ -924,7 +930,7 @@ export default function App() {
       {/* Menus / Modals */}
       <Sheet open={openMenu} onOpenChange={setOpenMenu} side="left">
         <SheetContent className="w-[18rem] p-0 sm:w-[19rem]" showCloseButton={false}>
-          <Sidebar onNavigate={(k) => { if (k === 'diccionario' && !isAuthenticated) { setAuthDialogOpen(true); } else { setActivePanel(k as any); } setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} />
+          <Sidebar onNavigate={(k) => { setActivePanel(k as any); setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} />
         </SheetContent>
       </Sheet>
 
