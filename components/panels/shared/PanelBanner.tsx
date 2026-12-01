@@ -8,35 +8,38 @@ import { useI18n } from '../../../i18n';
 interface PanelBannerProps {
     panelKey: string;
     defaultImage: string;
-    /** Icon node (usually the colored wrapper + lucide icon). */
+    /** Se conserva por compatibilidad: la cabecera ya no pinta un ícono de color por panel. */
     icon?: React.ReactNode;
-    /** Title/subtitle for the current language; used when the admin has not
-     *  set an override in the `app_banners` table. */
+    /** Título y subtítulo por idioma; se usan cuando el admin no definió un texto en `app_banners`. */
     defaultTitle: string;
     defaultSubtitle: string;
+    /** Compatibilidad: la tipografía y el color de la cabecera salen del sistema de diseño. */
     titleClassName?: string;
+    gradientClass?: string;
     andiMessage?: string;
     andiTitle?: string;
     andiActionLabel?: string;
-    gradientClass?: string;
-    children?: React.ReactNode; // For extra content like CategoryCarousel
-    marginClass?: string; // Margen horizontal externo; se alinea con el gutter del panel
+    children?: React.ReactNode;
+    /** Margen horizontal externo; se alinea con el gutter del panel. */
+    marginClass?: string;
     compact?: boolean;
 }
 
+/**
+ * Cabecera de panel del sistema de diseño: una superficie de tinta, una sola jerarquía de texto y la
+ * ilustración del panel a la derecha. El admin puede cambiar imagen y textos desde
+ * `app_banners`.
+ */
 export const PanelBanner: React.FC<PanelBannerProps> = ({
     panelKey,
     defaultImage,
-    icon,
     defaultTitle,
     defaultSubtitle,
-    titleClassName = "text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl",
     andiMessage,
     andiTitle,
     andiActionLabel,
-    gradientClass = "from-blue-50/95 via-blue-50/70 to-transparent dark:from-slate-900/95 dark:via-slate-900/70 dark:to-transparent",
     children,
-    marginClass = "mx-2",
+    marginClass = 'mx-2',
     compact = false,
 }) => {
     const { language } = useI18n();
@@ -49,71 +52,46 @@ export const PanelBanner: React.FC<PanelBannerProps> = ({
             const data = await bannerService.getBanner(panelKey);
             if (!active) return;
             setBanner(data);
-            if (data?.image_url && data.is_active) {
-                setBgImage(data.image_url);
-            }
+            if (data?.image_url && data.is_active) setBgImage(data.image_url);
         };
         fetchBanner();
         return () => { active = false; };
     }, [panelKey]);
 
-    // Admin override (falls back to the in-code default per language).
-    const overrideTitle = banner && banner.is_active
-        ? (language === 'es' ? banner.title_es : (banner.title_en || banner.title_es))
-        : undefined;
-    const overrideSubtitle = banner && banner.is_active
-        ? (language === 'es' ? banner.subtitle_es : (banner.subtitle_en || banner.subtitle_es))
-        : undefined;
+    const overrideTitle = banner && banner.is_active ? (language === 'es' ? banner.title_es : banner.title_en || banner.title_es) : undefined;
+    const overrideSubtitle = banner && banner.is_active ? (language === 'es' ? banner.subtitle_es : banner.subtitle_en || banner.subtitle_es) : undefined;
 
-    const title = (overrideTitle && overrideTitle.trim()) ? overrideTitle : defaultTitle;
-    const subtitle = (overrideSubtitle && overrideSubtitle.trim()) ? overrideSubtitle : defaultSubtitle;
+    const title = overrideTitle && overrideTitle.trim() ? overrideTitle : defaultTitle;
+    const subtitle = overrideSubtitle && overrideSubtitle.trim() ? overrideSubtitle : defaultSubtitle;
 
     return (
-        <div className={cn(
-            "relative mb-3 overflow-hidden rounded-[1.5rem] border border-primary/10 shadow-sm sm:rounded-[1.75rem]",
-            compact ? "p-3.5 sm:p-4 md:p-5" : "p-4 sm:p-5 md:p-7",
-            marginClass === "mx-2" ? "mx-0 sm:mx-2" : marginClass,
-        )}>
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                {/* Full-width banner background */}
+        <header
+            className={cn(
+                'relative mb-4 overflow-hidden rounded-2xl bg-ink text-ink-foreground',
+                marginClass === 'mx-2' ? 'mx-0 sm:mx-2' : marginClass
+            )}
+        >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-3/5">
+                {/* La ilustración es oscura a la izquierda: la máscara la funde con la superficie de tinta. */}
                 <img
                     src={bgImage}
-                    alt={`Fondo ${panelKey}`}
-                    className="w-full h-full object-cover object-right"
+                    alt=""
+                    className="h-full w-full object-cover object-right opacity-50 [-webkit-mask-image:linear-gradient(to_right,transparent,black_90%)] [mask-image:linear-gradient(to_right,transparent,black_90%)] sm:opacity-100 sm:[-webkit-mask-image:linear-gradient(to_right,transparent,black_55%)] sm:[mask-image:linear-gradient(to_right,transparent,black_55%)]"
                     style={banner?.image_position ? imagePositionStyle(banner.image_position) : undefined}
                 />
-                {/* Gradient overlay to ensure text readability */}
-                <div className={cn("absolute inset-0 bg-gradient-to-r", gradientClass)}></div>
             </div>
 
-            <div className={cn("relative z-10 flex flex-col", compact ? "gap-2.5" : "gap-3 md:gap-4")}>
-                <div className="w-full max-w-xl">
-                    <div className={cn("flex items-center gap-2.5", compact ? "mb-1.5" : "mb-2 md:mb-3")}>
-                        {icon}
-                        <h2 className={titleClassName}>{title}</h2>
-                    </div>
-                    <p className={cn("max-w-[90%] font-medium leading-relaxed text-muted-foreground line-clamp-2 sm:line-clamp-none", compact ? "text-sm md:text-base" : "text-sm sm:text-base md:text-lg")}>
-                        {subtitle}
-                    </p>
-                </div>
-                {children && (
-                    <div className="w-full">
-                        {children}
-                    </div>
-                )}
+            <div className={cn('relative z-10 max-w-xl', compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7')}>
+                <h2 className="text-balance text-title text-ink-foreground sm:text-display">{title}</h2>
+                <p className="mt-2 text-body text-ink-foreground/80">{subtitle}</p>
+                {children && <div className="mt-4">{children}</div>}
             </div>
 
-            {/* Andi Floating Button inside Banner */}
             {andiMessage && (
                 <div className="absolute bottom-3 right-3 z-20 md:bottom-5 md:right-6">
-                    <AndiGuia
-                        message={andiMessage}
-                        title={andiTitle}
-                        actionLabel={andiActionLabel}
-                        variant="tip"
-                    />
+                    <AndiGuia message={andiMessage} title={andiTitle} actionLabel={andiActionLabel} variant="tip" />
                 </div>
             )}
-        </div>
+        </header>
     );
 };

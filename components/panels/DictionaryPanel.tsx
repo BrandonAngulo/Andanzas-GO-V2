@@ -95,9 +95,12 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
   return (
     <ScrollArea className="h-full">
     <div className="mx-auto w-full max-w-[92rem] space-y-4 p-1 pb-20 md:p-5 md:pb-16">
-      <header className="rounded-2xl border bg-card p-4 shadow-sm">
-        <div className="flex items-center gap-3"><BookOpen className="h-7 w-7 shrink-0 text-primary sm:h-8 sm:w-8" /><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Diccionario de jergas y culturas</h1></div>
-        <p className="mt-2 text-muted-foreground">Palabras que cuentan cómo hablamos, vivimos y recordamos. Un capítulo por territorio.</p>
+      <header className="rounded-2xl border bg-card p-5">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><BookOpen className="h-6 w-6" aria-hidden="true" /></span>
+          <h1 className="text-balance text-title sm:text-display">Diccionario de jergas y culturas</h1>
+        </div>
+        <p className="mt-3 max-w-2xl text-body text-muted-foreground">Palabras que cuentan cómo hablamos, vivimos y recordamos. Un capítulo por territorio.</p>
       </header>
 
       <WordOfTheDayCard onOpen={setSelectedEntry} />

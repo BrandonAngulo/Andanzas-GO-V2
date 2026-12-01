@@ -136,7 +136,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         </div>
                     }
                     titleClassName="text-2xl font-black tracking-tight text-purple-950 dark:text-purple-50 md:text-3xl"
-                    defaultTitle="Entretenimiento"
+                    defaultTitle="Jugar"
                     defaultSubtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento."
                     marginClass="mx-0"
                     compact
