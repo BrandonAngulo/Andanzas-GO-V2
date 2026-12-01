@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import React, { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
-import { ScrollArea } from '../ui/scroll-area';
-import { Heart, Share2, Star, Copy, CheckCircle2, Users, MapPin, Handshake, Megaphone } from 'lucide-react';
+import { Heart, Share2, Star, Copy, Check, Users, MapPin, Handshake, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { institutionalService } from '../../services/institutional.service';
 
 interface SupportUsModalProps {
     isOpen: boolean;
@@ -12,9 +12,58 @@ interface SupportUsModalProps {
     onOpenAlliances?: () => void;
 }
 
+interface PaymentAccount {
+    id: 'nequi' | 'daviplata';
+    label: string;
+    number: string;
+}
+
+/** Un número solo se muestra si es plausible: evita publicar vacíos o valores de ejemplo. */
+const isUsableNumber = (value: string | undefined): value is string => {
+    const digits = (value || '').replace(/\D/g, '');
+    return digits.length >= 7 && !/^(\d)\1+$/.test(digits) && digits !== '3000000000';
+};
+
+const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+    <section className="space-y-2.5">
+        <h4 className="type-overline text-muted-foreground">{title}</h4>
+        {children}
+    </section>
+);
+
+const InfoRow: React.FC<{ icon: React.ElementType; title: string; text: string }> = ({ icon: Icon, title, text }) => (
+    <div className="flex items-start gap-3 rounded-xl bg-muted p-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div>
+            <p className="text-label font-semibold">{title}</p>
+            <p className="text-caption text-muted-foreground">{text}</p>
+        </div>
+    </div>
+);
+
 export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsModalProps) {
-    const [copiedDaviplata, setCopiedDaviplata] = useState(false);
-    const [copiedNequi, setCopiedNequi] = useState(false);
+    const [accounts, setAccounts] = useState<PaymentAccount[]>([]);
+    const [copied, setCopied] = useState<string | null>(null);
+
+    // Las cuentas viven en institutional_content (editables en Admin → Institucional).
+    // Mientras estén vacías, el aporte económico no se muestra.
+    useEffect(() => {
+        if (!isOpen) return;
+        let active = true;
+        institutionalService.getAllContent().then((rows) => {
+            if (!active) return;
+            const byId = Object.fromEntries(rows.map((r) => [r.id, r.content_text]));
+            const found: PaymentAccount[] = [];
+            if (isUsableNumber(byId.support_nequi)) found.push({ id: 'nequi', label: 'Nequi', number: byId.support_nequi.trim() });
+            if (isUsableNumber(byId.support_daviplata)) found.push({ id: 'daviplata', label: 'Daviplata', number: byId.support_daviplata.trim() });
+            setAccounts(found);
+        });
+        return () => {
+            active = false;
+        };
+    }, [isOpen]);
 
     const handleShare = async () => {
         if (navigator.share) {
@@ -22,159 +71,114 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
                 await navigator.share({
                     title: 'Andanzas GO',
                     text: '¡Descubre y enamórate de Cali con Andanzas GO! Explora lugares, gana insignias y vive la ciudad.',
-                    url: window.location.origin
+                    url: window.location.origin,
                 });
-            } catch (error) {
-                console.error('Error sharing:', error);
+            } catch {
+                /* la persona canceló: no es un error */
             }
         } else {
-            toast.error("Tu navegador no soporta la función de compartir nativa.");
+            toast.error('Tu navegador no soporta la función de compartir nativa.');
         }
     };
 
-    const copyToClipboard = (text: string, type: 'nequi' | 'daviplata') => {
-        navigator.clipboard.writeText(text);
-        if (type === 'nequi') {
-            setCopiedNequi(true);
-            setTimeout(() => setCopiedNequi(false), 2000);
-        } else {
-            setCopiedDaviplata(true);
-            setTimeout(() => setCopiedDaviplata(false), 2000);
+    const copyNumber = async (account: PaymentAccount) => {
+        try {
+            await navigator.clipboard.writeText(account.number);
+            setCopied(account.id);
+            setTimeout(() => setCopied(null), 2000);
+            toast.success('Número copiado');
+        } catch {
+            toast.error('No pudimos copiar el número. Anótalo manualmente.');
         }
-        toast.success("Número copiado al portapapeles");
     };
+
+    let step = 0;
+    const next = () => `${++step}. `;
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-md p-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
-                
-                {/* Header Decoration */}
-                <div className="bg-gradient-to-br from-orange-400 via-pink-500 to-purple-600 h-24 relative overflow-hidden sm:h-32">
-                    <div className="absolute inset-0 bg-white/20 [mask-image:linear-gradient(0deg,transparent,white)]" />
-                    <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-16 h-16 bg-background rounded-full flex items-center justify-center p-2 shadow-lg">
-                        <div className="w-full h-full bg-orange-100 rounded-full flex items-center justify-center">
-                            <Heart className="w-6 h-6 text-orange-500 fill-orange-500 animate-pulse" />
-                        </div>
+            <DialogContent className="max-w-md overflow-hidden p-0" showCloseButton={false}>
+                <div className="relative flex items-center gap-4 bg-ink px-6 py-6 text-ink-foreground">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10">
+                        <Heart className="h-6 w-6 text-gold" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <DialogTitle className="text-heading text-ink-foreground">Apoya a Andanzas GO</DialogTitle>
+                        <p className="mt-1 text-label text-ink-foreground/80">
+                            Andanzas GO crece con la gente. Hay varias formas de sumar; elige la que va contigo.
+                        </p>
                     </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Cerrar"
+                        className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-ink-foreground/80 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <span aria-hidden="true" className="text-xl leading-none">×</span>
+                    </button>
                 </div>
 
-                <div className="px-6 pt-10 pb-6 text-center space-y-2">
-                    <DialogTitle className="text-2xl font-bold">¡Apoya a Andanzas GO!</DialogTitle>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
-                        Andanzas GO crece con la gente. Hay muchas formas de sumar: aportar económicamente, difundir, enriquecer el mapa, poner tu talento o proponer una alianza. Elige la que va contigo.
-                    </p>
+                <div className="max-h-[60dvh] space-y-6 overflow-y-auto px-6 py-6">
+                    {accounts.length > 0 && (
+                        <Section title={`${next()}Aporte económico`}>
+                            <div className="grid gap-2">
+                                {accounts.map((account) => (
+                                    <button
+                                        key={account.id}
+                                        type="button"
+                                        onClick={() => copyNumber(account)}
+                                        className="flex w-full items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        <span>
+                                            <span className="block text-label font-semibold">{account.label}</span>
+                                            <span className="block font-mono text-label tabular-nums text-muted-foreground">{account.number}</span>
+                                        </span>
+                                        <span className="flex items-center gap-1.5 text-caption font-semibold text-primary">
+                                            {copied === account.id ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                                            {copied === account.id ? 'Copiado' : 'Copiar'}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </Section>
+                    )}
+
+                    <Section title={`${next()}Difusión`}>
+                        <Button onClick={handleShare} variant="secondary" className="w-full">
+                            <Share2 className="h-4 w-4" aria-hidden="true" /> Compartir con amigos
+                        </Button>
+                    </Section>
+
+                    <Section title={`${next()}Enriquece el mapa`}>
+                        <div className="grid gap-2">
+                            <InfoRow icon={Star} title="Reseñas y fotos" text="Comparte tus vivencias en cada lugar y ayuda a que otros descubran la ciudad." />
+                            <InfoRow icon={MapPin} title="Sugiere y corrige" text="Propón lugares que faltan o avísanos de datos por actualizar." />
+                        </div>
+                    </Section>
+
+                    <Section title={`${next()}Tu talento y tiempo`}>
+                        <InfoRow icon={Users} title="Voluntariado y creación" text="¿Quieres ser guía, apoyar eventos o aportar contenido cultural? Cuéntanos desde Alianzas." />
+                    </Section>
+
+                    {onOpenAlliances && (
+                        <Section title={`${next()}Alianzas`}>
+                            <button
+                                type="button"
+                                onClick={onOpenAlliances}
+                                className="flex w-full items-center gap-3 rounded-xl border border-primary/30 bg-accent p-3 text-left transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+                                    <Handshake className="h-4 w-4" aria-hidden="true" />
+                                </span>
+                                <span className="flex-1">
+                                    <span className="block text-label font-semibold">¿Representas una organización?</span>
+                                    <span className="block text-caption text-muted-foreground">Colaboración, instituciones, creación o investigación: propón una alianza y te contactamos.</span>
+                                </span>
+                                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            </button>
+                        </Section>
+                    )}
                 </div>
-
-                <ScrollArea className="max-h-[60vh] px-6 pb-6 sm:max-h-[50vh]">
-                    <div className="space-y-4">
-                        
-                        {/* Aporte Económico */}
-                        <div className="space-y-3">
-                            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">1. Aporte Económico ☕</h4>
-                            
-                            <div className="grid gap-2">
-                                <Button 
-                                    variant="outline" 
-                                    className="w-full h-14 justify-between border-2 hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors group"
-                                    onClick={() => copyToClipboard('3000000000', 'nequi')} // Placeholder number
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-[#390050] flex items-center justify-center text-white font-bold text-xs">N</div>
-                                        <div className="text-left flex flex-col">
-                                            <span className="font-semibold text-foreground">Nequi</span>
-                                            <span className="text-xs text-muted-foreground group-hover:text-purple-600 transition-colors">Toca para copiar número</span>
-                                        </div>
-                                    </div>
-                                    {copiedNequi ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Copy className="w-4 h-4 text-muted-foreground group-hover:text-purple-600" />}
-                                </Button>
-
-                                <Button 
-                                    variant="outline" 
-                                    className="w-full h-14 justify-between border-2 hover:border-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors group"
-                                    onClick={() => copyToClipboard('3000000000', 'daviplata')} // Placeholder number
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white font-bold text-xs">D</div>
-                                        <div className="text-left flex flex-col">
-                                            <span className="font-semibold text-foreground">Daviplata</span>
-                                            <span className="text-xs text-muted-foreground group-hover:text-red-600 transition-colors">Toca para copiar número</span>
-                                        </div>
-                                    </div>
-                                    {copiedDaviplata ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Copy className="w-4 h-4 text-muted-foreground group-hover:text-red-600" />}
-                                </Button>
-                            </div>
-                        </div>
-
-                        {/* Apoyo Social */}
-                        <div className="space-y-3 pt-4 border-t">
-                            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">2. Difusión 📣</h4>
-                            <Button onClick={handleShare} variant="secondary" className="w-full h-12 shadow-sm rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-700 dark:text-blue-300">
-                                <Share2 className="w-4 h-4 mr-2" /> Compartir con Amigos
-                            </Button>
-                        </div>
-
-                        {/* Contenido y comunidad */}
-                        <div className="space-y-3 pt-4 border-t">
-                            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">3. Enriquece el mapa 🌟</h4>
-                            <div className="grid gap-2">
-                                <div className="p-3 rounded-2xl bg-muted/50 flex gap-3 items-center">
-                                    <div className="p-2.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full shrink-0">
-                                        <Star className="w-5 h-5" />
-                                    </div>
-                                    <div className="flex-1 text-sm">
-                                        <span className="font-semibold block">Reseñas y fotos</span>
-                                        <span className="text-muted-foreground leading-tight text-xs">Comparte tus vivencias en cada lugar y ayuda a que otros descubran la ciudad.</span>
-                                    </div>
-                                </div>
-                                <div className="p-3 rounded-2xl bg-muted/50 flex gap-3 items-center">
-                                    <div className="p-2.5 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-full shrink-0">
-                                        <MapPin className="w-5 h-5" />
-                                    </div>
-                                    <div className="flex-1 text-sm">
-                                        <span className="font-semibold block">Sugiere y corrige</span>
-                                        <span className="text-muted-foreground leading-tight text-xs">Propón lugares que faltan o avísanos de datos por actualizar.</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Talento y voluntariado */}
-                        <div className="space-y-3 pt-4 border-t">
-                            <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">4. Tu talento y tiempo 🙌</h4>
-                            <div className="p-3 rounded-2xl bg-muted/50 flex gap-3 items-center">
-                                <div className="p-2.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full shrink-0">
-                                    <Users className="w-5 h-5" />
-                                </div>
-                                <div className="flex-1 text-sm">
-                                    <span className="font-semibold block">Voluntariado y creación</span>
-                                    <span className="text-muted-foreground leading-tight text-xs">¿Quieres ser guía, apoyar eventos o aportar contenido cultural? Cuéntanos desde Alianzas.</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Alianzas */}
-                        {onOpenAlliances && (
-                            <div className="space-y-3 pt-4 border-t">
-                                <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">5. Alianzas 🤝</h4>
-                                <button
-                                    type="button"
-                                    onClick={onOpenAlliances}
-                                    className="w-full rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-left transition-colors hover:bg-emerald-500/10 flex gap-3 items-center group"
-                                >
-                                    <div className="p-2.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full shrink-0">
-                                        <Handshake className="w-5 h-5" />
-                                    </div>
-                                    <div className="flex-1 text-sm">
-                                        <span className="font-semibold block">¿Representas una organización?</span>
-                                        <span className="text-muted-foreground leading-tight text-xs">Colaboración, instituciones, creación o investigación: propón una alianza y te contactamos.</span>
-                                    </div>
-                                    <Megaphone className="w-4 h-4 text-emerald-600 shrink-0 transition-transform group-hover:scale-110" />
-                                </button>
-                            </div>
-                        )}
-
-                    </div>
-                </ScrollArea>
             </DialogContent>
         </Dialog>
     );

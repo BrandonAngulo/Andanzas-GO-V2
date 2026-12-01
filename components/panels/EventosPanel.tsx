@@ -51,7 +51,7 @@ const EventCard: React.FC<{ event: Evento; onOpenEvent: (event: Evento) => void;
     >
       <div className="relative w-28 shrink-0 self-stretch overflow-hidden bg-muted sm:h-48 sm:w-full sm:self-auto">
         {event.img ? (
-          <img src={event.img} alt={event.titulo} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={imagePositionStyle(event.image_position)} />
+          <LazyImage src={event.img} alt={event.titulo} className="h-full w-full transition-transform duration-500 group-hover:scale-105" style={imagePositionStyle(event.image_position)} />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary/40">
             <Calendar className="w-10 h-10 sm:w-12 sm:h-12" />

@@ -47,27 +47,11 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         onError?.(event);
     };
 
-    const getGradient = (text: string) => {
-        const variants = [
-            "bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500",
-            "bg-gradient-to-br from-rose-400 to-orange-300",
-            "bg-gradient-to-br from-emerald-400 to-cyan-400",
-            "bg-gradient-to-br from-blue-600 to-violet-600",
-            "bg-gradient-to-br from-amber-200 to-yellow-500",
-            "bg-gradient-to-br from-fuchsia-500 to-cyan-500",
-        ];
-        let hash = 0;
-        for (let i = 0; i < text.length; i++) {
-            hash = text.charCodeAt(i) + ((hash << 5) - hash);
-        }
-        return variants[Math.abs(hash) % variants.length];
-    };
-
     return (
         <div className={cn("relative overflow-hidden bg-muted isolate", className)}>
             {/* 1. Loading Skeleton */}
             {status === 'loading' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-200 dark:bg-gray-800 animate-pulse z-10">
+                <div className="absolute inset-0 flex items-center justify-center bg-muted animate-pulse z-10">
                     <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
                 </div>
             )}
@@ -75,18 +59,10 @@ export const LazyImage: React.FC<LazyImageProps> = ({
             {/* 2. Error State (Creative Banner or Fallback) */}
             {status === 'error' && (
                 <div className="absolute inset-0 h-full w-full z-20 flex flex-col">
-                    {textFallback ? (
-                        <div className={cn("h-full w-full flex items-center justify-center p-4 text-center", getGradient(textFallback))}>
-                            <span className="font-bold text-white text-lg drop-shadow-md line-clamp-2 uppercase tracking-wide">
-                                {textFallback}
-                            </span>
-                        </div>
-                    ) : (
-                        <div className="h-full w-full flex flex-col items-center justify-center bg-muted text-muted-foreground p-2 text-center">
-                            <ImageIcon className="h-8 w-8 mb-1 opacity-50" />
-                            <span className="text-xs">Sin imagen</span>
-                        </div>
-                    )}
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-paper p-3 text-center text-muted-foreground">
+                        <ImageIcon className="h-7 w-7 opacity-60" aria-hidden="true" />
+                        {textFallback && <span className="line-clamp-2 text-caption font-semibold text-foreground/80">{textFallback}</span>}
+                    </div>
                 </div>
             )}
 

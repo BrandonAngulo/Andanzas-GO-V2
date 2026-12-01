@@ -59,7 +59,9 @@ export const AdminInstitucional: React.FC = () => {
         { id: 'who_is', label: '¿Quiénes somos?', type: 'textarea' },
         { id: 'website', label: 'Enlace del Sitio Web', type: 'input' },
         { id: 'instagram', label: 'Enlace de Instagram', type: 'input' },
-        { id: 'facebook', label: 'Enlace de Facebook', type: 'input' }
+        { id: 'facebook', label: 'Enlace de Facebook', type: 'input' },
+        { id: 'support_nequi', label: 'Nequi para aportes (vacío = oculto)', type: 'input' },
+        { id: 'support_daviplata', label: 'Daviplata para aportes (vacío = oculto)', type: 'input' }
     ];
 
     return (

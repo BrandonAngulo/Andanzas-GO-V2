@@ -46,16 +46,11 @@ const SobrePanel: React.FC = () => {
                     <div className="scale-150 mb-4 drop-shadow-lg transition-transform hover:scale-[1.6] duration-500">
                         <Logo />
                     </div>
-                    <div className="flex items-center gap-2 mt-4 px-3 py-1 rounded-full bg-background/50 backdrop-blur-sm border shadow-sm">
-                        <Info className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-xs font-mono text-muted-foreground">v1.0.2 Public Beta</span>
-                    </div>
-
                     <Button
                         onClick={() => setIsSupportModalOpen(true)}
-                        className="mt-6 font-semibold shadow-lg shadow-pink-500/20 bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 border-none text-white rounded-xl flex items-center gap-2"
+                        className="mt-6 gap-2 rounded-xl"
                     >
-                        <Heart className="w-5 h-5 fill-current" />
+                        <Heart className="h-5 w-5" aria-hidden="true" />
                         ¡Apóyanos!
                     </Button>
                 </div>

@@ -561,11 +561,16 @@ export default function MapaGoogle(props: MapaGoogleProps) {
         return (
             <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed bg-muted">
                 <div className="text-center p-6 space-y-4">
-                    <AlertTriangle className="mx-auto h-12 w-12 text-yellow-500" />
-                    <h3 className="text-lg font-bold">Falta la API Key de Google Maps</h3>
-                    <p className="text-sm text-center max-w-sm text-muted-foreground">
-                        Para usar el modo Google Maps, debes agregar tu <code>VITE_GOOGLE_MAPS_API_KEY</code> en el archivo <code>.env</code> y <strong>reiniciar la terminal</strong>.
+                    <AlertTriangle className="mx-auto h-10 w-10 text-warning" aria-hidden="true" />
+                    <h3 className="text-heading">El mapa no está disponible por ahora</h3>
+                    <p className="mx-auto max-w-sm text-center text-label text-muted-foreground">
+                        Puedes seguir descubriendo Cali en Descubrir y Rutas mientras lo restablecemos.
                     </p>
+                    {import.meta.env.DEV && (
+                        <p className="mx-auto max-w-sm text-center text-caption text-muted-foreground">
+                            Desarrollo: falta <code>VITE_GOOGLE_MAPS_API_KEY</code> en <code>.env</code>.
+                        </p>
+                    )}
                 </div>
             </div>
         );
