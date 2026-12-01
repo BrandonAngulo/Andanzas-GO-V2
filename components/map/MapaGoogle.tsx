@@ -38,10 +38,17 @@ interface MapaGoogleProps {
 const DEFAULT_CENTER = { lat: 3.4516, lng: -76.532 };
 const DEFAULT_ZOOM = 13;
 
-/** Caja de Cali: los sitios fuera de ella (Palmira, Buga…) no deben arrastrar el encuadre inicial. */
-const CALI_BOX = { south: 3.3, north: 3.6, west: -76.66, east: -76.42 };
-const isInCali = (s: { lat: number; lng: number }) =>
-    s.lat >= CALI_BOX.south && s.lat <= CALI_BOX.north && s.lng >= CALI_BOX.west && s.lng <= CALI_BOX.east;
+/** Radio (km) alrededor del centro de los sitios dentro del cual se encuadra: Palmira, Buga, etc. no arrastran el mapa. */
+const CORE_RADIUS_KM = 11;
+const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+    const dLat = (a.lat - b.lat) * 111;
+    const dLng = (a.lng - b.lng) * 111 * Math.cos((a.lat * Math.PI) / 180);
+    return Math.hypot(dLat, dLng);
+};
+const median = (values: number[]) => {
+    const sorted = [...values].sort((x, y) => x - y);
+    return sorted[Math.floor(sorted.length / 2)];
+};
 const hasCoords = (s: Site) => Number.isFinite(s.lat) && Number.isFinite(s.lng) && !!s.lat && !!s.lng;
 
 /** Id de mapa en la nube (estilo propio). Sin él se usa el estilo base de Google. */
@@ -56,7 +63,8 @@ const tokenColor = (name: string, fallback: string) => {
 
 function fitToSites(map: google.maps.Map, sites: Site[]) {
     const valid = sites.filter(hasCoords);
-    const core = valid.filter(isInCali);
+    const center = valid.length > 0 ? { lat: median(valid.map((s) => s.lat)), lng: median(valid.map((s) => s.lng)) } : DEFAULT_CENTER;
+    const core = valid.filter((s) => kmBetween(s, center) <= CORE_RADIUS_KM);
     const list = core.length > 0 ? core : valid;
 
     if (list.length === 0) {
@@ -530,7 +538,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
             </Map>
 
             {/* Controles */}
-            <div className="pointer-events-none absolute inset-x-3 top-3 z-[10] flex flex-col gap-2">
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-[12] flex flex-col gap-2">
                 <div className="flex items-start gap-2">
                     <MapSearch sites={props.sites} onPick={props.onSelect} language={language} />
 
