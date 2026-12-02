@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Unlock } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { vigenciaLabel } from '../../services/dictionary.service';
 import type { DictionaryEntry, DictionaryTag } from '../../types';
@@ -34,6 +34,11 @@ export function DictionaryCard({ entry, onOpen }: DictionaryCardProps): JSX.Elem
         </p>
 
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
+          {entry.is_open_sample && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-caption font-semibold text-primary">
+              <Unlock className="h-3 w-3" aria-hidden="true" /> Ficha abierta
+            </span>
+          )}
           {vigencia && (
             <span className="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-caption font-semibold text-warning-ink">{vigencia}</span>
           )}

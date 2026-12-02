@@ -515,6 +515,8 @@ export interface DictionaryEntry {
   image_url?: string | null;
   audio_url?: string | null;
   is_featured?: boolean;
+  /** Ficha completa abierta a cualquier persona, sin cuenta. */
+  is_open_sample?: boolean;
   first_letter?: string | null;
   tags?: DictionaryTag[] | string[] | null;
   regions?: DictionaryRegion[] | null;
@@ -570,6 +572,7 @@ export interface DictionaryAdminEntry {
   image_url: string | null;
   status: string;
   is_featured: boolean;
+  is_open_sample: boolean;
   publish_at: string | null;
   created_at?: string;
   updated_at?: string;
@@ -596,6 +599,7 @@ export interface DictionaryEntryInput {
   image_url: string | null;
   status: string;
   is_featured: boolean;
+  is_open_sample: boolean;
   publish_at: string | null;
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Check, Lock, Loader2, Volume2 } from 'lucide-react';
+import { Copy, Check, Lock, Loader2, Unlock, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -42,12 +42,14 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
   const [fullError, setFullError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // La ficha completa solo se pide a cuentas registradas, una por consulta.
+  // La ficha completa la lee cualquier cuenta registrada y, sin cuenta, solo las fichas abiertas.
+  const canReadFull = isAuthenticated || !!entry?.is_open_sample;
+
   useEffect(() => {
     setFull(null);
     setFullError('');
     setCopied(false);
-    if (!entry || !isAuthenticated) return;
+    if (!entry || !canReadFull) return;
     let active = true;
     setLoadingFull(true);
     dictionaryService
@@ -61,7 +63,7 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
       })
       .finally(() => { if (active) setLoadingFull(false); });
     return () => { active = false; };
-  }, [entry?.id, isAuthenticated]);
+  }, [entry?.id, canReadFull]);
 
   const shown = full ?? entry;
   const sources: DictionarySource[] = full?.sources ?? [];
@@ -94,6 +96,11 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
                 {vigenciaLabel(shown.temporal_status) && (
                   <span className="inline-flex items-center rounded-full bg-gold/20 px-2.5 py-0.5 text-caption font-semibold text-gold">{vigenciaLabel(shown.temporal_status)}</span>
                 )}
+                {entry?.is_open_sample && !isAuthenticated && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-caption font-semibold text-ink-foreground">
+                    <Unlock className="h-3 w-3" aria-hidden="true" /> Ficha abierta
+                  </span>
+                )}
                 {shown.tags?.map((tag) => (
                   <Badge key={tagName(tag)} variant="outline" className="border-white/30 text-ink-foreground">{tagName(tag)}</Badge>
                 ))}
@@ -103,7 +110,7 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
             <div className="space-y-4 p-6">
               <p className="text-heading leading-snug">{entry?.short_definition || shown.short_definition}</p>
 
-              {!isAuthenticated && (
+              {!canReadFull && (
                 <section className="rounded-2xl border bg-accent p-5">
                   <div className="flex items-start gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card text-primary">
@@ -113,6 +120,7 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
                       <h3 className="text-label font-semibold">La ficha completa es para cuentas registradas</h3>
                       <p className="mt-1 text-caption text-muted-foreground">
                         Con tu cuenta ves la definición completa, ejemplos de uso, etimología, variantes, audio y las fuentes de cada palabra.
+                        Algunas fichas, marcadas como «Ficha abierta», se leen completas sin cuenta.
                       </p>
                       <Button size="sm" className="mt-3" onClick={requestAccount}>
                         Crear cuenta o iniciar sesión
@@ -122,12 +130,12 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
                 </section>
               )}
 
-              {isAuthenticated && loadingFull && (
+              {canReadFull && loadingFull && (
                 <div className="flex items-center gap-2 text-label text-muted-foreground" role="status">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Cargando la ficha completa…
                 </div>
               )}
-              {isAuthenticated && fullError && <p role="alert" className="text-label text-destructive">{fullError}</p>}
+              {canReadFull && fullError &&<p role="alert" className="text-label text-destructive">{fullError}</p>}
 
               {full && (
                 <div className="grid gap-4 md:grid-cols-2">

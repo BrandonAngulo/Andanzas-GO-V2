@@ -213,6 +213,7 @@ export function AdminDictionary(): JSX.Element {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{entry.term}</span>
                         {entry.is_featured && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
+                        {entry.is_open_sample && <Badge variant="outline" className="text-xs">Ficha abierta</Badge>}
                         <Badge variant={entry.status === 'published' ? 'default' : 'secondary'} className="text-xs">{entry.status}</Badge>
                         {entry.word_class && <span className="text-xs text-muted-foreground">{entry.word_class}</span>}
                       </div>

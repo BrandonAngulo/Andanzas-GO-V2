@@ -41,6 +41,7 @@ const emptyForm = (): DictionaryEntryInput => ({
   image_url: null,
   status: 'draft',
   is_featured: false,
+  is_open_sample: false,
   publish_at: null,
 });
 
@@ -63,6 +64,7 @@ const toForm = (entry: DictionaryAdminEntry): DictionaryEntryInput => ({
   image_url: entry.image_url,
   status: entry.status,
   is_featured: entry.is_featured,
+  is_open_sample: entry.is_open_sample ?? false,
   publish_at: entry.publish_at,
 });
 
@@ -254,6 +256,13 @@ export function DictionaryEntryEditor({ open, entry, tags, userId, onOpenChange,
             <div className="flex items-end gap-3">
               <Switch checked={form.is_featured} onChange={(event) => set('is_featured', event.target.checked)} />
               <span className="text-sm font-medium">Entrada destacada</span>
+            </div>
+            <div className="flex items-start gap-3 md:col-span-2">
+              <Switch checked={form.is_open_sample} onChange={(event) => set('is_open_sample', event.target.checked)} />
+              <div>
+                <span className="text-sm font-medium">Ficha completa abierta</span>
+                <p className="text-xs text-muted-foreground">Cualquier persona, sin cuenta, ve toda la ficha. El resto del diccionario pide cuenta. Se recomienda mantener unas 10.</p>
+              </div>
             </div>
           </div>
         </div>
