@@ -297,39 +297,6 @@ export const sitesData: Site[] = [
     "tarifa_en": undefined
   },
   {
-    "id": "s110",
-    "nombre": "Plaza de la Afrocolombianidad",
-    "nombre_en": "Afro-Colombian Plaza",
-    "tipo": "Plaza",
-    "tipo_en": "Plaza",
-    "lat": 3.442,
-    "lng": -76.528,
-    "rating": 4.5,
-    "visitas": 1800,
-    "logoUrl": "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=1000",
-    "descripcion": "La Plaza de la Afrocolombianidad es un espacio público cívico creado en el año 2001 para honrar y visibilizar el aporte fundamental de las comunidades negras al desarrollo social, cultural y económico de Santiago de Cali. Cali alberga la mayor población afrodescendiente de una ciudad en Colombia —más de 500,000 personas—, y esta plaza es su símbolo de reconocimiento en el corazón de la ciudad. El espacio cuenta con placas conmemorativas y bustos de líderes e intelectuales afrodescendientes del suroccidente colombiano, como Benkos Biohó, Tránsito Chávez y Jorge Artel. Durante la Semana de la Afrocolombianidad (mayo), la plaza se transforma en un escenario vibrante de muestras gastronómicas de cocina del Pacífico —arroz atollado, arroz con coco, encocado de camarón—, audiciones de marimba de chonta y chirimía, y foros académicos sobre derechos de las comunidades negras.",
-    "descripcion_en": "The Plaza de la Afrocolombianidad is a civic public space created in 2001 to honor and make visible the fundamental contribution of black communities to the social, cultural and economic development of Santiago de Cali. Cali is home to the largest Afro-descendant population of a city in Colombia—more than 500,000 people—and this plaza is its symbol of recognition in the heart of the city. The space has commemorative plaques and busts of Afro-descendant leaders and intellectuals from southwestern Colombia, such as Benkos Biohó, Tránsito Chávez and Jorge Artel. During Afro-Colombian Week (May), the plaza is transformed into a vibrant setting for gastronomic displays of Pacific cuisine—arroz atollado, arroz con coco, encocado de camarón—, chonta and shawmía marimba auditions, and academic forums on the rights of black communities.",
-    "importancia": "La plaza es el único espacio público de Cali dedicado específicamente a honrar el legado afrodescendiente, en una ciudad donde más del 25% de la población tiene raíces africanas. Es un símbolo del reconocimiento político y cultural de las comunidades negras en el espacio urbano.",
-    "importancia_en": "The plaza is the only public space in Cali dedicated specifically to honoring Afro-descendant heritage, in a city where more than 25% of the population has African roots. It is a symbol of the political and cultural recognition of black communities in the urban space.",
-    "datosHistoricos": "La plaza fue inaugurada el 21 de mayo de 2001, coincidiendo con el Día de la Afrocolombianidad, establecido en Colombia por la Ley 725 de 2001. El emplazamiento fue elegido por su proximidad al antiguo barrio de El Calvario, uno de los primeros barrios de asentamiento de comunidades negras llegadas del Pacífico al centro de Cali.",
-    "datosHistoricos_en": "The plaza was inaugurated on May 21, 2001, coinciding with Afro-Colombian Day, established in Colombia by Law 725 of 2001. The location was chosen for its proximity to the old neighborhood of El Calvario, one of the first neighborhoods to settle black communities arriving from the Pacific in the center of Cali.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Cali tiene la mayor concentración de población afrodescendiente de América del Sur en una sola ciudad, después de Salvador de Bahía en Brasil.",
-      "La marimba de chonta, instrumento estrella de la música del Pacífico, fue declarada por la UNESCO Patrimonio Inmaterial de la Humanidad en 2015.",
-      "El encocado de camarón y el arroz con coco, platos del Pacífico que se sirven en la plaza durante los festivales, tienen origen en las cocinas de las comunidades afrocolombianas del litoral."
-    ],
-    "datosCuriosos_en": [
-      "Cali has the largest concentration of Afro-descendant population in South America in a single city, after Salvador de Bahia in Brazil.",
-      "The chonta marimba, the star instrument of Pacific music, was declared Intangible Heritage of Humanity by UNESCO in 2015.",
-      "Shrimp encocado and rice with coconut, Pacific dishes served in the plaza during festivals, have their origins in the kitchens of the Afro-Colombian communities on the coast."
-    ],
-    "direccion": undefined,
-    "tarifa": "Sin costo.",
-    "tarifa_en": "Free."
-  },
-  {
     "id": "s111",
     "nombre": "Palacio de la Gobernación del Valle",
     "nombre_en": "Palace of the Government of the Valley",
@@ -921,32 +888,6 @@ export const sitesData: Site[] = [
     "direccion": undefined,
     "tarifa": "Adultos: $28,000 COP | Niños: $19,000 COP.",
     "tarifa_en": "Adultos: $28,000 COP | Children: $19,000 COP."
-  },
-  {
-    "id": "s130",
-    "nombre": "Iglesia de San Antonio",
-    "nombre_en": undefined,
-    "tipo": "Sitios Históricos / Otros",
-    "tipo_en": undefined,
-    "lat": 3.4516,
-    "lng": -76.532,
-    "rating": 5,
-    "visitas": 0,
-    "logoUrl": "https://via.placeholder.com/150",
-    "descripcion": "Coronando la colina que lleva su nombre, al occidente del centro, la Capilla de San Antonio es una de las reliquias coloniales más queridas de Cali. Su fachada blanca de adobe contrasta con el verde de la loma, y desde su atrio se abre una de las mejores panorámicas de la ciudad. Construida entre 1746 y 1747 con la técnica del calicanto, reúne tres estilos: barroco en el altar interior, mudéjar en el frente —con su arco de medio punto— y colonial en el techo de teja. En su interior guarda un altar mayor barroco y valiosas tallas de madera del siglo XVII, de estilo quiteño, presididas por San Antonio de Padua.",
-    "descripcion_en": undefined,
-    "importancia": "Es una de las iglesias más antiguas de Cali y un Bien de Interés Cultural (BIC N-20). La colina, la capilla y el parque que la rodea forman uno de los rincones más entrañables de la caleñidad: allí sube la gente al atardecer a comer obleas, tumbarse en el césped, escuchar cuenteros los fines de semana y contemplar la ciudad. La capilla dio nombre a la colina y al barrio San Antonio, hoy corazón bohemio y patrimonial de Cali.",
-    "importancia_en": undefined,
-    "datosHistoricos": "1742: el párroco José de Alegría y Cayzedo impulsa una viceparroquia en la colina para facilitar la misa a los fieles de San Fernando, La Chanca y El Peñón.\n1746: Juan Francisco Garcés de Aguilar dona el terreno; se inicia la construcción, erigida en 1747.\n1944: al cumplir 200 años se restaura; ese mismo año la venta de la colina generó tal rechazo comunitario que el municipio debió comprarla y convertirla en parque público.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "A San Antonio se le pide pareja con la frase popular \"San Antonio, dame novio\", además de ayudar a encontrar objetos perdidos y proteger a los hijos.",
-      "La colina detrás de la iglesia conecta con el parque del acueducto que baja hacia el Zoológico."
-    ],
-    "direccion": "Cima de la Colina de San Antonio, barrio San Antonio.",
-    "tarifa": "Entrada gratuita.",
-    "tarifa_en": undefined
   },
   {
     "id": "s131",
@@ -2270,37 +2211,6 @@ export const sitesData: Site[] = [
     "tarifa_en": undefined
   },
   {
-    "id": "s44",
-    "nombre": "Tienda Teatral",
-    "nombre_en": "Theater Store",
-    "tipo": "Teatro Experimental",
-    "tipo_en": "Experimental Theater",
-    "lat": 3.445,
-    "lng": -76.54,
-    "rating": 4.5,
-    "visitas": 250,
-    "logoUrl": "https://images.unsplash.com/photo-1595131838595-3154b9f4452b?auto=format&fit=crop&w=800",
-    "descripcion": "Un espacio íntimo, cálido y acogedor en el barrio San Antonio, diseñado específicamente para el teatro de pequeño formato o 'de cámara'. La cercanía con los actores es tal que puedes sentir su respiración y ver cada gesto. Se especializa en montajes minimalistas, talleres de formación actoral y lecturas dramáticas. Es el lugar perfecto para descubrir nuevos talentos locales y disfrutar de una velada artística tranquila con un buen café.",
-    "descripcion_en": "An intimate, warm and welcoming space in the San Antonio neighborhood, designed specifically for small format or 'chamber' theater. The closeness with the actors is such that you can feel their breathing and see every gesture. He specializes in minimalist productions, acting training workshops and dramatic readings. It is the perfect place to discover new local talent and enjoy a quiet artistic evening with a good coffee.",
-    "importancia": "Plataforma vital para la circulación de obras de pequeño formato, monólogos y experimentación.",
-    "importancia_en": "Vital platform for the circulation of small format works, monologues and experimentation.",
-    "datosHistoricos": "Creado por artistas locales con la necesidad de descentralizar la oferta teatral.",
-    "datosHistoricos_en": "Created by local artists with the need to decentralize the theatrical offer.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Funciona también como una 'tienda' real de servicios artísticos y libros.",
-      "El café del lugar es punto de encuentro frecuente de actores y directores."
-    ],
-    "datosCuriosos_en": [
-      "It also functions as a real 'store' for artistic services and books.",
-      "The local café is a frequent meeting point for actors and directors."
-    ],
-    "direccion": undefined,
-    "tarifa": undefined,
-    "tarifa_en": undefined
-  },
-  {
     "id": "s45",
     "nombre": "Cinemateca La Tertulia",
     "nombre_en": "La Tertulia Cinematheque",
@@ -3588,37 +3498,6 @@ export const sitesData: Site[] = [
     "tarifa_en": undefined
   },
   {
-    "id": "s85",
-    "nombre": "Fundación Sabor y Swing",
-    "nombre_en": "Flavor and Swing Foundation",
-    "tipo": "Escuela de Salsa",
-    "tipo_en": "Salsa School",
-    "lat": 3.428,
-    "lng": -76.488,
-    "rating": 4.7,
-    "visitas": 300,
-    "logoUrl": "https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?auto=format&fit=crop&w=800",
-    "descripcion": "Una escuela comunitaria en el barrio Comuneros II que respira pasión y tradición. Sabor y Swing se enfoca en preservar la herencia del baile caleño mientras innova en coreografías grupales de alto impacto. Es un espacio humilde en infraestructura pero lleno de grandeza humana, donde niños desde los 5 años aprenden que la salsa es disciplina, trabajo en equipo y alegría.",
-    "descripcion_en": "A community school in the Comuneros II neighborhood that breathes passion and tradition. Sabor y Swing focuses on preserving the heritage of Cali dance while innovating high-impact group choreography. It is a humble space in infrastructure but full of human greatness, where children as young as 5 years old learn that salsa is discipline, teamwork and joy.",
-    "importancia": "Tejido social vital en una de las zonas más vulnerables de la ciudad.",
-    "importancia_en": "Vital social fabric in one of the most vulnerable areas of the city.",
-    "datosHistoricos": "Nació de la necesidad de ocupar el tiempo libre de los niños del barrio para alejarlos de la calle.",
-    "datosHistoricos_en": "It was born from the need to occupy the free time of the neighborhood children to keep them off the street.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Sus trajes de competencia son a menudo confeccionados por las madres de los bailarines.",
-      "Son protagonistas frecuentes y premiados del Salsódromo."
-    ],
-    "datosCuriosos_en": [
-      "Their competition costumes are often made by the dancers' mothers.",
-      "They are frequent and award-winning protagonists of the Salsódromo."
-    ],
-    "direccion": undefined,
-    "tarifa": undefined,
-    "tarifa_en": undefined
-  },
-  {
     "id": "s86",
     "nombre": "Bulevar de Oriente",
     "nombre_en": "Eastern Boulevard",
@@ -3709,37 +3588,6 @@ export const sitesData: Site[] = [
     ],
     "direccion": "Calle 5ª, sector Cañaveralejo, sur de Cali.",
     "tarifa": "Boletería según el evento.",
-    "tarifa_en": undefined
-  },
-  {
-    "id": "s89",
-    "nombre": "Biblioteca Pública Isaías Duarte Cancino",
-    "nombre_en": "Isaías Duarte Cancino Public Library",
-    "tipo": "Biblioteca",
-    "tipo_en": "Library",
-    "lat": 3.415,
-    "lng": -76.475,
-    "rating": 4.6,
-    "visitas": 550,
-    "logoUrl": "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=800",
-    "descripcion": "Ubicada estratégicamente junto al hospital del mismo nombre, esta biblioteca entiende la cultura como una forma de sanación y bienestar. Tiene un enfoque único en salud, ofreciendo lectura y acompañamiento para pacientes y familias, así como talleres sobre vida saludable. Es un refugio de calma, esperanza y distracción constructiva en medio de la actividad hospitalaria.",
-    "descripcion_en": "Strategically located next to the hospital of the same name, this library understands culture as a form of healing and well-being. It has a unique focus on health, offering reading and support for patients and families, as well as workshops on healthy living. It is a refuge of calm, hope and constructive distraction in the midst of hospital activity.",
-    "importancia": "Pionera en vincular la lectura y la cultura con la salud pública.",
-    "importancia_en": "Pioneer in linking reading and culture with public health.",
-    "datosHistoricos": "Nombrada en memoria del Monseñor Isaías Duarte Cancino, Arzobispo de Cali y defensor de los derechos humanos.",
-    "datosHistoricos_en": "Named in memory of Monsignor Isaías Duarte Cancino, Archbishop of Cali and defender of human rights.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Llevan carritos con libros ('Bibliocarritos') a las salas de espera del hospital.",
-      "Organizan jornadas de lectura en voz alta muy emotivas."
-    ],
-    "datosCuriosos_en": [
-      "They carry carts with books ('Bibliocarritos') to the hospital waiting rooms.",
-      "They organize very emotional reading aloud days."
-    ],
-    "direccion": undefined,
-    "tarifa": undefined,
     "tarifa_en": undefined
   },
   {

@@ -26,16 +26,17 @@ export const sitesService = {
             return sitesData;
         }
 
-        const dbSites = data?.map(mapSite) || [];
-
-        // Combine DB sites and purely local sites avoiding duplicates by ID
-        const dbSiteIds = new Set(dbSites.map(s => s.id));
-        const uniqueLocalSites = sitesData.filter((s: Site) => !dbSiteIds.has(s.id));
-        const allSites = [...dbSites, ...uniqueLocalSites];
+        // La base de datos es la única fuente de sitios: lo que no está publicado allí no se muestra.
+        // La copia local (data/sites.ts) solo se usa como respaldo cuando la base no responde.
+        const allSites = data?.map(mapSite) || [];
 
         // Save successfully fetched sites to cache for offline support
         if (allSites.length > 0) {
-            localStorage.setItem(CACHE_KEY, JSON.stringify(allSites));
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify(allSites));
+            } catch (e) {
+                console.warn('No se pudo guardar la caché de sitios', e);
+            }
         }
 
         return allSites;
