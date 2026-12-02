@@ -105,72 +105,6 @@ export const sitesData: Site[] = [
     "tarifa_en": "Free entry."
   },
   {
-    "id": "s103",
-    "nombre": "Puestos de Bebidas de San Antonio",
-    "nombre_en": "San Antonio Drink Stands",
-    "tipo": "Gastronomía",
-    "tipo_en": "Gastronomy",
-    "lat": 3.447,
-    "lng": -76.54,
-    "rating": 4.6,
-    "visitas": 4500,
-    "logoUrl": "https://images.unsplash.com/photo-1546173159-315724a31696?q=80&w=1000",
-    "descripcion": "Los tradicionales puestos de bebidas al aire libre en la Colina de San Antonio son el epicentro de la gastronomía refrescante y popular caleña. Aquí se sirven las famosas luladas caleñas (bebida de lulo machacado con limón, hielo y leche condensada opcional), el champús valluno —una bebida de tradición prehispánica elaborada con maíz quebrado, lulo, piña, hojas de naranjo y canela— y raspados de múltiples sabores tropicales. Los puestos, decorados con flores y sombrillas de colores, son atendidos por mujeres de familias que llevan generaciones en la colina, y el ritual de bajar a tomarse una bebida fría mientras se ve pasar el atardecer caleño es una de las experiencias sociales más auténticas del barrio bohemio de San Antonio.",
-    "descripcion_en": "The traditional open-air drink stands on San Antonio Hill are the epicenter of refreshing and popular Cali cuisine. Here they serve the famous caleña luladas (a drink of crushed lulo with lemon, ice and optional condensed milk), the shampoos valluno - a drink of pre-Hispanic tradition made with cracked corn, lulo, pineapple, orange leaves and cinnamon - and shaved ice with multiple tropical flavors. The stalls, decorated with flowers and colorful umbrellas, are run by women from families that have been on the hill for generations, and the ritual of going down to have a cold drink while watching the Cali sunset go by is one of the most authentic social experiences in the bohemian neighborhood of San Antonio.",
-    "importancia": "Los puestos de bebidas de San Antonio preservan recetas y técnicas de preparación de bebidas refrescantes prehispánicas e hispanoamericanas que son parte del patrimonio gastronómico intangible de Cali y del Valle del Cauca.",
-    "importancia_en": "The beverage stalls of San Antonio preserve recipes and techniques for preparing pre-Hispanic and Hispanic-American refreshing drinks that are part of the intangible gastronomic heritage of Cali and Valle del Cauca.",
-    "datosHistoricos": "El champús es una bebida de origen prehispánico que fue adoptada y modificada durante la colonia española. La preparación caleña con maíz, lulo y panela se consolidó como tradición a finales del siglo XIX. Los puestos de la Colina de San Antonio existen desde al menos los años 40, cuando el barrio era el centro bohemio y artístico de la ciudad.",
-    "datosHistoricos_en": "Shampoos is a drink of pre-Hispanic origin that was adopted and modified during the Spanish colony. The Cali preparation with corn, lulo and panela was consolidated as a tradition at the end of the 19th century. The San Antonio Hill stalls have existed since at least the 1940s, when the neighborhood was the bohemian and artistic center of the city.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "La lulada caleña es considerada patrimonio cultural gastronómico de Cali por el Ministerio de Cultura de Colombia.",
-      "El champús se sirve frío o caliente: en las mañanas frías de diciembre se ofrece caliente como bebida reconfortante.",
-      "El lulo o naranjilla crece únicamente en climas templados de los Andes colombianos y ecuatorianos."
-    ],
-    "datosCuriosos_en": [
-      "The Cali lulada is considered the gastronomic cultural heritage of Cali by the Colombian Ministry of Culture.",
-      "The shampoo is served hot or cold: on cold December mornings it is offered hot as a comforting drink.",
-      "The lulo or naranjilla grows only in temperate climates of the Colombian and Ecuadorian Andes."
-    ],
-    "direccion": undefined,
-    "tarifa": "Consumo libre (precios desde $4,000 COP).",
-    "tarifa_en": "Pay for consumption (prices starting at $4,000 COP)."
-  },
-  {
-    "id": "s104",
-    "nombre": "Panaderías Tradicionales del Centro",
-    "nombre_en": "Traditional Bakeries of the Center",
-    "tipo": "Gastronomía",
-    "tipo_en": "Gastronomy",
-    "lat": 3.45,
-    "lng": -76.53,
-    "rating": 4.7,
-    "visitas": 6000,
-    "logoUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1000",
-    "descripcion": "Las panaderías tradicionales del centro histórico de Cali son instituciones culinarias que perviven en el tiempo. En estos locales históricos, de estantes de madera y vitrinas empañadas por el vapor, se hornean desde las 5 de la mañana el pandebono auténtico —elaborado con almidón de yuca agria y queso costeño—, el pan de yuca caliente, el pandeyuca de queso y los buñuelos gigantes de maíz. Es tradición inmutable desayunar en estas panaderías acompañado de avena hervida con canela o café tinto recién pasado, mientras los clientes habituales —trabajadores del centro, abogados, políticos— intercambian noticias del día en voz alta, componiendo una pequeña ágora democrática en la que el pan une a la ciudad.",
-    "descripcion_en": "The traditional bakeries in the historic center of Cali are culinary institutions that survive over time. In these historic establishments, with wooden shelves and steam-fogged display cases, authentic pandebono—made with sour cassava starch and costeño cheese—, hot cassava bread, cheese pandeyuca, and giant corn fritters are baked from 5 in the morning. It is an immutable tradition to have breakfast in these bakeries accompanied by boiled oatmeal with cinnamon or freshly brewed red coffee, while the regular customers - downtown workers, lawyers, politicians - exchange news of the day loudly, composing a small democratic agora in which bread unites the city.",
-    "importancia": "El pandebono es el snack tradicional más representativo de Valle del Cauca y Cali. Las panaderías del centro son las guardianas de la receta auténtica, frente a la proliferación de versiones industriales que alteran los ingredientes y técnicas originales.",
-    "importancia_en": "Pandebono is the most representative traditional snack of Valle del Cauca and Cali. The downtown bakeries are the guardians of the authentic recipe, in the face of the proliferation of industrial versions that alter the original ingredients and techniques.",
-    "datosHistoricos": "El pandebono tiene origen en las comunidades afrocolombianas del litoral Pacífico, que preparaban bollos de maíz y yuca. Su versión actual con queso fue perfeccionada en el Valle del Cauca a finales del siglo XIX. Las primeras panaderías del centro de Cali datan de la década de 1910, cuando la ciudad vivía el auge del comercio algodonero y cafetero.",
-    "datosHistoricos_en": "Pandebono has its origins in the Afro-Colombian communities of the Pacific coast, who prepared corn and yucca buns. Its current version with cheese was perfected in Valle del Cauca at the end of the 19th century. The first bakeries in the center of Cali date back to the 1910s, when the city was experiencing the boom of the cotton and coffee trade.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Un pandebono auténtico debe consumirse en los primeros 15 minutos después de salir del horno para disfrutar de su textura ideal.",
-      "El almidón de yuca agria que se usa para el pandebono tarda hasta 15 días en prepararse mediante un proceso de fermentación.",
-      "Existen más de 30 variedades de pandebono en el Valle del Cauca, cada subregión con su propia receta familiar."
-    ],
-    "datosCuriosos_en": [
-      "An authentic pandebono should be consumed within the first 15 minutes after coming out of the oven to enjoy its ideal texture.",
-      "The sour cassava starch used for pandebono takes up to 15 days to prepare through a fermentation process.",
-      "There are more than 30 varieties of pandebono in Valle del Cauca, each subregion with its own family recipe."
-    ],
-    "direccion": undefined,
-    "tarifa": "Consumo libre (precios desde $2,000 COP).",
-    "tarifa_en": "Pay for consumption (prices starting at $2,000 COP)."
-  },
-  {
     "id": "s105",
     "nombre": "Muros del Bulevar",
     "nombre_en": "Boulevard Walls",
@@ -553,39 +487,6 @@ export const sitesData: Site[] = [
     "direccion": undefined,
     "tarifa": "Acceso libre a zonas comunes. Escenarios específicos: desde $5,000 COP.",
     "tarifa_en": "Free access to common areas. Specific venues: from $5,000 COP."
-  },
-  {
-    "id": "s116",
-    "nombre": "Polideportivos Barriales",
-    "nombre_en": "Neighborhood Sports Centers",
-    "tipo": "Deportivo",
-    "tipo_en": "Deportivo",
-    "lat": 3.42,
-    "lng": -76.51,
-    "rating": 4.5,
-    "visitas": 1000,
-    "logoUrl": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000",
-    "descripcion": "La red de polideportivos barriales de Cali representa la infraestructura de base de la inclusión social y el deporte popular en la ciudad. Distribuidos en todas las comunas urbanas de Cali, estos espacios —dotados de canchas múltiples techadas, pistas de skate, parques infantiles y zonas verdes— son la sede diaria de las escuelas de iniciación deportiva infantil y juvenil de la Alcaldía, de los torneos comunitarios de microfútbol y de las clases de baile y aeróbicos que ofrecen los instructores de la Secretaría del Deporte. Son los pulmones sociales de los barrios populares de Cali: espacios donde jóvenes y familias de todos los estratos se reúnen, compiten y conviven en un entorno de deporte, cultura y paz, lejos de las dinámicas del conflicto urbano.",
-    "descripcion_en": "The network of neighborhood sports centers in Cali represents the basic infrastructure of social inclusion and popular sports in the city. Distributed in all the urban communes of Cali, these spaces – equipped with multiple covered courts, skate parks, playgrounds and green areas – are the daily headquarters of the Mayor's sports initiation schools for children and youth, the community micro-soccer tournaments and the dance and aerobics classes offered by the instructors of the Sports Secretariat. They are the social lungs of the popular neighborhoods of Cali: spaces where young people and families from all strata meet, compete and live together in an environment of sport, culture and peace, far from the dynamics of urban conflict.",
-    "importancia": "Los polideportivos barriales son la política pública de deporte y convivencia más exitosa de Cali. Investigaciones de la Universidad del Valle han demostrado que en los barrios con polideportivo activo, los índices de violencia juvenil son hasta un 40% menores que en aquellos sin infraestructura deportiva.",
-    "importancia_en": "Neighborhood sports centers are the most successful public sports and coexistence policy in Cali. Research from the Universidad del Valle has shown that in neighborhoods with active sports centers, rates of youth violence are up to 40% lower than in those without sports infrastructure.",
-    "datosHistoricos": "El programa de polideportivos barriales fue iniciado en Cali en los años 80 como parte de la política de recuperación de espacios públicos y prevención de violencia juvenil. En los años 2000, bajo la administración municipal, se hizo la mayor inversión en infraestructura deportiva barrial de la historia de la ciudad, construyendo o renovando más de 80 polideportivos en todas las comunas.",
-    "datosHistoricos_en": "The neighborhood sports center program was initiated in Cali in the 1980s as part of the policy to recover public spaces and prevent youth violence. In the 2000s, under the municipal administration, the largest investment was made in neighborhood sports infrastructure in the history of the city, building or renovating more than 80 sports centers in all the communities.",
-    "reconocimientos": undefined,
-    "reconocimientos_en": undefined,
-    "datosCuriosos": [
-      "Varios campeones mundiales de boxeo y ciclismo caleños comenzaron su formación en los polideportivos barriales de sus comunas.",
-      "Los torneos de microfútbol del sábado en los polideportivos convocan hasta 500 espectadores y son el principal evento social de muchos barrios populares de Cali.",
-      "La red de polideportivos de Cali es la más densa de Colombia: hay uno por cada 8,000 habitantes en promedio."
-    ],
-    "datosCuriosos_en": [
-      "Several world champions of boxing and cycling from Cali began their training in the neighborhood sports centers of their communities.",
-      "Saturday micro-soccer tournaments in sports centers attract up to 500 spectators and are the main social event in many popular neighborhoods of Cali.",
-      "Cali's sports center network is the densest in Colombia: there is one for every 8,000 inhabitants on average."
-    ],
-    "direccion": undefined,
-    "tarifa": "Acceso libre.",
-    "tarifa_en": "Free access."
   },
   {
     "id": "s117",
