@@ -167,13 +167,10 @@ export const routesService = {
             return CULTURAL_ROUTES;
         }
 
-        const dbRoutes = data?.map(mapRoute) || [];
-        
-        // Combine DB routes and local routes, prioritizing DB routes
-        const dbRouteIds = new Set(dbRoutes.map(r => r.id));
-        const uniqueLocalRoutes = CULTURAL_ROUTES.filter((r: Ruta) => !dbRouteIds.has(r.id));
-        
-        return [...dbRoutes, ...uniqueLocalRoutes];
+        // La base de datos es la única fuente de rutas: lo que no está publicado allí no se muestra.
+        // La copia local (data/routes.ts, con puntos de un formato antiguo) solo sirve de respaldo
+        // cuando la base no responde; mezclarla duplicaba rutas y mostraba rutas sin paradas.
+        return data?.map(mapRoute) || [];
     },
 
     async getAllAdmin(): Promise<Ruta[]> {
