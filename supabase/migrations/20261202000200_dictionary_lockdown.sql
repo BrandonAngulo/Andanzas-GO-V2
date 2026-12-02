@@ -1,15 +1,6 @@
--- Diccionario: CIERRE del acceso directo a las tablas.
---
--- NO APLICAR todavía. Aplicar solo cuando el cliente nuevo (que usa dictionary_public_search,
--- dictionary_full_entry, dictionary_link_terms y dictionary_word_of_the_day) ya esté publicado
--- en producción (merge a main + despliegue). La versión actual de producción aún lee las tablas
--- directamente y la función search_dictionary_cards; cerrarlas antes la dejaría sin diccionario.
---
--- Antes de aplicar, verificar con:
---   select n.nspname, p.proname, p.prosecdef from pg_proc p join pg_namespace n on n.oid=p.pronamespace
---   where n.nspname in ('public','economy') and (p.prosrc ilike '%dictionary_entries%'
---      or p.prosrc ilike '%dictionary_entry_sources%') order by 1,2;
--- y confirmar que toda función que lea esas tablas sea SECURITY DEFINER (p. ej. claim_word_of_the_day).
+-- APLICADA el 2026-12-02 (después de publicar el cliente nuevo en producción y verificar el diccionario).
+-- Cierra el acceso directo de visitantes a las tablas del diccionario: solo admin/editor las leen;
+-- todos los demás usan las funciones dictionary_* con sus niveles de acceso.
 
 -- 1) Lectura directa de fichas y fuentes: solo personal (admin/editor).
 DROP POLICY IF EXISTS dictionary_entries_anon_read ON public.dictionary_entries;
