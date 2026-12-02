@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
 import { Ruta, RouteProgress } from '../types';
-import { CULTURAL_ROUTES } from '../data/routes';
 
 export interface RouteRegistrationResult {
     success: boolean;
@@ -162,15 +161,29 @@ export const routesService = {
             .select('*')
             .eq('is_published', true);
 
+        const CACHE_KEY = 'andanzas_go_routes_cache';
+
         if (error) {
-            console.error('Error fetching all routes from Supabase, using local fallback:', error);
-            return CULTURAL_ROUTES;
+            console.error('Error fetching all routes from Supabase, using offline cache:', error);
+            // Sin conexión: la última lista descargada con éxito (si la hay).
+            try {
+                const cached = localStorage.getItem(CACHE_KEY);
+                return cached ? (JSON.parse(cached) as Ruta[]) : [];
+            } catch {
+                return [];
+            }
         }
 
         // La base de datos es la única fuente de rutas: lo que no está publicado allí no se muestra.
-        // La copia local (data/routes.ts, con puntos de un formato antiguo) solo sirve de respaldo
-        // cuando la base no responde; mezclarla duplicaba rutas y mostraba rutas sin paradas.
-        return data?.map(mapRoute) || [];
+        const routes = data?.map(mapRoute) || [];
+        if (routes.length > 0) {
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify(routes));
+            } catch (e) {
+                console.warn('No se pudo guardar la caché de rutas', e);
+            }
+        }
+        return routes;
     },
 
     async getAllAdmin(): Promise<Ruta[]> {
