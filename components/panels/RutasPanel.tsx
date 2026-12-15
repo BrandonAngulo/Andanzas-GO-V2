@@ -19,7 +19,7 @@ import { RequestCustomRouteModal } from './RequestCustomRouteModal';
 import { toast } from 'sonner';
 import { RouteDiscoveryCard } from '../routes/RouteDiscoveryCard';
 import { RoutesEmptyState } from '../routes/RoutesEmptyState';
-import { RoutesHero } from '../routes/RoutesHero';
+import { PanelBanner } from './shared/PanelBanner';
 import { UserRouteCard } from '../routes/UserRouteCard';
 
 interface RutasPanelProps {
@@ -215,52 +215,55 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
     return (
         <div className="h-full overflow-y-auto overscroll-contain">
             <div className="mx-auto max-w-[92rem] px-3 pb-28 pt-3 sm:px-5 sm:pb-8">
-                <RoutesHero
-                    language={language}
-                    routeCount={suggestedRoutes.length}
-                    stopCount={discoveryStopCount}
+                <PanelBanner
+                    panelKey="rutas"
+                    defaultImage="/images/banners/unified/rutas-v2.webp"
+                    marginClass="mx-0"
+                    defaultTitle={language === 'es' ? 'Recorré la ciudad' : 'Walk the city'}
+                    defaultSubtitle={language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`}
+                    compact
                 />
 
                 <div id="route-discovery" className="relative z-10 mb-5 scroll-mt-2 rounded-2xl border border-border/60 bg-background p-1.5 shadow-sm">
-                    <div className="flex gap-1 overflow-x-auto scrollbar-none">
+                    <div className="flex gap-1">
                         <Button 
                             variant="ghost"
                             size="sm" 
                             className={cn(
-                                "h-10 shrink-0 rounded-xl px-4 text-xs font-bold transition-all",
-                                activeTab === "sugeridas" ? "bg-emerald-600 text-white shadow-md hover:bg-emerald-600 hover:text-white" : "text-muted-foreground"
+                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
+                                activeTab === "sugeridas" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
                             )}
                             onClick={() => setActiveTab("sugeridas")}
                         >
                             <Compass className="h-4 w-4" />
                             Descubrir
-                            <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10">{rutasSugeridas.length}</span>
+                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{rutasSugeridas.length}</span>
                         </Button>
                         <Button 
                             variant="ghost"
                             size="sm" 
                             className={cn(
-                                "h-10 shrink-0 rounded-xl px-4 text-xs font-bold transition-all",
-                                activeTab === "por-andar" ? "bg-emerald-600 text-white shadow-md hover:bg-emerald-600 hover:text-white" : "text-muted-foreground"
+                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
+                                activeTab === "por-andar" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
                             )}
                             onClick={() => setActiveTab("por-andar")}
                         >
                             <Bookmark className="h-4 w-4" />
                             Por Andar
-                            <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10">{savedSuggestedRoutes.length}</span>
+                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{savedSuggestedRoutes.length}</span>
                         </Button>
                         <Button 
                             variant="ghost"
                             size="sm" 
                             className={cn(
-                                "h-10 shrink-0 rounded-xl px-4 text-xs font-bold transition-all",
-                                activeTab === "mis-rutas" ? "bg-emerald-600 text-white shadow-md hover:bg-emerald-600 hover:text-white" : "text-muted-foreground"
+                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
+                                activeTab === "mis-rutas" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
                             )}
                             onClick={() => setActiveTab("mis-rutas")}
                         >
                             <PenTool className="h-4 w-4" />
                             Mis Rutas
-                            <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10">{misRutas.length}</span>
+                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{misRutas.length}</span>
                         </Button>
                     </div>
                 </div>
@@ -268,7 +271,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                 <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="sugeridas" className="w-full">
                     <TabsContent value="sugeridas" className="mt-0 animate-in fade-in duration-300">
                         <div className="mb-4">
-                            <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
+                            <p className="type-overline text-primary">
                                 {language === 'es' ? 'Encuentra tu próxima andanza' : 'Find your next journey'}
                             </p>
                             <div className="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -286,8 +289,8 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                             className={cn(
                                                 'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors',
                                                 routeFilter === filter.id
-                                                    ? 'border-emerald-600 bg-emerald-600 text-white'
-                                                    : 'border-border bg-card text-muted-foreground hover:border-emerald-500/50 hover:text-foreground',
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
                                             )}
                                         >
                                             <FilterIcon className="h-3.5 w-3.5" />
@@ -302,17 +305,17 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                             <button
                                 type="button"
                                 onClick={() => setShowRequestModal(true)}
-                                className="group mb-4 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-lg dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-emerald-950/20"
+                                className="group mb-4 flex w-full items-center gap-4 overflow-hidden rounded-2xl border bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md"
                             >
-                                <div className="relative shrink-0 rounded-2xl bg-emerald-600 p-3 text-white shadow-md">
+                                <div className="relative shrink-0 rounded-2xl bg-accent p-3 text-primary">
                                     <Sparkles className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">A tu medida</p>
-                                    <h3 className="mt-0.5 font-black text-foreground">{language === 'es' ? '¿Necesitas una ruta exclusiva?' : 'Need a private route?'}</h3>
+                                    <p className="type-overline text-primary">A tu medida</p>
+                                    <h3 className="mt-0.5 text-heading text-foreground">{language === 'es' ? '¿Necesitas una ruta exclusiva?' : 'Need a private route?'}</h3>
                                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{language === 'es' ? 'La diseñamos según tu grupo, tiempo e intereses. Solicítala aquí.' : 'We design it around your group, time and interests. Request it here.'}</p>
                                 </div>
-                                <ChevronRight className="h-5 w-5 shrink-0 text-emerald-600 transition-transform group-hover:translate-x-1" />
+                                <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
                             </button>
                         )}
 
@@ -374,15 +377,15 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
 
                     <TabsContent value="mis-rutas" className="mt-0 animate-in fade-in duration-300">
                         {enableCustomRouteRequest && (
-                            <div className="mb-6 relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                            <div className="mb-6 relative overflow-hidden p-6 rounded-3xl bg-ink text-ink-foreground shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                                 <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
                                 <div className="relative max-w-xl">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-emerald-100 mb-1">Experiencia acompañada y a la medida</p>
-                                    <h3 className="font-black text-2xl">¿Necesitas una ruta exclusiva?</h3>
-                                    <p className="text-sm text-emerald-50 mt-2">Diseñamos el recorrido según tu grupo, edades, tiempo, dificultad, movilidad e intereses.</p>
+                                    <p className="type-overline text-ink-foreground/75 mb-1">Experiencia acompañada y a la medida</p>
+                                    <h3 className="text-title">¿Necesitas una ruta exclusiva?</h3>
+                                    <p className="text-label text-ink-foreground/80 mt-2">Diseñamos el recorrido según tu grupo, edades, tiempo, dificultad, movilidad e intereses.</p>
                                     <div className="flex flex-wrap gap-2 mt-3 text-xs"><span className="rounded-full bg-white/15 px-3 py-1">Solicitud mínima: 7 días antes</span><span className="rounded-full bg-white/15 px-3 py-1">Sujeta a disponibilidad y cotización</span></div>
                                 </div>
-                                <Button className="relative shrink-0 rounded-full !bg-white !text-emerald-900 hover:!bg-emerald-50 shadow-lg" onClick={() => setShowRequestModal(true)}>
+                                <Button className="relative shrink-0 rounded-full !bg-paper !text-ink hover:!bg-paper/90" onClick={() => setShowRequestModal(true)}>
                                     <Compass className="w-4 h-4 mr-2" /> Solicitar ruta guiada
                                 </Button>
                             </div>

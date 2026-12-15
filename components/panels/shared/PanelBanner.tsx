@@ -67,27 +67,29 @@ export const PanelBanner: React.FC<PanelBannerProps> = ({
     return (
         <header
             className={cn(
-                'relative mb-4 overflow-hidden rounded-2xl bg-ink text-ink-foreground',
+                // Celular: solo texto, sin portada (el contenido se ve sin hacer scroll).
+                // Escritorio: superficie de tinta con la ilustración del panel.
+                'relative mb-3 md:mb-4 md:overflow-hidden md:rounded-2xl md:bg-ink md:text-ink-foreground',
                 marginClass === 'mx-2' ? 'mx-0 sm:mx-2' : marginClass
             )}
         >
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-3/5">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-3/5 md:block">
                 {/* La ilustración es oscura a la izquierda: la máscara la funde con la superficie de tinta. */}
                 <img
                     src={bgImage}
                     alt=""
-                    className="h-full w-full object-cover object-right opacity-50 [-webkit-mask-image:linear-gradient(to_right,transparent,black_90%)] [mask-image:linear-gradient(to_right,transparent,black_90%)] sm:opacity-100 sm:[-webkit-mask-image:linear-gradient(to_right,transparent,black_55%)] sm:[mask-image:linear-gradient(to_right,transparent,black_55%)]"
+                    className="h-full w-full object-cover object-right [-webkit-mask-image:linear-gradient(to_right,transparent,black_55%)] [mask-image:linear-gradient(to_right,transparent,black_55%)]"
                     style={banner?.image_position ? imagePositionStyle(banner.image_position) : undefined}
                 />
             </div>
 
-            <div className={cn('relative z-10', compact ? 'p-4 sm:p-5' : 'p-5 sm:p-7')}>
+            <div className={cn('relative z-10 pt-3 md:pt-0', compact ? 'md:p-5' : 'md:p-7')}>
                 <div className="max-w-xl">
-                    <h2 className="text-balance text-title text-ink-foreground sm:text-display">{title}</h2>
-                    <p className="mt-2 text-body text-ink-foreground/80">{subtitle}</p>
+                    <h2 className="text-balance text-title text-foreground md:text-display md:text-ink-foreground">{title}</h2>
+                    <p className="mt-1 line-clamp-2 text-label text-muted-foreground md:mt-2 md:line-clamp-none md:text-body md:text-ink-foreground/80">{subtitle}</p>
                 </div>
                 {/* El contenido interno (p. ej. categorías) usa todo el ancho, no el del texto. */}
-                {children && <div className="mt-4 w-full">{children}</div>}
+                {children && <div className="mt-3 w-full md:mt-4">{children}</div>}
             </div>
 
             {andiMessage && (

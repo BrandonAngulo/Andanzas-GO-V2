@@ -19,31 +19,23 @@ const STEPS: TutorialStep[] = [
     {
         title: { es: '¡Bienvenido a Andanzas GO!', en: 'Welcome to Andanzas GO!' },
         description: {
-            es: 'Descubre el patrimonio cultural de Cali de una manera interactiva y divertida. Tu mapa vivo te espera.',
-            en: "Discover Cali's cultural heritage in an interactive and fun way. Your live map awaits.",
+            es: 'Tu guía de Cali para hoy: planes, rutas, historias y juegos en un solo lugar.',
+            en: 'Your guide to Cali for today: plans, routes, stories and games in one place.',
         },
     },
     {
-        title: { es: 'Explora el Mapa Vivo', en: 'Explore the Live Map' },
+        title: { es: 'Contanos qué querés hacer', en: 'Tell us what you feel like doing' },
         description: {
-            es: 'Navega por el mapa e interactúa con los marcadores para ver información rápida de museos, teatros y parques.',
-            en: 'Navigate the map and interact with markers to see quick info about museums, theaters, and parks.',
+            es: 'En «Hoy» elegís un ánimo o pedís una sorpresa, y te armamos un plan con lugares y eventos reales.',
+            en: 'In “Today” pick a mood or ask for a surprise, and we plan it with real places and events.',
         },
         icon: Compass,
     },
     {
-        title: { es: 'Filtra tus Intereses', en: 'Filter Your Interests' },
+        title: { es: 'Recorré y aprendé', en: 'Walk and learn' },
         description: {
-            es: 'Usa el botón de filtros en el mapa para encontrar exactamente lo que buscas: salsa, arte, naturaleza y más.',
-            en: "Use the filter button on the map to find exactly what you're looking for: salsa, art, nature, and more.",
-        },
-        icon: Filter,
-    },
-    {
-        title: { es: 'Explora Rutas', en: 'Explore Routes' },
-        description: {
-            es: 'Inicia rutas guiadas, haz check-in en los sitios y gana puntos mientras subes de nivel.',
-            en: 'Start guided routes, check in at sites, and earn points as you level up.',
+            es: 'Seguí rutas guiadas, hacé check-in y ganá puntos. En «Aprender» hay historias, palabras y trivia.',
+            en: 'Follow guided routes, check in and earn points. “Learn” has stories, words and trivia.',
         },
         icon: RouteIcon,
     },

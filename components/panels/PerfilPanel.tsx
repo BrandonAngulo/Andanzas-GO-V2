@@ -855,14 +855,14 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                 {/* Incomplete Profile Banner */}
                 {userProfile && (!userProfile.full_name || !currentAvatarUrl || !userProfile.interests?.length) && (
-                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
+                    <div className="bg-warning-soft border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
                         <div className="flex items-start gap-3">
-                            <div className="p-2 bg-amber-500/20 rounded-full text-amber-600 dark:text-amber-400 mt-0.5">
+                            <div className="p-2 bg-card rounded-full text-warning-ink mt-0.5">
                                 <Info className="w-5 h-5" />
                             </div>
                             <div>
-                                <h4 className="font-bold text-amber-800 dark:text-amber-200 text-sm">Perfil Incompleto</h4>
-                                <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                                <h4 className="font-bold text-warning-ink text-sm">Perfil Incompleto</h4>
+                                <p className="text-xs text-warning-ink mt-1">
                                     Terminá de completar tu perfil para guardar rutas, recibir sellos y personalizar tu experiencia.
                                     {!userProfile.full_name && " Faltan tus datos."}
                                     {!currentAvatarUrl && " Falta tu avatar."}
@@ -1046,7 +1046,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             <TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
                             <TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
                             <TabsTrigger value="games" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Juegos</TabsTrigger>
-                            <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Aportes</TabsTrigger>
+                            <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
                         </TabsList>
                         <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background pointer-events-none" />
                     </ScrollArea>
@@ -1061,7 +1061,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     <TabsContent value="overview" className="space-y-6 mt-0">
                         {/* Experiencias Vividas */}
                         <div className="grid grid-cols-2 gap-3">
-                            <Card className="overflow-hidden bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-none shadow-sm">
+                            <Card className="overflow-hidden bg-card border shadow-sm">
                                 <CardContent className="p-4 flex flex-col gap-2">
                                     <Map className="h-5 w-5 text-blue-500" />
                                     <span className="text-2xl font-bold">{routesCompletedCount}</span>
@@ -1243,14 +1243,14 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             <StatItem icon={Target} label="Precisión" value={`${gameSummary.accuracy}%`} />
                             <StatItem icon={Flame} label="Mejor racha" value={gameSummary.bestStreak} />
                         </div>
-                        <Card className="border-2 border-purple-500/20 shadow-none bg-gradient-to-br from-purple-500/10 via-fuchsia-500/5 to-orange-500/10 transition-colors">
+                        <Card className="border shadow-none bg-card transition-colors">
                             <CardContent className="p-8 text-center flex flex-col items-center justify-center">
-                                <div className="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mb-4">
-                                    <Trophy className="h-8 w-8 text-purple-600" />
+                                <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                                    <Trophy className="h-8 w-8 text-primary" />
                                 </div>
-                                <p className="text-base font-bold text-purple-600 mb-1">Mi Rendimiento en Juegos</p>
+                                <p className="text-base font-bold text-primary mb-1">Mi Rendimiento en Juegos</p>
                                 <p className="text-sm text-muted-foreground mb-4 max-w-md">Has respondido {gameSummary.questions} preguntas y acertado {gameSummary.correct}. Sigue jugando para mejorar tu precisión, superar tu mejor racha y ampliar tu memoria cultural.</p>
-                                <Button variant="outline" className="rounded-full text-purple-600 border-purple-200 hover:bg-purple-50" onClick={() => onNavigate('juegos')}>Ir a Juegos</Button>
+                                <Button variant="outline" className="rounded-full" onClick={() => onNavigate('juegos')}>Ir a Juegos</Button>
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -1344,7 +1344,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                         </div>
                                         <p className="text-sm font-bold text-pink-600 dark:text-pink-400 mb-1">Aún no tienes favoritos</p>
                                         <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Guarda los sitios que más te gusten tocando el corazón. Así armarás tu propia ruta personal.</p>
-                                        <Button variant="outline" size="sm" className="border-pink-200 text-pink-600 hover:bg-pink-50 dark:border-pink-900 dark:hover:bg-pink-950 rounded-full" onClick={() => onNavigate('explorar')}>Encontrar favoritos</Button>
+                                        <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Encontrar favoritos</Button>
                                     </CardContent>
                                 </Card>
                             )}
@@ -1406,7 +1406,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                         </div>
                                         <p className="text-sm font-bold text-orange-600 dark:text-orange-400 mb-1">Sin reseñas</p>
                                         <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Tus aportes ayudan a que la comunidad crezca. Deja tu opinión en los sitios que visites.</p>
-                                        <Button variant="outline" size="sm" className="border-orange-200 text-orange-600 hover:bg-orange-50 dark:border-orange-900 dark:hover:bg-orange-950 rounded-full" onClick={() => onNavigate('explorar')}>Escribir una reseña</Button>
+                                        <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Escribir una reseña</Button>
                                     </CardContent>
                                 </Card>
                             )}

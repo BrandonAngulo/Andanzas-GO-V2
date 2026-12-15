@@ -53,6 +53,7 @@ import { userService } from './services/user.service';
 import { routesService } from './services/routes.service'; // Kept for updateRouteDetails which might not be in hook yet
 import { gamificationService } from './services/gamification.service';
 import { analyticsService } from './services/analytics.service';
+import AprenderHub from './components/panels/AprenderHub';
 import PaQueSepasPanel from './components/panels/PaQueSepasPanel';
 import AdminDashboard from './components/panels/admin/AdminDashboard';
 import { GameSessionModal } from './components/views/GameSessionModal';
@@ -329,6 +330,7 @@ export default function App() {
   const panelOwnsDesktopHeader = [
     'hoy',
     'explorar',
+    'aprender',
     'eventos',
     'rutas',
     'perfil',
@@ -660,7 +662,6 @@ export default function App() {
               { id: 'mapa', label: 'nav.map', active: activePanel === 'mapa' },
               { id: 'explorar', label: 'nav.discover', active: DISCOVER_PANELS.includes(activePanel) },
               { id: 'rutas', label: 'nav.routes', active: activePanel === 'rutas' },
-              { id: 'juegos', label: 'nav.games', active: activePanel === 'juegos' },
             ].map(item => (
               <Button key={item.id} size="sm" className="rounded-full px-4" variant={item.active ? 'default' : 'ghost'} aria-current={item.active ? 'page' : undefined} onClick={() => setActivePanel(item.id as any)}>{t(item.label)}</Button>
             ))}
@@ -792,10 +793,11 @@ export default function App() {
             <CardHeader className={cn(
               "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
-              activePanel === 'hoy' && "hidden",
+              // Estas pantallas ya traen su propio título (cabecera compacta o selector): no se repite barra.
+              ['hoy', 'explorar', 'eventos', 'aprender', 'paquesepas', 'rutas'].includes(activePanel) && "hidden",
             )}>
               <CardTitle className="flex min-w-0 items-center gap-1.5 text-heading md:gap-2">
-                {activePanel !== 'mapa' && (
+                {!['mapa', 'rutas', 'hoy', 'perfil', ...DISCOVER_PANELS].includes(activePanel) && (
                   <Button type="button" size="icon" variant="ghost" className="-ml-2 shrink-0 rounded-full" aria-label="Volver al panel anterior" title="Volver" onClick={() => window.history.back()}>
                     <ArrowLeft className="h-5 w-5" />
                   </Button>
@@ -848,6 +850,7 @@ export default function App() {
                   onNavigate={setActivePanel}
                 />
               )}
+              {activePanel === 'aprender' && <AprenderHub learnEntries={learnEntries} dictionaryVisible={dictionaryVisible} onNavigate={setActivePanel} />}
               {activePanel === 'explorar' && <ExplorarPanel sites={sites} query={query} onOpenSite={openSite} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
               {activePanel === 'eventos' && <EventosPanel eventos={eventos} query={query} sites={sites} onOpenEvent={openEvent} />}
               {activePanel === 'tendencias' && <TendenciasPanel items={tendencias} query={query} onOpenSite={openSite} />}
@@ -872,9 +875,13 @@ export default function App() {
 
               {/* Full View: overlay que cubre el panel dentro del CardContent (no debajo). */}
               {fullView && ["site", "event", "route"].includes(fullView.type) && (
-                <div className="absolute inset-0 z-20 overflow-y-auto bg-background">
-                <FullView view={fullView} onClose={closeFull} isFav={(id) => favIds.includes(id)} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} addReview={addReview} addToRoute={(site) => setNewRoutePoints(prev => (prev.find(p => p.id === site.id) ? prev : [...prev, site]))} goToPlaceInMap={goToPlaceInMap} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else { if (res === 'started') { setActivePanel('mapa'); } closeFull(); } }} onCompleteRoute={() => { }} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} onAuthRequired={() => setAuthDialogOpen(true)} onNavigateToAprende={() => setActivePanel('paquesepas')} />
+                <>
+                {/* Escritorio: el detalle es un panel lateral y la lista sigue visible a la izquierda. */}
+                <div className="absolute inset-0 z-10 hidden bg-ink/20 md:block" aria-hidden="true" onClick={closeFull} />
+                <div className="absolute inset-0 z-20 overflow-y-auto bg-background md:left-auto md:w-[min(46rem,64%)] md:border-l md:shadow-2xl">
+                <FullView view={fullView} onClose={closeFull} isFav={(id) => favIds.includes(id)} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} addReview={addReview} addToRoute={(site) => setNewRoutePoints(prev => (prev.find(p => p.id === site.id) ? prev : [...prev, site]))} goToPlaceInMap={goToPlaceInMap} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else { if (res === 'started') { setActivePanel('mapa'); } closeFull(); } }} onCompleteRoute={() => { }} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} onAuthRequired={() => setAuthDialogOpen(true)} onNavigateToAprende={() => setActivePanel('aprender')} />
                 </div>
+                </>
               )}
               {fullView && fullView.type === 'challenge_lobby' && <ChallengeLobby challengeId={fullView.data.id} onClose={closeFull} isAuthenticated={isAuthenticated} onAccept={(_gameId, challengeId) => {
                 if (!isAuthenticated) { setAuthDialogOpen(true); return; }

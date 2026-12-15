@@ -431,6 +431,7 @@ export type ActivePanelType =
   | 'hoy'
   | 'mapa'
   | 'explorar'
+  | 'aprender'
   | 'rutas'
   | 'eventos'
   | 'tendencias'

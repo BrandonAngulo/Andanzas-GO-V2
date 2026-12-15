@@ -10,11 +10,11 @@ import {
   MapPinned,
   Route as RouteIcon,
   Sparkles,
-  type LucideIcon,
 } from 'lucide-react';
 import type { ActivePanelType, DictionaryEntry, Evento, LearnEntry, Ruta, Site } from '../../types';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { OptionTile } from '../layout/OptionTile';
 import { LazyImage } from '../ui/lazy-image';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
@@ -62,39 +62,6 @@ const greeting = (es: boolean) => {
 };
 
 /* ────────────────────────── Piezas pequeñas ────────────────────────── */
-
-interface TileProps {
-  icon: LucideIcon;
-  title: string;
-  hint: string;
-  onClick: () => void;
-  tone?: 'ink';
-  active?: boolean;
-  className?: string;
-}
-
-/** Opción grande de la portada: una acción, una línea de adelanto con datos reales. */
-const Tile: React.FC<TileProps> = ({ icon: Icon, title, hint, onClick, tone, active, className }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-pressed={active}
-    className={cn(
-      'group flex min-h-[8.5rem] md:min-h-[7rem] flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      tone === 'ink' ? 'bg-ink text-ink-foreground' : 'border bg-card text-foreground shadow-sm hover:shadow-md',
-      active && 'ring-2 ring-primary ring-offset-2',
-      className,
-    )}
-  >
-    <span className={cn('grid h-11 w-11 place-items-center rounded-full', tone === 'ink' ? 'bg-white/15 text-ink-foreground' : 'bg-accent text-primary')}>
-      <Icon className="h-5 w-5" aria-hidden />
-    </span>
-    <span className="mt-4 block">
-      <span className="block text-heading leading-tight">{title}</span>
-      <span className={cn('mt-1 line-clamp-2 block text-caption', tone === 'ink' ? 'text-ink-foreground/75' : 'text-muted-foreground')}>{hint}</span>
-    </span>
-  </button>
-);
 
 const Row: React.FC<{
   image?: string | null;
@@ -245,7 +212,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       </header>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <Tile
+        <OptionTile
           tone="ink"
           icon={Dices}
           title={es ? 'Sorpréndeme' : 'Surprise me'}
@@ -254,7 +221,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           active={view === 'sorpresa'}
           className="col-span-2 min-h-[7.5rem]"
         />
-        <Tile
+        <OptionTile
           icon={MapPinned}
           title={es ? 'Salir a un lugar' : 'Go somewhere'}
           hint={es ? 'Tres planes según tu ánimo.' : 'Three plans based on your mood.'}
@@ -262,7 +229,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           active={view === 'lugar'}
         />
         {agenda.length > 0 && (
-          <Tile
+          <OptionTile
             icon={CalendarDays}
             title={es ? 'Ver qué hay' : 'See what is on'}
             hint={es ? `${agenda.length} ${agenda.length === 1 ? 'evento' : 'eventos'} en los próximos días.` : `${agenda.length} upcoming ${agenda.length === 1 ? 'event' : 'events'}.`}
@@ -271,7 +238,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           />
         )}
         {route && (
-          <Tile
+          <OptionTile
             icon={RouteIcon}
             title={route.continuing ? (es ? 'Seguir mi ruta' : 'Continue my route') : (es ? 'Recorrer una ruta' : 'Walk a route')}
             hint={getTranslated(route.ruta, 'nombre', language) as string}
@@ -279,14 +246,14 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           active={view === 'ruta'}
           />
         )}
-        <Tile
+        <OptionTile
           icon={BookOpen}
           title={es ? 'Aprender algo' : 'Learn something'}
           hint={story ? (getTranslated(story, 'title', language) as string) : (es ? 'Historias y palabras de Cali.' : 'Stories and words from Cali.')}
           onClick={() => go('aprender')}
           active={view === 'aprender'}
         />
-        <Tile
+        <OptionTile
           icon={Gamepad2}
           title={es ? 'Jugar un momento' : 'Play for a moment'}
           hint={es ? 'La pregunta del día te espera.' : "Today's question is waiting."}

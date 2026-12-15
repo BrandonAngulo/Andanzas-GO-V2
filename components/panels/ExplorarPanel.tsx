@@ -233,7 +233,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
           {promotedBanners.length === 0 && !bannersLoaded ? (
             <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
               {[1,2,3].map(i => (
-                <div key={i} className="h-52 w-[82%] shrink-0 snap-start rounded-2xl bg-muted animate-pulse sm:w-auto sm:shrink" />
+                <div key={i} className="h-40 w-[78%] shrink-0 snap-start rounded-2xl bg-muted animate-pulse sm:w-auto sm:shrink" />
               ))}
             </div>
           ) : promotedBanners.length === 0 ? null : (
@@ -244,7 +244,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
                   <button
                     type="button"
                     key={banner.id}
-                    className="group relative h-52 w-[82%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:shrink"
+                    className="group relative h-40 w-[78%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:shrink"
                     onClick={() => handleBannerClick(banner)}
                   >
                     <LazyImage
@@ -278,39 +278,6 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
         </div>
       )}
 
-      {/* Sabías que Banner */}
-      {!query && !categoryFilter && randomFact && (
-        <div className="px-4 md:px-6 mb-5">
-          <button
-            type="button"
-            className="group flex w-full items-start gap-3 rounded-2xl border bg-card p-5 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onClick={openRelatedStory}
-          >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-primary">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-            </span>
-
-            <div className="flex-1">
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                <span className="type-overline inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-primary">
-                  <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Dato del día
-                </span>
-                <span className="text-caption text-muted-foreground">Una historia nueva cada día</span>
-              </div>
-              <h4 className="mb-1 text-heading text-primary">
-                {randomFact.title || "Pa' que sepás"}
-              </h4>
-              <p className="mb-3 text-body text-foreground/80">
-                {randomFact.text}
-              </p>
-              <div className="flex items-center text-label font-semibold text-primary group-hover:underline">
-                Leer el dato completo <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
-              </div>
-            </div>
-          </button>
-        </div>
-      )}
-
       <div className="px-4 pb-12 md:px-6 md:pb-12">
         {(query || categoryFilter) && (
           <div className="flex items-center justify-between mb-3 ml-1">
@@ -321,7 +288,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
           </div>
         )}
         {!query && !categoryFilter && (
-          <h3 className="mb-4 ml-1 text-title">Lugares destacados</h3>
+          <h3 className="mb-3 ml-1 text-title">{language === 'es' ? 'Lugares' : 'Places'}</h3>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
         {feedItems.length > 0 ? (
