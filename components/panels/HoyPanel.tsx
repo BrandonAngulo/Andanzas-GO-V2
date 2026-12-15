@@ -63,7 +63,6 @@ const SuggestionRow: React.FC<{ item: Suggestion; onOpen: () => void }> = ({ ite
       <LazyImage
         src={item.image ?? ''}
         alt=""
-        textFallback={item.title}
         className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover"
       />
       <span className="min-w-0 flex-1">
@@ -245,13 +244,13 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         {/* Pregunta del día */}
         <section aria-labelledby="hoy-pregunta">
           <SectionTitle title={es ? 'Pregunta del día' : 'Question of the day'} />
-          <Card id="hoy-pregunta" className="flex items-center gap-4 rounded-2xl p-4">
+          <Card id="hoy-pregunta" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl p-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-primary"><Gamepad2 className="h-6 w-6" aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[9rem] flex-1">
               <p className="text-label font-semibold text-foreground">{es ? 'Una pregunta sobre la ciudad, cada día' : 'One question about the city, every day'}</p>
               <p className="text-caption text-muted-foreground">{es ? 'Responde, suma tu racha y conoce el porqué.' : 'Answer, build your streak and learn why.'}</p>
             </div>
-            <Button size="sm" onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Responder' : 'Answer'}</Button>
+            <Button size="sm" className="w-full sm:w-auto" onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Responder' : 'Answer'}</Button>
           </Card>
           <button
             type="button"
