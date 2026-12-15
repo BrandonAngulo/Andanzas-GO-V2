@@ -3,7 +3,6 @@ import { ArrowRight, BookOpen, CalendarDays, Dices, Gamepad2, MapPin, Route as R
 import type { ActivePanelType, DictionaryEntry, Evento, LearnEntry, Ruta, Site } from '../../types';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
-import { ScrollArea } from '../ui/scroll-area';
 import { LazyImage } from '../ui/lazy-image';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
@@ -103,7 +102,8 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   const [wordEntry, setWordEntry] = useState<DictionaryEntry | null>(null);
   const [showDaily, setShowDaily] = useState(false);
 
-  const today = new Date().toLocaleDateString(es ? 'es-CO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  const todayRaw = new Date().toLocaleDateString(es ? 'es-CO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  const today = todayRaw.charAt(0).toUpperCase() + todayRaw.slice(1);
 
   const suggestions = useMemo(
     () => (mood && sites.length ? suggestPlan(mood, sites, eventos, seed, es ? 'es' : 'en') : []),
@@ -139,10 +139,10 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   };
 
   return (
-    <ScrollArea className="h-full bg-background">
+    <div className="h-full overflow-y-auto overflow-x-hidden bg-background">
       <div className="mx-auto w-full max-w-3xl space-y-7 px-4 pb-8 pt-5 md:px-6">
         <header>
-          <p className="type-overline capitalize text-muted-foreground">{today}</p>
+          <p className="type-overline text-muted-foreground">{today}</p>
           <h1 className="mt-1 text-display text-foreground">{es ? 'Hoy en Cali' : 'Today in Cali'}</h1>
         </header>
 
@@ -214,7 +214,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
                     className="w-64 shrink-0 snap-start overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="relative h-28 bg-muted">
-                      <LazyImage src={e.img ?? ''} alt="" textFallback={e.titulo} className="h-full w-full object-cover" />
+                      <LazyImage src={e.img ?? ''} alt="" className="h-full w-full object-cover" />
                       <span className="absolute left-2 top-2 flex flex-col items-center rounded-lg border bg-background/95 px-2 py-1 leading-none shadow-sm">
                         <span className="text-caption font-bold uppercase text-muted-foreground">{d.toLocaleDateString(es ? 'es-CO' : 'en-US', { month: 'short' })}</span>
                         <span className="text-heading font-extrabold">{d.getDate()}</span>
@@ -304,7 +304,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
       <DictionaryDetail entry={wordEntry} onClose={() => setWordEntry(null)} />
       {showDaily && <DailyQuestion onClose={() => setShowDaily(false)} />}
-    </ScrollArea>
+    </div>
   );
 };
 
