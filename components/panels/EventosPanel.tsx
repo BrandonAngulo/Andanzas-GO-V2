@@ -117,7 +117,17 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
   const [categoryFilter, setCategoryFilter] = useState<string>('Todos los tipos');
   const [specificDate, setSpecificDate] = useState<string>('');
   const [showFilters, setShowFilters] = useState(false); // colapsado por defecto en móvil
+  const [showPast, setShowPast] = useState(false); // los eventos vencidos no se muestran salvo que se pida
   const activeFilterCount = (specificDate ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0) + (categoryFilter !== 'Todos los tipos' ? 1 : 0);
+
+  // Un evento vence al terminar su día: los de hoy siguen visibles hasta medianoche.
+  const isExpired = (e: Evento) => {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return new Date(e.fecha).getTime() < startOfToday.getTime();
+  };
+  const expiredCount = useMemo(() => eventos.filter(isExpired).length, [eventos]);
+  const hasUpcoming = useMemo(() => eventos.some(e => !isExpired(e)), [eventos]);
 
   // --- 1. Extract Categories Safely ---
   const eventCategories = useMemo(() => {
@@ -155,7 +165,11 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       );
     }
 
-    // B. (Removed) We no longer hide past events. We keep them and sort them to the end.
+    // B. Los eventos vencidos se ocultan por defecto (la agenda vieja hace más daño que no tener agenda).
+    //    Se pueden ver con «Ver eventos pasados» o al buscar una fecha concreta.
+    if (!showPast && !specificDate) {
+      result = result.filter(e => !isExpired(e));
+    }
 
     // C. Apply Time Filters
     if (specificDate) {
@@ -208,7 +222,18 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     });
 
     return result;
-  }, [eventos, query, dateFilter, categoryFilter, specificDate, language, sites]);
+  }, [eventos, query, dateFilter, categoryFilter, specificDate, language, sites, showPast]);
+
+  // Vitrina: las próximas actividades de Andanzas Centro Cultural van primero cuando no hay filtros.
+  const noFilters = !query.trim() && dateFilter === 'all' && categoryFilter === 'Todos los tipos' && !specificDate && !showPast;
+  const andanzasEvents = useMemo(
+    () => (noFilters ? filteredEvents.filter(e => e.organizer === 'Andanzas Centro Cultural').slice(0, 3) : []),
+    [filteredEvents, noFilters],
+  );
+  const listEvents = useMemo(
+    () => (andanzasEvents.length ? filteredEvents.filter(e => !andanzasEvents.includes(e)) : filteredEvents),
+    [filteredEvents, andanzasEvents],
+  );
 
   return (
     <ScrollArea className="h-full bg-muted/10">
@@ -317,22 +342,56 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
               className="mb-6"
             />
 
-            {filteredEvents.length > 0 ? (
+            {andanzasEvents.length > 0 && (
+              <section className="mb-6 rounded-2xl border bg-accent/60 p-4" aria-label="Actividades de Andanzas Centro Cultural">
+                <h3 className="mb-3 text-title">De Andanzas Centro Cultural</h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {andanzasEvents.map(event => (
+                    <EventCard key={event.id} event={event} onOpenEvent={onOpenEvent} sites={sites} onCategoryClick={setCategoryFilter} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {listEvents.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {filteredEvents.map(event => (
+                {listEvents.map(event => (
                   <EventCard key={event.id} event={event} onOpenEvent={onOpenEvent} sites={sites} onCategoryClick={setCategoryFilter} />
                 ))}
               </div>
-            ) : (
+            ) : andanzasEvents.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground space-y-4 bg-card rounded-2xl border shadow-sm">
                 <Calendar className="h-16 w-16 text-muted-foreground/30" />
-                <div className="space-y-1">
-                  <p className="font-semibold text-lg text-foreground">No hay eventos para esta selección</p>
-                  <p className="text-sm">Intenta cambiando las fechas o categorías para descubrir más planes.</p>
+                <div className="space-y-1 px-4">
+                  {noFilters && !hasUpcoming ? (
+                    <>
+                      <p className="font-semibold text-lg text-foreground">La agenda de esta semana se está preparando</p>
+                      <p className="text-sm">Mientras tanto, explora los sitios del mapa, las rutas y las historias de Aprende: nunca se vencen.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold text-lg text-foreground">No hay eventos para esta selección</p>
+                      <p className="text-sm">Intenta cambiando las fechas o categorías para descubrir más planes.</p>
+                    </>
+                  )}
                 </div>
-                <Button variant="default" className="mt-4 rounded-xl" onClick={() => { setDateFilter('all'); setCategoryFilter('Todos los tipos'); setSpecificDate(''); }}>
-                  Limpiar todos los filtros
-                </Button>
+                {!(noFilters && !hasUpcoming) && (
+                  <Button variant="default" className="mt-4 rounded-xl" onClick={() => { setDateFilter('all'); setCategoryFilter('Todos los tipos'); setSpecificDate(''); }}>
+                    Limpiar todos los filtros
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {expiredCount > 0 && (
+              <div className="mt-6 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowPast(v => !v)}
+                  className="text-label font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  {showPast ? 'Ocultar eventos pasados' : `Ver eventos pasados (${expiredCount})`}
+                </button>
               </div>
             )}
           </div>
