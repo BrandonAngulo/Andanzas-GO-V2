@@ -1,5 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CalendarDays, Dices, Gamepad2, MapPin, Route as RouteIcon, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Dices,
+  Gamepad2,
+  MapPin,
+  MapPinned,
+  Route as RouteIcon,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import type { ActivePanelType, DictionaryEntry, Evento, LearnEntry, Ruta, Site } from '../../types';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -7,7 +19,7 @@ import { LazyImage } from '../ui/lazy-image';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { cn, getTranslated } from '../../lib/utils';
-import { getCategoryMetaByKey } from '../../lib/categories';
+import { getCategoryMeta, getCategoryMetaByKey } from '../../lib/categories';
 import { getRouteImage } from '../../lib/route-media';
 import { MOODS, suggestPlan, upcomingEvents, type MoodId, type Suggestion } from '../../lib/hoy';
 import { WordOfTheDayCard } from '../dictionary/WordOfTheDayCard';
@@ -30,52 +42,101 @@ interface HoyPanelProps {
   onNavigate: (panel: ActivePanelType) => void;
 }
 
+type HoyView = 'sorpresa' | 'lugar' | 'agenda' | 'ruta' | 'aprender' | 'jugar';
+
+const rnd = () => Math.floor(Math.random() * 1e9);
+
 /** Semana del año: la historia de la semana rota sola. */
 const weekOfYear = (d = new Date()) => {
   const start = new Date(d.getFullYear(), 0, 1);
   return Math.floor((d.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000));
 };
 
-const SectionTitle: React.FC<{ title: string; action?: { label: string; onClick: () => void } }> = ({ title, action }) => (
-  <div className="mb-3 flex items-end justify-between gap-3">
-    <h2 className="text-title text-foreground">{title}</h2>
-    {action && (
-      <button
-        type="button"
-        onClick={action.onClick}
-        className="inline-flex min-h-[2.75rem] items-center gap-1 text-label font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {action.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
+/** Ánimo por defecto según la hora: de noche, plan nocturno; si no, algo tranquilo. */
+const defaultMood = (): MoodId => (new Date().getHours() >= 18 ? 'noche' : 'tranqui');
+
+const greeting = (es: boolean) => {
+  const h = new Date().getHours();
+  if (es) return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  return h < 12 ? 'Good morning' : h < 19 ? 'Good afternoon' : 'Good evening';
+};
+
+/* ────────────────────────── Piezas pequeñas ────────────────────────── */
+
+interface TileProps {
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+  onClick: () => void;
+  tone?: 'ink';
+  active?: boolean;
+  className?: string;
+}
+
+/** Opción grande de la portada: una acción, una línea de adelanto con datos reales. */
+const Tile: React.FC<TileProps> = ({ icon: Icon, title, hint, onClick, tone, active, className }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-pressed={active}
+    className={cn(
+      'group flex min-h-[8.5rem] md:min-h-[7rem] flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+      tone === 'ink' ? 'bg-ink text-ink-foreground' : 'border bg-card text-foreground shadow-sm hover:shadow-md',
+      active && 'ring-2 ring-primary ring-offset-2',
+      className,
     )}
-  </div>
+  >
+    <span className={cn('grid h-11 w-11 place-items-center rounded-full', tone === 'ink' ? 'bg-white/15 text-ink-foreground' : 'bg-accent text-primary')}>
+      <Icon className="h-5 w-5" aria-hidden />
+    </span>
+    <span className="mt-4 block">
+      <span className="block text-heading leading-tight">{title}</span>
+      <span className={cn('mt-1 line-clamp-2 block text-caption', tone === 'ink' ? 'text-ink-foreground/75' : 'text-muted-foreground')}>{hint}</span>
+    </span>
+  </button>
 );
 
-const SuggestionRow: React.FC<{ item: Suggestion; onOpen: () => void }> = ({ item, onOpen }) => {
-  const meta = getCategoryMetaByKey(item.categoryKey);
-  const Icon = meta.icon;
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex w-full min-h-[4.5rem] items-center gap-3 rounded-2xl border bg-card p-2.5 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <LazyImage
-        src={item.image ?? ''}
-        alt=""
-        className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover"
-      />
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 block text-label font-semibold text-foreground">{item.title}</span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
-          {item.kind === 'event' ? <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: meta.color }} aria-hidden="true" />}
-          <span className="truncate">{item.subtitle}</span>
-        </span>
+const Row: React.FC<{
+  image?: string | null;
+  title: string;
+  subtitle: string;
+  icon?: React.ReactNode;
+  onOpen: () => void;
+}> = ({ image, title, subtitle, icon, onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className="flex w-full min-h-[4.5rem] items-center gap-3 rounded-2xl border bg-card p-2.5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    <LazyImage src={image ?? ''} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />
+    <span className="min-w-0 flex-1">
+      <span className="line-clamp-2 block text-label font-semibold text-foreground">{title}</span>
+      <span className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
+        {icon}
+        <span className="truncate">{subtitle}</span>
       </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    </button>
-  );
-};
+    </span>
+    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+  </button>
+);
+
+const MoreLink: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="inline-flex min-h-[2.75rem] items-center gap-1 text-label font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    {label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+  </button>
+);
+
+const AnotherButton: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
+  <Button variant="outline" className="w-full" onClick={onClick}>
+    <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" /> {label}
+  </Button>
+);
+
+/* ────────────────────────── Panel ────────────────────────── */
 
 const HoyPanel: React.FC<HoyPanelProps> = ({
   sites,
@@ -96,22 +157,28 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   const { hasGameAccess } = useAuth();
   const es = language === 'es';
 
-  const [mood, setMood] = useState<MoodId | null>(null);
-  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  const [view, setView] = useState<HoyView | null>(null);
+  const [mood, setMood] = useState<MoodId>(defaultMood);
+  const [seed, setSeed] = useState(rnd);
   const [wordEntry, setWordEntry] = useState<DictionaryEntry | null>(null);
   const [showDaily, setShowDaily] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [view]);
+
+  // En escritorio hay dos paneles (opciones + contenido): siempre hay una opción abierta.
+  useEffect(() => {
+    if (view === null && typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) setView('lugar');
+  }, [view]);
 
   const todayRaw = new Date().toLocaleDateString(es ? 'es-CO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   const today = todayRaw.charAt(0).toUpperCase() + todayRaw.slice(1);
 
-  const suggestions = useMemo(
-    () => (mood && sites.length ? suggestPlan(mood, sites, eventos, seed, es ? 'es' : 'en') : []),
-    [mood, sites, eventos, seed, es],
-  );
+  /* Datos ya cargados: son la «precarga» que se ve en cada opción. */
+  const agenda = useMemo(() => upcomingEvents(eventos, 14), [eventos]);
 
-  const agenda = useMemo(() => upcomingEvents(eventos, 14).slice(0, 6), [eventos]);
-
-  // Ruta: primero la que está en curso; si no, una por recorrer (jugable primero).
   const route = useMemo(() => {
     const inProgress = rutas.find((r) => routesInProgress.includes(r.id));
     if (inProgress) return { ruta: inProgress, continuing: true };
@@ -121,182 +188,297 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     return best ? { ruta: best, continuing: false } : null;
   }, [rutas, routesInProgress, routesCompleted]);
 
-  // Historia de la semana: rota con la semana del año entre las publicadas.
   const story = useMemo(() => {
     const published = learnEntries.filter((e) => e.title);
     return published.length ? published[weekOfYear() % published.length] : null;
   }, [learnEntries]);
 
-  const pickMood = (id: MoodId) => {
-    if (mood === id) setSeed(Math.floor(Math.random() * 1e9));
-    setMood(id);
-  };
+  const plan = useMemo(
+    () => (view === 'lugar' && sites.length ? suggestPlan(mood, sites, eventos, seed, es ? 'es' : 'en') : []),
+    [view, mood, sites, eventos, seed, es],
+  );
+
+  /** Una sola sorpresa: un lugar, una ruta o una historia. */
+  const surprise = useMemo(() => {
+    if (view !== 'sorpresa') return null;
+    const r = (n: number) => Math.floor(((Math.sin(seed + n) + 1) / 2) * 0.999999 * 1e6) / 1e6;
+    const kinds: Array<'site' | 'route' | 'story'> = [];
+    if (sites.length) kinds.push('site', 'site');
+    if (rutas.length) kinds.push('route');
+    if (learnEntries.length) kinds.push('story');
+    if (!kinds.length) return null;
+    const kind = kinds[Math.floor(r(1) * kinds.length)];
+    if (kind === 'site') {
+      const pool = sites.filter((s) => !/fuera de cali/i.test(s.direccion ?? ''));
+      return { kind, site: pool[Math.floor(r(2) * pool.length)] } as const;
+    }
+    if (kind === 'route') return { kind, ruta: rutas[Math.floor(r(2) * rutas.length)] } as const;
+    return { kind, entry: learnEntries[Math.floor(r(2) * learnEntries.length)] } as const;
+  }, [view, seed, sites, rutas, learnEntries]);
 
   const openSuggestion = (s: Suggestion) => {
     if (s.kind === 'event' && s.event) onOpenEvent(s.event);
     else if (s.site) onOpenSite(s.site);
   };
 
-  return (
-    <div className="h-full overflow-y-auto overflow-x-hidden bg-background">
-      <div className="mx-auto w-full max-w-3xl space-y-7 px-4 pb-8 pt-5 md:px-6">
-        <header>
-          <p className="type-overline text-muted-foreground">{today}</p>
-          <h1 className="mt-1 text-display text-foreground">{es ? 'Hoy en Cali' : 'Today in Cali'}</h1>
-        </header>
+  const go = (v: HoyView) => {
+    if (v === 'sorpresa') setSeed(rnd());
+    setView(v);
+  };
 
-        {/* ¿Qué hacemos hoy? */}
-        <section aria-labelledby="hoy-animo" className="overflow-hidden rounded-3xl bg-ink p-4 text-ink-foreground md:p-5">
-          <h2 id="hoy-animo" className="text-title text-ink-foreground">{es ? '¿Qué te provoca hoy?' : 'What are you in the mood for?'}</h2>
-          <p className="mt-1 text-label text-ink-foreground/75">{es ? 'Elige un ánimo y te armamos un plan.' : 'Pick a mood and we will plan it for you.'}</p>
+  const titleByView: Record<HoyView, string> = {
+    sorpresa: es ? 'Descubre algo nuevo' : 'Discover something new',
+    lugar: es ? 'Un lugar para ir' : 'A place to go',
+    agenda: es ? 'Qué hay en la agenda' : 'What is on',
+    ruta: es ? 'Una ruta para recorrer' : 'A route to walk',
+    aprender: es ? 'Algo para aprender' : 'Something to learn',
+    jugar: es ? 'Un momento de juego' : 'A moment of play',
+  };
 
-          <div className="-mx-4 mt-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label={es ? 'Ánimo' : 'Mood'}>
-            {MOODS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => pickMood(m.id)}
-                aria-pressed={mood === m.id}
-                className={cn(
-                  'min-h-[2.75rem] shrink-0 snap-start rounded-full border px-4 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  mood === m.id ? 'border-transparent bg-warm text-warm-foreground' : 'border-white/25 bg-white/10 text-ink-foreground hover:bg-white/20',
-                )}
-              >
-                {es ? m.es : m.en}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => { setSeed(Math.floor(Math.random() * 1e9)); setMood('sorpresa'); }}
-              aria-pressed={mood === 'sorpresa'}
-              className={cn(
-                'inline-flex min-h-[2.75rem] shrink-0 snap-start items-center gap-1.5 rounded-full border px-4 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                mood === 'sorpresa' ? 'border-transparent bg-warm text-warm-foreground' : 'border-white/25 bg-white/10 text-ink-foreground hover:bg-white/20',
-              )}
-            >
-              <Dices className="h-4 w-4" aria-hidden="true" /> {es ? 'Sorpréndeme' : 'Surprise me'}
-            </button>
-          </div>
+  /* ────────── Portada: una pregunta y pocas opciones ────────── */
+  const home = (
+    <>
+      <header>
+        <p className="type-overline text-muted-foreground">{today}</p>
+        <h1 className="mt-1 text-display text-foreground">{greeting(es)}</h1>
+        <p className="mt-1 text-title font-normal text-muted-foreground">{es ? '¿Qué te gustaría hacer hoy?' : 'What would you like to do today?'}</p>
+      </header>
 
-          {mood && (
-            <div className="mt-4 space-y-2 rounded-2xl bg-background p-3 text-foreground" aria-live="polite">
-              {suggestions.length > 0 ? (
-                <>
-                  {suggestions.map((s) => <SuggestionRow key={s.key} item={s} onOpen={() => openSuggestion(s)} />)}
-                  <button
-                    type="button"
-                    onClick={() => setSeed(Math.floor(Math.random() * 1e9))}
-                    className="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-xl text-label font-semibold text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden="true" /> {es ? 'Otro plan' : 'Another plan'}
-                  </button>
-                </>
-              ) : (
-                <p className="px-2 py-3 text-label text-muted-foreground">{isLoading ? (es ? 'Cargando…' : 'Loading…') : (es ? 'No encontramos un plan con ese ánimo. Prueba con otro.' : 'We could not find a plan for that mood. Try another.')}</p>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* Agenda */}
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <Tile
+          tone="ink"
+          icon={Dices}
+          title={es ? 'Sorpréndeme' : 'Surprise me'}
+          hint={es ? 'Un lugar, una ruta o una historia que quizá no conoces.' : 'A place, route or story you may not know.'}
+          onClick={() => go('sorpresa')}
+          active={view === 'sorpresa'}
+          className="col-span-2 min-h-[7.5rem]"
+        />
+        <Tile
+          icon={MapPinned}
+          title={es ? 'Salir a un lugar' : 'Go somewhere'}
+          hint={es ? 'Tres planes según tu ánimo.' : 'Three plans based on your mood.'}
+          onClick={() => go('lugar')}
+          active={view === 'lugar'}
+        />
         {agenda.length > 0 && (
-          <section aria-labelledby="hoy-agenda">
-            <SectionTitle title={es ? 'En la agenda' : 'On the agenda'} action={{ label: es ? 'Ver toda' : 'See all', onClick: () => onNavigate('eventos') }} />
-            <div id="hoy-agenda" className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-              {agenda.map((e) => {
-                const d = new Date(e.fecha);
-                return (
-                  <button
-                    key={e.id}
-                    type="button"
-                    onClick={() => onOpenEvent(e)}
-                    className="w-64 shrink-0 snap-start overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <div className="relative h-28 bg-muted">
-                      <LazyImage src={e.img ?? ''} alt="" className="h-full w-full object-cover" />
-                      <span className="absolute left-2 top-2 flex flex-col items-center rounded-lg border bg-background/95 px-2 py-1 leading-none shadow-sm">
-                        <span className="text-caption font-bold uppercase text-muted-foreground">{d.toLocaleDateString(es ? 'es-CO' : 'en-US', { month: 'short' })}</span>
-                        <span className="text-heading font-extrabold">{d.getDate()}</span>
-                      </span>
-                      {e.organizer === 'Andanzas Centro Cultural' && (
-                        <span className="absolute right-2 top-2 rounded-md bg-warning-soft px-2 py-0.5 text-caption font-bold uppercase text-warning-ink">Centro Cultural</span>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <p className="line-clamp-2 text-label font-semibold text-foreground">{getTranslated(e, 'titulo', language) as string}</p>
-                      <p className="mt-1 flex items-center gap-1 text-caption text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{getTranslated(e, 'lugar', language) as string}</span></p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <Tile
+            icon={CalendarDays}
+            title={es ? 'Ver qué hay' : 'See what is on'}
+            hint={es ? `${agenda.length} ${agenda.length === 1 ? 'evento' : 'eventos'} en los próximos días.` : `${agenda.length} upcoming ${agenda.length === 1 ? 'event' : 'events'}.`}
+            onClick={() => go('agenda')}
+          active={view === 'agenda'}
+          />
         )}
-
-        {/* Palabra del día */}
-        {dictionaryVisible && (
-          <section aria-labelledby="hoy-palabra">
-            <SectionTitle title={es ? 'Palabra del día' : 'Word of the day'} action={{ label: es ? 'Diccionario' : 'Dictionary', onClick: () => onNavigate('diccionario') }} />
-            <div id="hoy-palabra"><WordOfTheDayCard onOpen={setWordEntry} /></div>
-          </section>
-        )}
-
-        {/* Pregunta del día */}
-        <section aria-labelledby="hoy-pregunta">
-          <SectionTitle title={es ? 'Pregunta del día' : 'Question of the day'} />
-          <Card id="hoy-pregunta" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl p-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-primary"><Gamepad2 className="h-6 w-6" aria-hidden="true" /></span>
-            <div className="min-w-[9rem] flex-1">
-              <p className="text-label font-semibold text-foreground">{es ? 'Una pregunta sobre la ciudad, cada día' : 'One question about the city, every day'}</p>
-              <p className="text-caption text-muted-foreground">{es ? 'Responde, suma tu racha y conoce el porqué.' : 'Answer, build your streak and learn why.'}</p>
-            </div>
-            <Button size="sm" className="w-full sm:w-auto" onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Responder' : 'Answer'}</Button>
-          </Card>
-          <button
-            type="button"
-            onClick={() => onNavigate('juegos')}
-            className="mt-2 inline-flex min-h-[2.75rem] items-center gap-1 text-label font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {es ? 'Jugar un momento' : 'Play for a moment'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </section>
-
-        {/* Ruta */}
         {route && (
-          <section aria-labelledby="hoy-ruta">
-            <SectionTitle title={route.continuing ? (es ? 'Sigue con tu ruta' : 'Continue your route') : (es ? 'Una ruta para recorrer' : 'A route to walk')} action={{ label: es ? 'Todas' : 'All', onClick: () => onNavigate('rutas') }} />
-            <button
-              id="hoy-ruta"
-              type="button"
-              onClick={() => onOpenRoute(route.ruta)}
-              className="group relative isolate block h-44 w-full overflow-hidden rounded-3xl text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <LazyImage src={getRouteImage(route.ruta) ?? ''} alt="" textFallback={route.ruta.nombre} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/35 to-transparent" aria-hidden="true" />
-              <span className="absolute inset-x-0 bottom-0 p-4 text-ink-foreground">
-                <span className="type-overline inline-flex items-center gap-1 text-ink-foreground/80"><RouteIcon className="h-3.5 w-3.5" aria-hidden="true" />{route.ruta.puntos.length} {es ? 'paradas' : 'stops'}{route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60)} h` : ''}</span>
-                <span className="mt-1 block text-title text-ink-foreground">{getTranslated(route.ruta, 'nombre', language) as string}</span>
-              </span>
-            </button>
-          </section>
+          <Tile
+            icon={RouteIcon}
+            title={route.continuing ? (es ? 'Seguir mi ruta' : 'Continue my route') : (es ? 'Recorrer una ruta' : 'Walk a route')}
+            hint={getTranslated(route.ruta, 'nombre', language) as string}
+            onClick={() => go('ruta')}
+          active={view === 'ruta'}
+          />
         )}
+        <Tile
+          icon={BookOpen}
+          title={es ? 'Aprender algo' : 'Learn something'}
+          hint={story ? (getTranslated(story, 'title', language) as string) : (es ? 'Historias y palabras de Cali.' : 'Stories and words from Cali.')}
+          onClick={() => go('aprender')}
+          active={view === 'aprender'}
+        />
+        <Tile
+          icon={Gamepad2}
+          title={es ? 'Jugar un momento' : 'Play for a moment'}
+          hint={es ? 'La pregunta del día te espera.' : "Today's question is waiting."}
+          onClick={() => go('jugar')}
+          active={view === 'jugar'}
+        />
+      </div>
+    </>
+  );
 
-        {/* Historia de la semana */}
-        {story && (
-          <section aria-labelledby="hoy-historia">
-            <SectionTitle title={es ? 'Historia de la semana' : 'Story of the week'} action={{ label: es ? 'Más historias' : 'More stories', onClick: () => onNavigate('paquesepas') }} />
+  /* ────────── Pantallas de cada opción ────────── */
+  const surpriseBody = !surprise ? (
+    <p className="text-label text-muted-foreground">{isLoading ? (es ? 'Cargando…' : 'Loading…') : (es ? 'Aún no hay nada para sorprenderte.' : 'Nothing to surprise you with yet.')}</p>
+  ) : (
+    <div className="space-y-4">
+      {surprise.kind === 'site' && (() => {
+        const meta = getCategoryMeta(surprise.site.tipo);
+        return (
+          <FeatureCard
+            image={surprise.site.logoUrl}
+            overline={es ? meta.es : meta.en}
+            title={language === 'en' && surprise.site.nombre_en ? surprise.site.nombre_en : surprise.site.nombre}
+            text={surprise.site.direccion ?? ''}
+            cta={es ? 'Ver el lugar' : 'See the place'}
+            onClick={() => onOpenSite(surprise.site)}
+          />
+        );
+      })()}
+      {surprise.kind === 'route' && (
+        <FeatureCard
+          image={getRouteImage(surprise.ruta)}
+          overline={`${surprise.ruta.puntos.length} ${es ? 'paradas' : 'stops'}`}
+          title={getTranslated(surprise.ruta, 'nombre', language) as string}
+          text=""
+          cta={es ? 'Ver la ruta' : 'See the route'}
+          onClick={() => onOpenRoute(surprise.ruta)}
+        />
+      )}
+      {surprise.kind === 'story' && (
+        <FeatureCard
+          overline={es ? 'Historia' : 'Story'}
+          title={getTranslated(surprise.entry, 'title', language) as string}
+          text=""
+          cta={es ? 'Leer' : 'Read'}
+          onClick={() => onOpenLearnEntry(surprise.entry.id)}
+        />
+      )}
+      <AnotherButton label={es ? 'Otra sorpresa' : 'Another surprise'} onClick={() => setSeed(rnd())} />
+    </div>
+  );
+
+  const placeBody = (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={es ? 'Ánimo' : 'Mood'}>
+        {MOODS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => { if (mood === m.id) setSeed(rnd()); setMood(m.id); }}
+            aria-pressed={mood === m.id}
+            className={cn(
+              'min-h-[2.75rem] rounded-full border px-4 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              mood === m.id ? 'border-transparent bg-ink text-ink-foreground' : 'bg-card text-foreground hover:bg-accent',
+            )}
+          >
+            {es ? m.es : m.en}
+          </button>
+        ))}
+      </div>
+      <div className="space-y-2" aria-live="polite">
+        {plan.length > 0 ? (
+          plan.map((s) => {
+            const meta = getCategoryMetaByKey(s.categoryKey);
+            const Icon = meta.icon;
+            return (
+              <Row
+                key={s.key}
+                image={s.image}
+                title={s.title}
+                subtitle={s.subtitle}
+                icon={s.kind === 'event' ? <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: meta.color }} aria-hidden="true" />}
+                onOpen={() => openSuggestion(s)}
+              />
+            );
+          })
+        ) : (
+          <p className="text-label text-muted-foreground">{isLoading ? (es ? 'Cargando…' : 'Loading…') : (es ? 'No encontramos un plan con ese ánimo. Prueba con otro.' : 'No plan for that mood. Try another.')}</p>
+        )}
+      </div>
+      {plan.length > 0 && <AnotherButton label={es ? 'Otro plan' : 'Another plan'} onClick={() => setSeed(rnd())} />}
+    </div>
+  );
+
+  const agendaBody = (
+    <div className="space-y-2">
+      {agenda.slice(0, 8).map((e) => {
+        const d = new Date(e.fecha);
+        const when = d.toLocaleDateString(es ? 'es-CO' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+        const place = getTranslated(e, 'lugar', language) as string;
+        return (
+          <Row
+            key={e.id}
+            image={e.img}
+            title={getTranslated(e, 'titulo', language) as string}
+            subtitle={`${when}${place ? ` · ${place}` : ''}`}
+            icon={e.organizer === 'Andanzas Centro Cultural' ? <span className="rounded bg-warning-soft px-1.5 text-caption font-bold uppercase text-warning-ink">Centro Cultural</span> : <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+            onOpen={() => onOpenEvent(e)}
+          />
+        );
+      })}
+      <MoreLink label={es ? 'Ver toda la agenda' : 'See the full agenda'} onClick={() => onNavigate('eventos')} />
+    </div>
+  );
+
+  const routeBody = route && (
+    <div className="space-y-3">
+      <FeatureCard
+        image={getRouteImage(route.ruta)}
+        overline={`${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60)} h` : ''}`}
+        title={getTranslated(route.ruta, 'nombre', language) as string}
+        text=""
+        cta={route.continuing ? (es ? 'Seguir la ruta' : 'Continue') : (es ? 'Ver la ruta' : 'See the route')}
+        onClick={() => onOpenRoute(route.ruta)}
+      />
+      <MoreLink label={es ? 'Ver todas las rutas' : 'See all routes'} onClick={() => onNavigate('rutas')} />
+    </div>
+  );
+
+  const learnBody = (
+    <div className="space-y-5">
+      {story && (
+        <FeatureCard
+          overline={es ? 'Historia de la semana' : 'Story of the week'}
+          title={getTranslated(story, 'title', language) as string}
+          text=""
+          cta={es ? 'Leer' : 'Read'}
+          onClick={() => onOpenLearnEntry(story.id)}
+        />
+      )}
+      {dictionaryVisible && (
+        <div>
+          <p className="type-overline mb-2 text-muted-foreground">{es ? 'Palabra del día' : 'Word of the day'}</p>
+          <WordOfTheDayCard onOpen={setWordEntry} />
+        </div>
+      )}
+      <div className="flex flex-wrap gap-x-5">
+        <MoreLink label={es ? 'Más historias' : 'More stories'} onClick={() => onNavigate('paquesepas')} />
+        {dictionaryVisible && <MoreLink label={es ? 'Diccionario' : 'Dictionary'} onClick={() => onNavigate('diccionario')} />}
+      </div>
+    </div>
+  );
+
+  const playBody = (
+    <div className="space-y-3">
+      <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl p-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-primary"><Gamepad2 className="h-6 w-6" aria-hidden="true" /></span>
+        <div className="min-w-[9rem] flex-1">
+          <p className="text-label font-semibold text-foreground">{es ? 'Una pregunta sobre la ciudad, cada día' : 'One question about the city, every day'}</p>
+          <p className="text-caption text-muted-foreground">{es ? 'Responde, suma tu racha y conoce el porqué.' : 'Answer, build your streak and learn why.'}</p>
+        </div>
+        <Button className="w-full sm:w-auto" onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Responder' : 'Answer'}</Button>
+      </Card>
+      <MoreLink label={es ? 'Más juegos' : 'More games'} onClick={() => onNavigate('juegos')} />
+    </div>
+  );
+
+  const bodies: Record<HoyView, React.ReactNode> = {
+    sorpresa: surpriseBody,
+    lugar: placeBody,
+    agenda: agendaBody,
+    ruta: routeBody,
+    aprender: learnBody,
+    jugar: playBody,
+  };
+
+  return (
+    <div ref={scroller} className="h-full overflow-y-auto overflow-x-hidden bg-background">
+      <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-5 md:grid md:max-w-5xl md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-8 md:pt-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+        {/* Opciones: en celular son la portada; en escritorio, la columna izquierda fija. */}
+        <div className={cn(view !== null && 'hidden md:block')}>{home}</div>
+
+        {view !== null && (
+          <section className="min-w-0 md:pt-1" aria-live="polite">
             <button
-              id="hoy-historia"
               type="button"
-              onClick={() => onOpenLearnEntry(story.id)}
-              className="flex w-full items-start gap-3 rounded-2xl border bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setView(null)}
+              className="-ml-2 mb-2 inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-lg px-2 text-label font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-primary"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-3 block text-heading text-foreground">{getTranslated(story, 'title', language) as string}</span>
-                <span className="mt-2 inline-flex items-center gap-1 text-label font-semibold text-primary">{es ? 'Leer' : 'Read'} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-              </span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {es ? 'Otra idea' : 'Another idea'}
             </button>
+            <h2 className="mb-5 text-display text-foreground md:text-title">{titleByView[view]}</h2>
+            <div className="md:max-w-2xl">{bodies[view]}</div>
           </section>
         )}
       </div>
@@ -306,5 +488,33 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     </div>
   );
 };
+
+/** Tarjeta protagonista de una pantalla: una sola cosa grande, con su botón. */
+const FeatureCard: React.FC<{
+  image?: string | null;
+  overline: string;
+  title: string;
+  text: string;
+  cta: string;
+  onClick: () => void;
+}> = ({ image, overline, title, text, cta, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="group block w-full overflow-hidden rounded-3xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+  >
+    {image && (
+      <div className="relative h-44 bg-muted">
+        <LazyImage src={image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      </div>
+    )}
+    <div className="p-4">
+      <p className="type-overline text-muted-foreground">{overline}</p>
+      <p className="mt-1 text-title text-foreground">{title}</p>
+      {text && <p className="mt-1 text-label text-muted-foreground">{text}</p>}
+      <span className="mt-3 inline-flex items-center gap-1 text-label font-semibold text-primary">{cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+    </div>
+  </button>
+);
 
 export default HoyPanel;
