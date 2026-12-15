@@ -428,6 +428,7 @@ export interface FeedItem {
 }
 
 export type ActivePanelType =
+  | 'hoy'
   | 'mapa'
   | 'explorar'
   | 'rutas'

@@ -18,6 +18,7 @@ import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs"
 
 import MapaGoogle from "./components/map/MapaGoogle";
 import ExplorarPanel from "./components/panels/ExplorarPanel";
+import HoyPanel from "./components/panels/HoyPanel";
 import EventosPanel from "./components/panels/EventosPanel";
 import TendenciasPanel from "./components/panels/TendenciasPanel";
 import FavoritosPanel from "./components/panels/FavoritosPanel";
@@ -193,14 +194,14 @@ export default function App() {
 
   // --- Local UI State ---
   const [openMenu, setOpenMenu] = useState(false);
-  const [activePanel, setActivePanel] = useState<ActivePanelType>("mapa");
+  const [activePanel, setActivePanel] = useState<ActivePanelType>("hoy");
   // Ref siempre actualizado al panel actual (para leerlo desde listeners con deps []).
-  const activePanelRef = useRef<ActivePanelType>("mapa");
+  const activePanelRef = useRef<ActivePanelType>("hoy");
   activePanelRef.current = activePanel;
   const [fullView, setFullView] = useState<{ type: string; data: any } | null>(null);
   useEffect(() => {
     if (!window.history.state?.andanzasPanel) {
-      window.history.replaceState({ ...window.history.state, andanzasPanel: 'mapa' }, '', window.location.href);
+      window.history.replaceState({ ...window.history.state, andanzasPanel: 'hoy' }, '', window.location.href);
     }
     const handlePopState = (event: PopStateEvent) => {
       const destination = event.state?.andanzasPanel as ActivePanelType | undefined;
@@ -237,8 +238,8 @@ export default function App() {
   // Recuerda cuál era el panel activo justo antes de entrar a 'perfil' (sin importar la
   // entrada: avatar del header, Sidebar, BottomNav o clic en notificación), para que el
   // botón de "cerrar perfil" regrese ahí en vez de saltar siempre al mapa.
-  const [lastPanelBeforeProfile, setLastPanelBeforeProfile] = useState<ActivePanelType>("mapa");
-  const prevActivePanelRef = useRef<ActivePanelType>("mapa");
+  const [lastPanelBeforeProfile, setLastPanelBeforeProfile] = useState<ActivePanelType>("hoy");
+  const prevActivePanelRef = useRef<ActivePanelType>("hoy");
   useEffect(() => {
     if (activePanel === 'perfil' && prevActivePanelRef.current !== 'perfil') {
       setLastPanelBeforeProfile(prevActivePanelRef.current);
@@ -326,6 +327,7 @@ export default function App() {
   // carcasa general no repite el mismo título; en móvil conserva la barra
   // compacta como referencia de navegación.
   const panelOwnsDesktopHeader = [
+    'hoy',
     'explorar',
     'eventos',
     'rutas',
@@ -654,6 +656,7 @@ export default function App() {
 
           <nav className="hidden items-center gap-1 rounded-full border bg-muted/60 p-1 md:flex" aria-label="Navegación principal">
             {[
+              { id: 'hoy', label: 'nav.today', active: activePanel === 'hoy' },
               { id: 'mapa', label: 'nav.map', active: activePanel === 'mapa' },
               { id: 'explorar', label: 'nav.discover', active: DISCOVER_PANELS.includes(activePanel) },
               { id: 'rutas', label: 'nav.routes', active: activePanel === 'rutas' },
@@ -789,6 +792,7 @@ export default function App() {
             <CardHeader className={cn(
               "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
+              activePanel === 'hoy' && "hidden",
             )}>
               <CardTitle className="flex min-w-0 items-center gap-1.5 text-heading md:gap-2">
                 {activePanel !== 'mapa' && (
@@ -825,6 +829,23 @@ export default function App() {
                   showAccessibilityOnly={showAccessibilityOnly}
                   onAccessibilityChange={setShowAccessibilityOnly}
                   plannedRoutePoints={newRoutePoints}
+                />
+              )}
+              {activePanel === 'hoy' && (
+                <HoyPanel
+                  sites={sites}
+                  eventos={eventos}
+                  rutas={rutasTematicas}
+                  learnEntries={learnEntries}
+                  routesInProgress={routesInProgress}
+                  routesCompleted={routesCompleted}
+                  dictionaryVisible={dictionaryVisible}
+                  isLoading={isLoading}
+                  onOpenSite={openSite}
+                  onOpenEvent={openEvent}
+                  onOpenRoute={openRoute}
+                  onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }}
+                  onNavigate={setActivePanel}
                 />
               )}
               {activePanel === 'explorar' && <ExplorarPanel sites={sites} query={query} onOpenSite={openSite} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}

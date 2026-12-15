@@ -21,6 +21,7 @@ const es = {
     // Header
     openMenu: "Abrir menú",
     nav: {
+        today: "Hoy",
         discover: "Descubrir",
         map: "Mapa",
         explore: "Sitios",
@@ -38,6 +39,7 @@ const es = {
 
     // Panels
     panelTitles: {
+        hoy: "Hoy en Cali",
         mapa: "Mapa vivo",
         explorar: "Explorar sitios",
         eventos: "Eventos",
@@ -211,6 +213,7 @@ const es = {
 
     // Bottom Nav
     bottomNav: {
+        today: "Hoy",
         map: "Mapa",
         explore: "Descubrir",
         routes: "Rutas",

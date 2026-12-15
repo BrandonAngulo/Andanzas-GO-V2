@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Sparkles, Route, Gamepad2, User } from 'lucide-react';
+import { Home, Compass, Sparkles, Route, User } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { ActivePanelType } from '../../types';
 import { useI18n } from '../../i18n';
@@ -35,7 +35,7 @@ interface BottomNavProps {
   setActivePanel: (panel: ActivePanelType) => void;
 }
 
-/** Cinco destinos, los mismos que en escritorio: Mapa · Descubrir · Rutas · Jugar · Perfil. */
+/** Cinco destinos: Hoy · Mapa · Descubrir · Rutas · Perfil. Jugar ya no es una pestaña: vive en «Hoy», en Aprende y en el menú. */
 const BottomNav: React.FC<BottomNavProps> = ({ activePanel, setActivePanel }) => {
   const { t } = useI18n();
 
@@ -45,10 +45,10 @@ const BottomNav: React.FC<BottomNavProps> = ({ activePanel, setActivePanel }) =>
       aria-label="Navegación principal"
     >
       <div className="mx-auto flex max-w-lg items-stretch gap-1">
+        <IconTab icon={Home} label={t('bottomNav.today')} active={activePanel === 'hoy'} onClick={() => setActivePanel('hoy')} />
         <IconTab icon={Compass} label={t('bottomNav.map')} active={activePanel === 'mapa'} onClick={() => setActivePanel('mapa')} />
         <IconTab icon={Sparkles} label={t('bottomNav.explore')} active={DISCOVER_PANELS.includes(activePanel)} onClick={() => setActivePanel('explorar')} />
         <IconTab icon={Route} label={t('bottomNav.routes')} active={activePanel === 'rutas'} onClick={() => setActivePanel('rutas')} />
-        <IconTab icon={Gamepad2} label={t('bottomNav.games')} active={activePanel === 'juegos'} onClick={() => setActivePanel('juegos')} />
         <IconTab icon={User} label={t('bottomNav.profile')} active={activePanel === 'perfil'} onClick={() => setActivePanel('perfil')} />
       </div>
     </nav>

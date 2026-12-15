@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Star, User, Info, HelpCircle, LogOut, X, Settings, BookOpen, ShieldAlert, Handshake, Share2, Accessibility } from 'lucide-react';
+import { Heart, Star, User, Info, HelpCircle, LogOut, X, Settings, BookOpen, ShieldAlert, Handshake, Share2, Accessibility, Gamepad2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { ActivePanelType } from '../../types';
 import { ScrollArea } from '../ui/scroll-area';
@@ -76,6 +76,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onO
       <ScrollArea className="flex-1">
         <div className="space-y-0.5 p-2.5">
           <GroupLabel>{es ? 'Tu espacio' : 'Your space'}</GroupLabel>
+          <Item id="juegos" icon={Gamepad2} label={t('nav.games')} />
           <Item id="perfil" icon={User} label={t('panelTitles.perfil')} />
           <Item id="favoritos" icon={Heart} label={t('panelTitles.favoritos')} />
           <Item id="reseñas" icon={Star} label={t('panelTitles.reseñas')} />
