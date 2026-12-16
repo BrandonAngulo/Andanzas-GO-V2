@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n';
 import { getTranslated, cn, getMacroCategory } from '../../lib/utils';
 import { getCategoryMeta } from '../../lib/categories';
 import { formatEventPrice } from '../../lib/event-price';
-import { Calendar, MapPin } from 'lucide-react';
+import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 
@@ -110,6 +110,9 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
   const [specificDate, setSpecificDate] = useState<string>('');
   const [showFilters, setShowFilters] = useState(false);
   const [showPast, setShowPast] = useState(false); // los eventos vencidos no se muestran salvo que se pida
+  // En celular no hay buscador en el encabezado: la Agenda trae el suyo. En PC se sigue usando el del encabezado (`query`).
+  const [search, setSearch] = useState('');
+  const term = (search || query || '').trim();
   const activeFilterCount = (specificDate ? 1 : 0) + (categoryFilter !== ALL_TYPES ? 1 : 0);
 
   // Un evento vence al terminar su día: los de hoy siguen visibles hasta medianoche.
@@ -130,12 +133,13 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     const nextWeek = new Date(todayStart);
     nextWeek.setDate(nextWeek.getDate() + 7);
 
-    if (query && query.trim() !== '') {
-      const q = query.toLowerCase().trim();
+    if (term) {
+      const q = term.toLowerCase();
       result = result.filter(e =>
         (getTranslated(e, 'titulo', language) as string)?.toLowerCase().includes(q) ||
         (getTranslated(e, 'lugar', language) as string)?.toLowerCase().includes(q) ||
-        (getTranslated(e, 'descripcion', language) as string)?.toLowerCase().includes(q)
+        (getTranslated(e, 'descripcion', language) as string)?.toLowerCase().includes(q) ||
+        (e.organizer ?? '').toLowerCase().includes(q)
       );
     }
 
@@ -173,10 +177,10 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       return aPast ? dateB - dateA : dateA - dateB;
     });
     return result;
-  }, [eventos, query, dateFilter, categoryFilter, specificDate, language, sites, showPast]);
+  }, [eventos, term, dateFilter, categoryFilter, specificDate, language, sites, showPast]);
 
   // Vitrina: las próximas actividades de Andanzas Centro Cultural van primero cuando no hay filtros.
-  const noFilters = !query.trim() && dateFilter === 'all' && categoryFilter === ALL_TYPES && !specificDate && !showPast;
+  const noFilters = !term && dateFilter === 'all' && categoryFilter === ALL_TYPES && !specificDate && !showPast;
   const andanzasEvents = useMemo(
     () => (noFilters ? filteredEvents.filter(e => e.organizer === 'Andanzas Centro Cultural').slice(0, 3) : []),
     [filteredEvents, noFilters],
@@ -232,6 +236,29 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-[92rem] px-4 pb-10 pt-2 md:px-6">
+        {/* Buscador propio solo en celular (en PC busca el del encabezado). */}
+        <div className="relative mb-2 md:hidden">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label={es ? 'Buscar en la agenda' : 'Search the agenda'}
+            placeholder={es ? 'Buscar eventos, lugares u organizadores' : 'Search events, places or organizers'}
+            className="h-11 w-full rounded-full border border-transparent bg-muted pl-10 pr-10 text-label text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={es ? 'Borrar búsqueda' : 'Clear search'}
+              className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         {/* Barra única: rango de fechas + filtros. Nada de portada ni barra lateral. */}
         <div className="flex items-center gap-2">
           <div role="group" aria-label={es ? 'Cuándo' : 'When'} className="flex min-w-0 flex-1 gap-1 rounded-full bg-muted p-1 md:max-w-md">
