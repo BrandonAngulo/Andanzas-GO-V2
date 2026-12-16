@@ -400,7 +400,10 @@ export default function App() {
     const syncFromHash = () => {
       const r = parseHash();
       const currentViewId = fullView?.data?.id;
-      if (r.id === currentViewId && r.type === fullView?.type) return;
+      // Los retos se guardan como challenge_lobby / challenge_verdict: se compara con el tipo ya traducido
+      // (antes nunca coincidía y la vista se reasignaba en bucle).
+      const wantedType = r.type === "challenge" ? (r.sub === "verdict" ? "challenge_verdict" : "challenge_lobby") : r.type;
+      if (r.id === currentViewId && wantedType === fullView?.type) return;
 
       const getSiteById = (id: string) => sites.find(s => s.id === id);
       const getEventById = (id: string) => eventos.find(e => String(e.id) === id);
