@@ -85,3 +85,16 @@ Adjuntar siempre 2 o 3 de las ilustraciones de referencia y decir:
 1. ~~Lote piloto de 10~~ **Aprobado.**
 2. ¿Quién produce? Recomendado: ChatGPT/Codex con este paquete (adjuntar 2 o 3 ilustraciones de referencia de `docs/design/direcciones/assets/`).
 3. ¿Aceptas los tintes propuestos para escenarios y deporte?
+
+## 7. Entrega técnica (ChatGPT trabaja directo sobre producción)
+
+Acordado el 16-dic-2026: ChatGPT genera las ilustraciones y las deja **listas en el almacenamiento**, sin publicarlas en las fichas hasta que el dueño apruebe cada lote.
+
+1. **Dónde:** bucket público `content` de Supabase (proyecto V3), carpeta **`illustrations/sites/`**. La carpeta importa: la app solo aplica el tinte pastel de la categoría si la ruta contiene `illustrations/` (o `ilus_`); fuera de esa carpeta la imagen se vería con fondo blanco liso.
+2. **Nombre del archivo:** el id del sitio y nada más, por ejemplo `illustrations/sites/s40.webp`. Si se rehace una, se sube con el mismo nombre (no `s40-v2`).
+3. **Formato:** WebP cuadrado de 600 × 600 px, fondo blanco liso, sin texto ni logos (ver sección 2). Guardar también el PNG de 1024 en `illustrations/sites/originals/s40.png`.
+4. **Qué NO se toca:** `sites.logo_url` (ni ninguna otra columna de `sites`) **no se modifica** al subir. La asignación la hace Claude después de que el dueño apruebe el lote, mostrando antes la lista id → URL.
+5. **Aviso de lote:** al terminar cada lote, ChatGPT deja la lista de ids subidos y, por cada uno, qué fotos reales usó como referencia, para que el dueño revise con esa información.
+6. **Lote 1:** los 10 sitios de la sección 4, en ese orden.
+
+Pendiente de visto bueno del dueño: tinte de «Escenarios» (`#EBE3F0`) y de «Deporte y recreación» (`#DDEBF5`).

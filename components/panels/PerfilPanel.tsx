@@ -30,6 +30,9 @@ import { RewardUnlockModal } from './RewardUnlockModal';
 import { imagePositionStyle, normalizeImagePosition } from '../shared/ImagePositioner';
 
 import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
+import { getCategoryKey } from '../../lib/categories';
+import { LazyImage } from '../ui/lazy-image';
+import { EmptyState } from '../ui/empty-state';
 import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useLiveEconomy } from '../../hooks/useLiveEconomy';
 import { DetailPane } from '../ui/detail-pane';
@@ -925,7 +928,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             className="w-full sm:w-auto shrink-0"
                             onClick={() => setShowSettingsModal(true)}
                         >
-                            Completar Perfil
+                            Completar perfil
                         </Button>
                     </div>
                 )}
@@ -1252,16 +1255,24 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                     {/* Rutas Tab */}
                     <TabsContent value="rutas" className="space-y-6 mt-0">
-                        <Card className="border-dashed border-2 border-primary/20 shadow-none bg-primary/5 hover:bg-primary/10 transition-colors">
-                            <CardContent className="p-8 text-center flex flex-col items-center justify-center">
-                                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
-                                    <RouteIcon className="h-8 w-8 text-primary" />
+                        <div className="grid grid-cols-3 gap-3">
+                            {[
+                                { label: 'Por andar', value: rutasCount },
+                                { label: 'En camino', value: routesInProgressCount },
+                                { label: 'Terminadas', value: routesCompletedCount },
+                            ].map((item) => (
+                                <div key={item.label} className="rounded-xl bg-card p-4 text-center shadow-sm dark:border">
+                                    <p className="font-heading text-[1.75rem] font-semibold leading-none text-foreground">{item.value}</p>
+                                    <p className="mt-1.5 text-caption text-muted-foreground">{item.label}</p>
                                 </div>
-                                <p className="text-base font-bold text-primary mb-1">Mis Rutas</p>
-                                <p className="text-sm text-muted-foreground mb-4 max-w-sm">Aquí verás las rutas que tenés por andar, las que están en progreso y las que ya finalizaste.</p>
-                                <Button variant="default" className="rounded-full shadow-lg shadow-primary/20" onClick={() => onNavigate('rutas')}>Explorar Rutas</Button>
-                            </CardContent>
-                        </Card>
+                            ))}
+                        </div>
+                        <EmptyState
+                            icon={RouteIcon}
+                            title={rutasCount + routesInProgressCount + routesCompletedCount > 0 ? 'Seguí tu camino' : 'Todavía no tenés rutas'}
+                            description={rutasCount + routesInProgressCount + routesCompletedCount > 0 ? 'Retomá una ruta en curso o elegí otra para sumar sellos a tu cuaderno.' : 'Guardá una ruta para andarla cuando quieras: acá vas a ver las que tenés por andar, en camino y terminadas.'}
+                            action={<Button className="rounded-full" onClick={() => onNavigate('rutas')}>Ver rutas</Button>}
+                        />
                     </TabsContent>
 
                     <TabsContent value="badges" className="mt-0">
@@ -1297,7 +1308,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         {/* Recent Activity Feed */}
                         <div className="space-y-3">
                             <h3 className="font-semibold text-sm flex items-center gap-2">
-                                <Share2 className="h-4 w-4 text-primary" /> Actividad Reciente
+                                <Share2 className="h-4 w-4 text-primary" /> Actividad reciente
                             </h3>
                             {myReviews.length > 0 ? (
                                 <div className="space-y-3 pl-2 border-l-2 border-muted ml-2">
@@ -1323,16 +1334,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     })}
                                 </div>
                             ) : (
-                                <Card className="border-dashed border-2 border-primary/20 shadow-none bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
-                                    <CardContent className="p-8 text-center flex flex-col items-center justify-center">
-                                        <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
-                                            <MapPin className="h-8 w-8 text-primary" />
-                                        </div>
-                                        <p className="text-base font-bold text-primary mb-1">Aún no hay actividad reciente</p>
-                                        <p className="text-sm text-muted-foreground mb-4">¡El mapa te espera! Empezá a explorar la ciudad y dejá tu huella.</p>
-                                        <Button variant="default" className="rounded-full shadow-lg shadow-primary/20" onClick={() => onNavigate('explorar')}>Descubrir Sitios</Button>
-                                    </CardContent>
-                                </Card>
+                                <EmptyState
+                                    icon={MapPin}
+                                    title="Aún no hay actividad reciente"
+                                    description="Empezá a explorar la ciudad y dejá tu huella: tus reseñas y descubrimientos aparecerán acá."
+                                    action={<Button className="rounded-full" onClick={() => onNavigate('explorar')}>Descubrir sitios</Button>}
+                                />
                             )}
                         </div>
 
@@ -1350,8 +1357,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                             onClick={() => onOpenSite(site)}
                                         >
                                             <CardContent className="flex p-3 gap-3">
-                                                <div className="h-16 w-16 rounded-md bg-muted flex-shrink-0 overflow-hidden">
-                                                    <img src={site.logoUrl} alt={site.nombre} className="h-full w-full object-cover" />
+                                                <div className="h-16 w-16 rounded-xl bg-muted flex-shrink-0 overflow-hidden">
+                                                    <LazyImage src={site.logoUrl ?? ''} alt="" tint={getCategoryKey(site.tipo)} className="h-full w-full object-cover" />
                                                 </div>
                                                 <div className="flex-1 min-w-0 flex flex-col justify-center">
                                                     <h4 className="font-semibold truncate">{getTranslated(site, 'nombre', language)}</h4>
@@ -1558,10 +1565,10 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                             <div className="flex items-center justify-between rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <div>
-                                    <h4 className="text-sm font-semibold">{language === 'es' ? 'Preferencias de Viaje' : 'Travel Preferences'}</h4>
+                                    <h4 className="text-sm font-semibold">{language === 'es' ? 'Preferencias de viaje' : 'Travel preferences'}</h4>
                                     <p className="text-xs text-muted-foreground mt-0.5">
                                         {userProfile?.interests && userProfile.interests.length > 0
-                                            ? `${userProfile.interests.length} intereses configurados`
+                                            ? `${userProfile.interests.length} ${userProfile.interests.length === 1 ? 'interés configurado' : 'intereses configurados'}`
                                             : (language === 'es' ? 'Configura tu perfil' : 'Setup your profile')}
                                     </p>
                                 </div>
@@ -1581,7 +1588,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             
                             <div className="flex items-center justify-between rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <div>
-                                    <h4 className="text-sm font-semibold">Perfil Accesible</h4>
+                                    <h4 className="text-sm font-semibold">Perfil accesible</h4>
                                     <p className="text-xs text-muted-foreground mt-0.5">Guardar preferencias de accesibilidad en tu cuenta</p>
                                 </div>
                                 <Switch 
@@ -1605,7 +1612,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     <a href="/terms" className="text-xs text-primary hover:underline">Términos de Servicio</a>
                                     <a href="/privacy" className="text-xs text-primary hover:underline">Política de Privacidad</a>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground mt-1">Aceptados el {userProfile?.legal_accepted_at ? new Date(userProfile.legal_accepted_at).toLocaleDateString() : 'fecha de registro'}</p>
+                                <p className="text-[10px] text-muted-foreground mt-1">{userProfile?.legal_accepted_at ? `Aceptados el ${new Date(userProfile.legal_accepted_at).toLocaleDateString()}` : 'Aceptados al crear tu cuenta'}</p>
                             </div>
                             
                             <Button 
