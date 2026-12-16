@@ -25,6 +25,7 @@ section.block>p.sub{max-width:880px;color:#4a5855;margin-bottom:16px}
 .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6a7773;font-weight:700;margin-bottom:8px}
 ul.rules li{margin:5px 0 5px 18px;font-size:14px}
 .row{display:flex;gap:26px;align-items:flex-start;overflow-x:auto;padding:12px 4px 24px}
+.grid-phones{display:flex;flex-wrap:wrap;gap:30px 26px;padding:12px 4px}
 .cap{font-size:12px;color:#556;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .phone{width:312px;height:650px;flex:none;border-radius:34px;background:#111;padding:9px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
 .phone .screen{width:390px;height:812px;zoom:.78;border-radius:34px;overflow:hidden;position:relative}
@@ -77,7 +78,7 @@ ul.rules li{margin:5px 0 5px 18px;font-size:14px}
 </style>
 </head>
 <body>
-<div class="nav"><b>Andanzas GO · Dirección C</b><a href="#s1">Fundamentos</a><a href="#s2">Imagen de los sitios</a><a href="#s3">Insignias y estados</a><a href="#s4">Pantallas</a><a href="#s5">Escritorio</a></div>
+<div class="nav"><b>Andanzas GO · Dirección C</b><a href="#s1">Fundamentos</a><a href="#s2">Imagen de los sitios</a><a href="#s3">Insignias y estados</a><a href="#s3b">Andi</a><a href="#s4">Pantallas</a><a href="#s5">Escritorio</a></div>
 <div class="wrap">
 <h1 class="board">Dirección C · sistema de diseño y pantallas</h1>
 <p class="lead">«Calma, mapa primero» llevada a sistema: reglas, piezas y todas las funciones que faltaban. Sigue siendo una propuesta visual, no código. Al final están las preguntas que necesito que decidas.</p>
@@ -177,27 +178,33 @@ ul.rules li{margin:5px 0 5px 18px;font-size:14px}
 </div>
 </section>
 
+
+<section class="block" id="s3b">
+<h2>Andi, más presente sin invadir</h2>
+<p class="sub">Propuesta: Andi deja de ser decorado y pasa a ser la voz de la app en momentos concretos. Reglas para que no estorbe: máximo uno por pantalla, nunca sobre el contenido, tamaño pequeño (44 a 64 px; 84 a 96 solo en vacíos y logros), sin bloquear acciones, y se puede silenciar en Ajustes.</p>
+<div class="panel dC"><div class="cols c3" id="andi-moments"></div>
+<div class="cols c2" style="margin-top:16px"><div><div class="kicker">Tres niveles de presencia (tú eliges)</div><ul class="rules"><li><b>Discreta:</b> solo vacíos y logros.</li><li><b>Equilibrada (propuesta):</b> además saluda en Hoy, comenta tus aciertos y celebra paradas y sellos.</li><li><b>Compañero:</b> también te acompaña en el mapa y sugiere la siguiente acción. Opcional, activable en Ajustes.</li></ul></div>
+<div><div class="kicker">Qué hay que resolver</div><ul class="rules"><li>Andi hoy es 3D con brillos; en C pasaría a plano, con la misma paleta verde y naranja.</li><li>Se necesitan 5 o 6 expresiones: saluda, piensa, celebra, anima, duerme.</li><li>El Pandebono de Cali es el primer personaje secundario y encaja en los logros.</li></ul></div></div></div>
+</section>
+
 <section class="block" id="s4">
 <h2>4 · Pantallas que faltaban, en C</h2>
 <p class="sub">Rutas, ruta en curso, agenda con reserva, Jugar, pregunta en partida, perfil de juego, diccionario, menú, invitación a registrarse y el flujo de invitado.</p>
-<div class="row" id="phones"></div>
+<div class="grid-phones" id="phones"></div>
 </section>
 
 <section class="block" id="s5">
 <h2>5 · Escritorio</h2>
 <p class="sub">Mismo sistema, dos o tres columnas. El detalle se acopla a la derecha y la lista sigue a la vista.</p>
-<div class="row" id="desks"></div>
+<div class="grid-phones" id="desks"></div>
 </section>
 
 <section class="block" id="s6">
-<h2>Lo que necesito que decidas</h2>
+<h2>Decidido y por decidir</h2>
 <div class="cols c2">
- <div class="panel"><b>1 · Imagen de los sitios</b><p class="small" style="margin-top:6px">¿Ilustración plana para todos (recomendado, es una familia coherente y se produce nosotros), foto o mixto? Si es ilustrada, ¿empezamos con una guía y 10 piloto?</p></div>
- <div class="panel"><b>2 · Insignias planas con tres grados</b><p class="small" style="margin-top:6px">¿Te gusta pasar de las insignias 3D doradas a fichas planas? Las 23 actuales se redibujarían.</p></div>
- <div class="panel"><b>3 · Andi</b><p class="small" style="margin-top:6px">¿Solo en vacíos, logros y guía (como aquí) o más presente? Su estilo 3D actual es el que más contrasta con C; se puede dejar o simplificar.</p></div>
- <div class="panel"><b>4 · Reservas y carta</b><p class="small" style="margin-top:6px">¿Te convence cómo se ven la carta de «Hoy», la reserva con cupos y la invitación a registrarse?</p></div>
-</div>
-</section>
+ <div class="panel"><b>Decidido</b><ul class="rules" style="margin-top:6px"><li>Ilustración plana para los sitios (como las del estilo C).</li><li>Insignias planas con tres grados.</li><li>Andi con más presencia, sin invadir.</li></ul></div>
+ <div class="panel"><b>Por decidir</b><ul class="rules" style="margin-top:6px"><li>Nivel de presencia de Andi: discreta, equilibrada (propuesta) o compañero.</li><li>Quién produce las ilustraciones: ver la guía y el paquete de instrucciones en <code>docs/design/guia-ilustraciones-sitios.md</code>.</li><li>Si la carta de «Hoy», la reserva con cupos y la invitación a registrarse (arriba, en las pantallas 1, 4 y 10) te convencen.</li></ul></div>
+</div></section>
 </div>
 
 <script>
@@ -239,12 +246,26 @@ const G=a=>`<span class="ganas">${a.map(t=>{const m=t.match(/^([amsx]):(.*)$/);r
 const map=extra=>`<div class="mapbox"><svg viewBox="0 0 390 812" preserveAspectRatio="xMidYMid slice"><rect width="390" height="812" fill="#eef0ea"/><path d="M-20 420 C 90 380, 150 470, 250 430 S 360 380, 420 410 L420 470 C 360 440, 300 500, 230 490 S 90 440, -20 480Z" fill="#dfe9ee"/><ellipse cx="90" cy="220" rx="70" ry="48" fill="#e3ecdc"/><ellipse cx="320" cy="640" rx="80" ry="60" fill="#e3ecdc"/><g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 120 L390 160"/><path d="M0 300 L390 330"/><path d="M0 560 L390 520"/><path d="M80 0 L120 812"/><path d="M250 0 L210 812"/><path d="M340 0 L360 812"/></g></svg>${extra||''}</div>`;
 const title=(t,sub)=>`<div class="eyebrow">${sub||''}</div><h1 style="margin:2px 0 12px">${t}</h1>`;
 
+
+const AM=[['Saluda en Hoy','Pequeño, junto al saludo','Buenos días, ¿vamos con la carta?'],['Reacciona en el juego','Debajo de la pregunta','¡Eso! Llevas 4 seguidas.'],['Celebra un sello','Centrado, grande, una vez','¡Sello de Recorrer · Centro!'],['Te acompaña en la ruta','Pequeño, en la hoja de la parada','Falta poco: 3 min caminando.'],['Te avisa y no regaña','En avisos y vacíos','Hoy aún no has jugado. Son 3 minutos.'],['Se despide','En el cierre de sesión','¡Nos vemos! Tu racha te espera.']];
+document.getElementById('andi-moments').innerHTML=AM.map(([t,w,m],i)=>`<div class="card" style="box-shadow:none;background:var(--bg);display:flex;gap:12px;align-items:center"><img src="${IMG.andi}" style="width:${i===2?72:52}px;height:${i===2?72:52}px;object-fit:contain"><div><b style="font-size:14px">${t}</b><div class="small" style="font-size:12px">${w}</div><div style="margin-top:6px;background:#fff;border-radius:12px;padding:6px 10px;font-size:12.5px;box-shadow:0 1px 4px rgba(0,0,0,.08)">${m}</div></div></div>`).join('');
+
 /* insignias y sellos */
 document.getElementById('badges').innerHTML=[['star','Primer favorito','1','b1'],['star','Coleccionista','2','b2'],['star','Amante de Cali','3','b3'],['route','Andariego','1','b1'],['book','Lector de Cali','2','b2'],['share','Anfitrión','1','b1']].map(([i,n,t,c])=>`<div style="text-align:center;width:84px"><div class="badge ${c}" data-t="${t}" style="margin:0 auto 8px">${ic(i)}</div><div class="small" style="font-weight:600;color:#102a2e">${n}</div></div>`).join('');
 document.getElementById('stamps').innerHTML=[['Recorrer','route',2],['Aprender','book',1],['Participar','ticket',0],['Jugar','game',1],['Compartir','share',0]].map(([n,i,k])=>`<div class="stamp ${k?'':'empty'}">${ic(i)}<span style="margin-top:4px">${n}</span><span style="opacity:.8">${k}/3</span></div>`).join('');
 
 /* ---------- pantallas ---------- */
 const S=(body,on,extra='')=>`<div class="screen dC">${sb()}${body}${on?tabbar(on):''}${extra}</div>`;
+
+function hoy(){return S(`<div class="scroll">
+ <div class="row2" style="align-items:center"><div class="sp"><div class="eyebrow">Miércoles, 16 de diciembre</div><h1 style="margin-top:2px">Buenos días</h1></div><img src="${IMG.andi}" style="width:58px;height:58px;object-fit:contain"></div>
+ <div style="font-family:'OutfitV';font-size:19px;color:var(--muted);margin-top:4px">Tu cultura, <span style="color:var(--g);font-weight:600">a la carta</span></div>
+ <div class="card" style="margin-top:16px;padding:16px"><div class="row2" style="justify-content:space-between;font-family:'OutfitV';font-weight:600;font-size:16px;margin-bottom:4px"><span>La carta de hoy</span><span style="color:var(--muted);font-weight:400;font-size:13px">≈ 2 h</span></div>
+  ${[['1','Entrada','Lee «La Ermita»','Aprender · 5 min',['+8 XP','s:Sello Saber 1/3']],['2','Plato fuerte','Ruta Centro histórico','Recorrer · 90 min · 6 paradas',['hasta +90 XP','a:+90 Andas','s:Sello Centro 2/3']],['3','Postre','5 preguntas de lo que viste','Jugar · 3 min',['+25 XP','m:+10 monedas']]].map(([n,l,t,m,g])=>`<div style="display:grid;grid-template-columns:34px 1fr;gap:0 12px;padding:11px 0;border-top:1px solid var(--line)"><div style="grid-row:span 4;width:34px;height:34px;border-radius:50%;background:var(--gs);color:var(--g);display:grid;place-items:center;font-weight:700">${n}</div><div class="lab" style="color:var(--g);font-weight:700">${l}</div><div style="font-weight:600;font-size:15px;line-height:1.25">${t}</div><div class="small" style="font-size:12px;margin:1px 0 4px">${m}</div>${G(g)}</div>`).join('')}
+  <button class="btn" style="margin-top:6px">Empezar la carta</button></div>
+ <div class="sec">O elige por tu cuenta</div>
+ <div class="grid2"><div class="tile">${ic('dice')}<b>Sorpréndeme</b><span class="t">Algo que quizá no conoces</span></div><div class="tile">${ic('pin')}<b>Salir a un lugar</b><span class="t">Según tu ánimo</span></div><div class="tile">${ic('cal')}<b>Ver qué hay</b><span class="t">12 eventos esta semana</span></div><div class="tile">${ic('route')}<b>Recorrer una ruta</b><span class="t">6 rutas</span></div></div>
+ </div>`,'Hoy')}
 function rutas(){return S(`<div class="scroll">${title('Recorre la ciudad','6 rutas · 20 paradas')}
  <a class="card" style="display:flex;gap:12px;align-items:center;border:2px solid var(--g);box-shadow:none;background:var(--gs);padding:12px"><div class="imgbox t-hist" style="width:60px;height:60px;flex:none"><img src="${IMG.capilla}"></div><div class="sp"><div class="lab" style="color:var(--g);font-weight:700">Tu ruta en curso</div><div style="font-family:'OutfitV';font-weight:600;font-size:17px">Centro histórico</div><div class="small" style="font-size:12.5px;color:var(--muted)">Parada 3 de 6 · sigue donde la dejaste</div></div><span style="color:var(--g)">${ic('route')}</span></a>
  <div class="row2" style="margin:14px 0 10px;background:#eceee9;border-radius:99px;padding:4px"><span class="chip on" style="flex:1;justify-content:center;box-shadow:none">Descubrir 6</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Por andar 0</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Mis rutas</span></div>
@@ -298,7 +319,7 @@ function estados(){return S(`<div class="scroll">${title('Guardados','Tu espacio
  <div class="card" style="margin-bottom:10px"><div class="skel" style="height:96px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:65%;margin-bottom:6px"></div><div class="skel" style="height:12px;width:40%"></div></div>
  <div class="card" style="text-align:center;padding:22px"><img src="${IMG.andi}" style="width:80px;height:80px;object-fit:contain"><div style="font-family:'OutfitV';font-weight:600;font-size:18px;margin:6px 0 4px">Aún no has guardado nada</div><div class="small" style="margin-bottom:12px">Toca el corazón en un lugar y lo verás aquí.</div><button class="btn soft sm">Explorar lugares</button></div></div>`,'Perfil')}
 
-const phones=[['Rutas · tu ruta en curso',rutas],['Ruta en curso · QR de parada',rutaEnCurso],['Agenda',agenda],['Evento · reservar cupo',evento],['Jugar',jugar],['Pregunta en partida',pregunta],['Perfil de juego',perfilJuego],['Diccionario',diccionario],['Menú',menu],['Invitado · guarda tu racha',invitacion],['Estados',estados]];
+const phones=[['Hoy · la carta y Andi saluda',hoy],['Rutas · tu ruta en curso',rutas],['Ruta en curso · QR de parada',rutaEnCurso],['Agenda',agenda],['Reservas · evento con cupos',evento],['Jugar',jugar],['Pregunta en partida',pregunta],['Perfil de juego',perfilJuego],['Diccionario',diccionario],['Menú',menu],['Invitación a registrarse (3 partidas de invitado)',invitacion],['Estados',estados]];
 document.getElementById('phones').innerHTML=phones.map(([c,f])=>`<div><div class="cap">${c}</div><div class="phone">${f()}</div></div>`).join('');
 
 /* escritorio */
