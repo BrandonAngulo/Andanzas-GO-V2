@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Game, GameTheme, gamesService, type GameSessionMode } from '../../services/games.service';
 import { Card, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
-import { Gamepad2, Clock, Trophy, PlayCircle, CalendarDays, Info, Timer, ChevronRight, ChevronLeft, Music, Mic2, Headphones, Swords, Sparkles, MapPinned, Zap, Globe2, Languages } from 'lucide-react';
+import { Gamepad2, Clock, Trophy, PlayCircle, CalendarDays, Info, Timer, ChevronRight, ChevronLeft, Swords, Sparkles, MapPinned, Zap, Globe2, Languages } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog';
@@ -53,8 +53,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
     const [showDaily, setShowDaily] = useState(false);
     const [activeModifier, setActiveModifier] = useState<GameModifier | null>(null);
     useEffect(() => { modifierService.getActive().then(setActiveModifier); }, []);
-    const [musicContent, setMusicContent] = useState<Banner | null>(null);
-    const [storiesContent, setStoriesContent] = useState<Banner | null>(null);
 
     const launchGame = async (game: Game) => {
         // Instrumentación (Fase 0): intención de jugar / vista de elección de modo.
@@ -80,13 +78,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
 
     useEffect(() => {
         loadGames();
-        Promise.all([
-            bannerService.getBanner('entertainment_music'),
-            bannerService.getBanner('entertainment_stories'),
-        ]).then(([music, stories]) => {
-            setMusicContent(music?.is_active ? music : null);
-            setStoriesContent(stories?.is_active ? stories : null);
-        });
     }, []);
 
     const loadGames = async () => {
@@ -135,12 +126,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <TabsTrigger value="juegos" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Gamepad2 className="h-4 w-4" /> Juegos
                             </TabsTrigger>
-                            {musicContent?.title_es && <TabsTrigger value="musica" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Music className="h-4 w-4" /> Música
-                            </TabsTrigger>}
-                            {storiesContent?.title_es && <TabsTrigger value="podcasts" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Mic2 className="h-4 w-4" /> Relatos
-                            </TabsTrigger>}
                             <TabsTrigger value="podio" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Trophy className="h-4 w-4" /> Salón de la Fama
                             </TabsTrigger>
@@ -314,25 +299,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                     </div>
                 </TabsContent>
                 
-                <TabsContent value="musica">
-                    <div className="relative overflow-hidden rounded-3xl border border-border bg-ink p-5 text-white shadow-xl sm:p-8">
-                        <Music className="mb-4 h-9 w-9 text-primary sm:mb-5 sm:h-10 sm:w-10" />
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Música para andar</p>
-                        <h3 className="mt-2 text-2xl font-bold sm:text-3xl">{musicContent?.title_es || 'Una playlist para cada recorrido'}</h3>
-                        <p className="mt-3 max-w-2xl text-white/80">{musicContent?.subtitle_es || 'Muy pronto vas a encontrar selecciones musicales para ponerle ritmo a tus caminatas, visitas y rutas.'}</p>
-                        <div className="mt-6 inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold"><Headphones className="mr-2 h-4 w-4" /> Próximamente</div>
-                    </div>
-                </TabsContent>
-
-                <TabsContent value="podcasts">
-                    <div className="rounded-3xl border border-dashed border-border bg-accent p-5 text-center sm:p-8">
-                        <Mic2 className="mx-auto mb-4 h-9 w-9 text-primary sm:h-10 sm:w-10" />
-                        <h3 className="text-xl font-bold sm:text-2xl">{storiesContent?.title_es || 'Relatos, pódcast y voces de la ciudad'}</h3>
-                        <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">{storiesContent?.subtitle_es || 'Muy pronto podrás escuchar historias, voces y relatos que le dan vida a Cali mientras andás.'}</p>
-                        <span className="mt-5 inline-block rounded-full bg-accent px-4 py-2 text-sm font-semibold text-primary">Próximamente</span>
-                    </div>
-                </TabsContent>
-
                 <TabsContent value="podio">
                     {isGuest && <p className="mb-3 rounded-xl border bg-card px-4 py-3 text-label text-muted-foreground">El Salón de la Fama es solo para cuentas registradas. Crea tu cuenta para participar.</p>}
                     <LeaderboardPanel />

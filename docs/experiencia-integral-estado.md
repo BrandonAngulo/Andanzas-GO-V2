@@ -1,4 +1,4 @@
-# Actualización integral — estado y pendientes (16-dic-2026)
+# Actualización integral — estado y pendientes (actualizado 16-dic-2026)
 
 Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no tenga (0 atrás, 10 adelante): se puede fusionar sin conflictos cuando el dueño apruebe.
 
@@ -10,6 +10,35 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 - No hay pruebas automáticas en el proyecto (solo `typecheck`).
 - **Sin ver renderizado:** modos de juego y Aventura (piden sesión; el ingreso de invitado sigue desactivado), pines destacados sobre el mapa real (sin llave local), 768 px, modo oscuro en lo nuevo.
 - Salto visual: al cargar, «Hoy» muestra 4 opciones y a los pocos segundos 6 (las de agenda y rutas dependen de datos). Falta esqueleto/espacio reservado.
+
+## Avance de la fase 2 (rama `feature/experiencia-fase2`)
+**Hecho**
+- PC: el detalle de sitio, evento, ruta, historia y palabra se **acopla a la derecha** y la lista queda visible y usable (lista | detalle). Cambiar de lugar sustituye el detalle; Escape o X devuelve la lista completa. En celular sigue la hoja inferior.
+- Menú: Ajustes, Ayuda, Sobre, Accesibilidad, Alianzas y Apóyanos abren igual (panel a la derecha en PC, hoja inferior en celular) con `MenuPane`.
+- «Hoy»: esqueletos en las dos opciones que dependen de datos (sin saltos).
+- Agenda, Rutas y Juegos: encabezado simple (`PageHeader`) en lugar de banner.
+- Juegos: pestañas «Música» y «Relatos» («Próximamente») eliminadas; duelo sin morado.
+
+## Cambios de perfil y premios, ubicados por fase
+**Fase 2 · Pantallas (en curso)**
+- **Perfil de la app vs perfil de juego.** `PerfilPanel` (1.614 líneas) se parte en secciones:
+  - *Perfil de la app:* recorrido cultural (lugares visitados, rutas, sellos del pasaporte), guardados, reseñas, historias leídas y palabras aprendidas, intereses, reservas (cuando existan), cuenta y ajustes, nivel general (XP).
+  - *Perfil de juego* (se abre desde Jugar y desde una tarjeta resumen del perfil): nivel de juego, monedas, gemas, vidas, insignias de juego, historial de partidas, retos, ranking y personajes de Andi.
+  - Regla: el nivel general y las insignias de la app siguen visibles en el perfil de la app.
+- Rutas: una sola fila de pestañas y «Tu ruta en curso» primero.
+
+**Fase 3 · Invitados y cuentas** (ver `plan-cuentas-invitados-reservas.md`)
+- «Guarda tu progreso»: las recompensas del invitado aparecen como «pendientes de reclamar» dentro del perfil.
+- Reservas: «Mis reservas» en el perfil de la app y la próxima reserva en «Hoy».
+
+**Fase 4 · Premios, niveles y universo narrativo (propuesta por hacer)**
+- Hoy se premia sobre todo «recorrer la ciudad». La experiencia ya incluye aprender, reservar, jugar y descubrir.
+- Reconocer cinco tipos de actividad: **recorrer, aprender, participar, jugar y compartir**; nivel general (XP) que suma de todas y sellos/insignias por cada tipo.
+- Revisar el pasaporte, los sellos y las insignias existentes para que no dependan solo de rutas, y conectar el universo narrativo de Andi con el recorrido completo.
+- Entregable: documento de propuesta (tipos de actividad, tabla de puntos, niveles, insignias nuevas, impacto en `economy_transactions`) para aprobación antes de tocar la base.
+
+**Producto**
+- «Cultura a la carta»: eslogan de «Hoy» y menú de planes (entrada, plato fuerte y postre). Pendiente: consulta de marca en la SIC antes de usarla como marca.
 
 ## Qué falta del plan
 **Base y estructura**
