@@ -9,6 +9,7 @@ import {
   MapPinned,
   Sparkles,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ActivePanelType, DictionaryEntry, Evento, LearnEntry, Ruta, Site } from '../../types';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -238,6 +239,36 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     jugar: es ? 'Un momento de juego' : 'A moment of play',
   };
 
+  /** Opciones para explorar por cuenta propia; las usan la portada del celular y la fila del escritorio. */
+  const exploreOptions: Array<{ id: HoyView; icon: LucideIcon; title: string; hint: string; onClick: () => void; active: boolean }> = [
+    {
+      id: 'sorpresa',
+      icon: Dices,
+      title: es ? 'Sorpréndeme' : 'Surprise me',
+      hint: es ? 'Un lugar, una ruta o una historia que quizá no conoces.' : 'A place, route or story you may not know.',
+      onClick: () => go('sorpresa'),
+      active: view === 'sorpresa',
+    },
+    {
+      id: 'lugar',
+      icon: MapPinned,
+      title: es ? 'Salir a un lugar' : 'Go somewhere',
+      hint: es ? 'Tres planes según tu ánimo.' : 'Three plans based on your mood.',
+      onClick: () => go('lugar'),
+      active: view === 'lugar',
+    },
+    ...(agenda.length > 0
+      ? [{
+          id: 'agenda' as HoyView,
+          icon: CalendarDays,
+          title: es ? 'Ver qué hay' : 'See what is on',
+          hint: es ? `${agenda.length} ${agenda.length === 1 ? 'evento' : 'eventos'} en los próximos días.` : `${agenda.length} upcoming ${agenda.length === 1 ? 'event' : 'events'}.`,
+          onClick: () => go('agenda'),
+          active: view === 'agenda',
+        }]
+      : []),
+  ];
+
   /* ────────── Portada: una pregunta y pocas opciones ────────── */
   const home = (
     <>
@@ -254,36 +285,63 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
       {!isLoading && <div className="mt-5"><CartaDeHoy platos={platos} es={es} /></div>}
 
-      <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O explora por tu cuenta' : 'Or explore on your own'}</h2>
+      {/* Celular: las opciones van bajo la carta. En escritorio suben encima del panel derecho (ver `optionStrip`). */}
+      <div className="md:hidden">
+        <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O explora por tu cuenta' : 'Or explore on your own'}</h2>
 
-      <div className="grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
-        <OptionTile
-          icon={Dices}
-          title={es ? 'Sorpréndeme' : 'Surprise me'}
-          hint={es ? 'Un lugar, una ruta o una historia que quizá no conoces.' : 'A place, route or story you may not know.'}
-          onClick={() => go('sorpresa')}
-          active={view === 'sorpresa'}
-          className="col-span-2 min-h-[7.5rem]"
-        />
-        <OptionTile
-          icon={MapPinned}
-          title={es ? 'Salir a un lugar' : 'Go somewhere'}
-          hint={es ? 'Tres planes según tu ánimo.' : 'Three plans based on your mood.'}
-          onClick={() => go('lugar')}
-          active={view === 'lugar'}
-        />
-        {isLoading && agenda.length === 0 && <TileSkeleton />}
-        {agenda.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
           <OptionTile
-            icon={CalendarDays}
-            title={es ? 'Ver qué hay' : 'See what is on'}
-            hint={es ? `${agenda.length} ${agenda.length === 1 ? 'evento' : 'eventos'} en los próximos días.` : `${agenda.length} upcoming ${agenda.length === 1 ? 'event' : 'events'}.`}
-            onClick={() => go('agenda')}
-          active={view === 'agenda'}
+            icon={Dices}
+            title={exploreOptions[0].title}
+            hint={exploreOptions[0].hint}
+            onClick={exploreOptions[0].onClick}
+            active={exploreOptions[0].active}
+            className="col-span-2 min-h-[7.5rem]"
           />
-        )}
+          <OptionTile
+            icon={exploreOptions[1].icon}
+            title={exploreOptions[1].title}
+            hint={exploreOptions[1].hint}
+            onClick={exploreOptions[1].onClick}
+            active={exploreOptions[1].active}
+          />
+          {isLoading && agenda.length === 0 && <TileSkeleton />}
+          {exploreOptions[2] && (
+            <OptionTile
+              icon={exploreOptions[2].icon}
+              title={exploreOptions[2].title}
+              hint={exploreOptions[2].hint}
+              onClick={exploreOptions[2].onClick}
+              active={exploreOptions[2].active}
+            />
+          )}
+        </div>
       </div>
     </>
+  );
+
+  /** Escritorio: las mismas opciones, en fila sobre el panel que controlan, visibles en el primer vistazo. */
+  const optionStrip = (
+    <div role="group" aria-label={es ? 'Explora por tu cuenta' : 'Explore on your own'} className="mb-6 hidden gap-3 md:grid md:grid-cols-3">
+      {exploreOptions.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={o.onClick}
+          aria-pressed={o.active}
+          className={cn(
+            'flex min-w-0 flex-col gap-2 rounded-xl border border-transparent bg-card p-3.5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-border',
+            o.active && 'ring-2 ring-primary ring-offset-2',
+          )}
+        >
+          <span className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-primary"><o.icon className="h-[1.125rem] w-[1.125rem]" aria-hidden /></span>
+            <span className="min-w-0 font-heading text-[1rem] font-semibold leading-tight text-foreground">{o.title}</span>
+          </span>
+          <span className="line-clamp-2 text-caption text-muted-foreground">{o.hint}</span>
+        </button>
+      ))}
+    </div>
   );
 
   /* ────────── Pantallas de cada opción ────────── */
@@ -455,12 +513,13 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
   return (
     <div ref={scroller} className="h-full overflow-y-auto overflow-x-hidden bg-background">
-      <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-5 md:grid md:max-w-5xl md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-8 md:pt-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-5 md:grid md:max-w-5xl md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-8 md:pt-8 lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-14">
         {/* Opciones: en celular son la portada; en escritorio, la columna izquierda fija. */}
         <div className={cn(view !== null && 'hidden md:block')}>{home}</div>
 
         {view !== null && (
           <section className="min-w-0 md:pt-1" aria-live="polite">
+            {optionStrip}
             <button
               type="button"
               onClick={() => setView(null)}
@@ -469,7 +528,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {es ? 'Otra idea' : 'Another idea'}
             </button>
             <h2 className="mb-5 text-display text-foreground md:text-title">{titleByView[view]}</h2>
-            <div className="md:max-w-2xl">{bodies[view]}</div>
+            <div className="md:max-w-2xl lg:max-w-3xl">{bodies[view]}</div>
           </section>
         )}
       </div>
