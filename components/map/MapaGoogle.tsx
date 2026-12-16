@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { toast } from 'sonner';
-import { Loader2, Navigation, MapPin, AlertTriangle, X, Info, Star, Filter, Search, Maximize } from 'lucide-react';
+import { Loader2, Navigation, MapPin, AlertTriangle, X, Info, Star, Filter, Search, Maximize, Route as RouteIcon, HelpCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Site, Ruta } from '../../types';
 import { Button } from '../ui/button';
@@ -15,6 +15,7 @@ import { CATEGORIES, getCategoryMeta } from '../../lib/categories';
 import { Switch } from '../ui/switch';
 import type { Imperdible } from '../../lib/imperdibles';
 import { MapSheet } from './MapSheet';
+import { InfoHint } from '../shared/InfoHint';
 
 interface MapaGoogleProps {
     sites: Site[];
@@ -37,6 +38,10 @@ interface MapaGoogleProps {
     imperdibles?: Imperdible[];
     /** Abre la ayuda de emergencia (en celular el mapa no tiene cabecera propia). */
     onSOS?: () => void;
+    /** Empieza una ruta propia (en PC vive en el mapa; en celular, en Rutas). */
+    onCreateRoute?: () => void;
+    /** Ayuda del mapa (texto editable desde la base de datos). */
+    help?: { title: string; body: string };
 }
 
 const DEFAULT_CENTER = { lat: 3.4516, lng: -76.532 };
@@ -659,6 +664,24 @@ const MapWrapper = (props: MapaGoogleProps) => {
                     </div>
 
                     <div className="pointer-events-auto flex flex-col items-end gap-2">
+                        {props.onCreateRoute && !props.activeRoute && (
+                            <Button onClick={props.onCreateRoute} className="hidden h-11 rounded-full px-4 shadow-md md:inline-flex">
+                                <RouteIcon className="h-4 w-4" aria-hidden="true" />
+                                {es ? 'Crear ruta' : 'Create route'}
+                            </Button>
+                        )}
+                        {props.help && (
+                            <InfoHint
+                                title={props.help.title}
+                                label={props.help.title}
+                                body={props.help.body}
+                                trigger={
+                                    <Button variant="secondary" aria-label={props.help.title} className={iconButton}>
+                                        <HelpCircle className="h-5 w-5" aria-hidden="true" />
+                                    </Button>
+                                }
+                            />
+                        )}
                         {props.onSOS && (
                             <Button
                                 variant="secondary"

@@ -825,8 +825,8 @@ export default function App() {
             <CardHeader className={cn(
               "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
-              // En celular el mapa ocupa toda la pantalla: sus controles (buscador, categorías, SOS) van sobre el mapa.
-              activePanel === 'mapa' && "max-md:hidden",
+              // El mapa ocupa toda la pantalla: sus controles (buscador, categorías, crear ruta, ayuda, SOS) van sobre el mapa.
+              activePanel === 'mapa' && "hidden",
               // Estas pantallas ya traen su propio título (cabecera compacta o selector): no se repite barra.
               ['hoy', 'explorar', 'eventos', 'aprender', 'paquesepas', 'rutas'].includes(activePanel) && "hidden",
             )}>
@@ -867,6 +867,8 @@ export default function App() {
                   plannedRoutePoints={newRoutePoints}
                   imperdibles={imperdibles}
                   onSOS={() => handleShowSOS(true)}
+                  onCreateRoute={startNewRoute}
+                  help={getHelp('mapa')}
                 />
               )}
               {activePanel === 'hoy' && (
