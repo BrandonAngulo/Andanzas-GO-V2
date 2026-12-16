@@ -204,6 +204,12 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
         }
     };
 
+    // La ruta que la persona empezó y aún no termina: va primero, antes de explorar.
+    const currentRoute = useMemo(
+        () => [...suggestedRoutes, ...rutas].find((r) => routesInProgress.includes(r.id) && !routesCompleted.includes(r.id)),
+        [suggestedRoutes, rutas, routesInProgress, routesCompleted],
+    );
+
     const openRoutePresentation = (route: Ruta) => {
         if (route.content_only || !route.puntos || route.puntos.length === 0) {
             onOpenDetail(route);
@@ -217,49 +223,45 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
             <div className="mx-auto max-w-[92rem] px-3 pb-28 pt-3 sm:px-5 sm:pb-8">
                 <PageHeader title={language === 'es' ? 'Recorré la ciudad' : 'Walk the city'} subtitle={language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`} className="mb-5" />
 
-                <div id="route-discovery" className="relative z-10 mb-5 scroll-mt-2 rounded-2xl border border-border/60 bg-background p-1.5 shadow-sm">
-                    <div className="flex gap-1">
-                        <Button 
-                            variant="ghost"
-                            size="sm" 
-                            className={cn(
-                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
-                                activeTab === "sugeridas" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
-                            )}
-                            onClick={() => setActiveTab("sugeridas")}
-                        >
-                            <Compass className="h-4 w-4" />
-                            Descubrir
-                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{rutasSugeridas.length}</span>
-                        </Button>
-                        <Button 
-                            variant="ghost"
-                            size="sm" 
-                            className={cn(
-                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
-                                activeTab === "por-andar" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
-                            )}
-                            onClick={() => setActiveTab("por-andar")}
-                        >
-                            <Bookmark className="h-4 w-4" />
-                            Por Andar
-                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{savedSuggestedRoutes.length}</span>
-                        </Button>
-                        <Button 
-                            variant="ghost"
-                            size="sm" 
-                            className={cn(
-                                "h-10 flex-1 gap-1 rounded-xl px-2 text-label font-semibold transition-all [&>svg]:hidden sm:[&>svg]:block",
-                                activeTab === "mis-rutas" ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground" : "text-muted-foreground"
-                            )}
-                            onClick={() => setActiveTab("mis-rutas")}
-                        >
-                            <PenTool className="h-4 w-4" />
-                            Mis Rutas
-                            <span className="rounded-full bg-black/10 px-1.5 text-caption dark:bg-white/10">{misRutas.length}</span>
-                        </Button>
+                {currentRoute && (
+                    <button
+                        type="button"
+                        onClick={() => openRoutePresentation(currentRoute)}
+                        className="group mb-4 flex w-full items-center gap-4 rounded-2xl border-2 border-primary bg-accent p-4 text-left transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Compass className="h-6 w-6" aria-hidden="true" /></span>
+                        <span className="min-w-0 flex-1">
+                            <span className="type-overline block text-primary">{language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}</span>
+                            <span className="mt-0.5 block truncate text-heading text-foreground">{currentRoute.nombre}</span>
+                            <span className="mt-0.5 block text-label text-muted-foreground">{language === 'es' ? 'Sigue donde la dejaste' : 'Pick up where you left off'}</span>
+                        </span>
+                        <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </button>
+                )}
+
+                <nav id="route-discovery" aria-label={language === 'es' ? 'Secciones de Rutas' : 'Route sections'} className="relative z-10 mb-5 scroll-mt-2">
+                    <div className="flex max-w-xl gap-1 rounded-full bg-muted p-1">
+                        {([
+                            { id: 'sugeridas', label: language === 'es' ? 'Descubrir' : 'Discover', count: rutasSugeridas.length },
+                            { id: 'por-andar', label: language === 'es' ? 'Por andar' : 'To walk', count: savedSuggestedRoutes.length },
+                            { id: 'mis-rutas', label: language === 'es' ? 'Mis rutas' : 'My routes', count: misRutas.length },
+                        ] as const).map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id)}
+                                aria-current={activeTab === tab.id ? 'page' : undefined}
+                                className={cn(
+                                    'flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                    activeTab === tab.id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                                )}
+                            >
+                                {tab.label}
+                                <span className="text-caption text-muted-foreground">{tab.count}</span>
+                            </button>
+                        ))}
                     </div>
-                </div>
+                </nav>
 
                 <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="sugeridas" className="w-full">
                     <TabsContent value="sugeridas" className="mt-0 animate-in fade-in duration-300">
