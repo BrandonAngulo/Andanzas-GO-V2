@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andanzas GO — Dirección C: sistema y pantallas</title>
+<style>
+@font-face{font-family:'OutfitV';src:url(__FONT:outfit__) format('woff2');font-weight:100 900}
+@font-face{font-family:'InterV';src:url(__FONT:inter__) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'InterV',system-ui,sans-serif;background:#e9e9e4;color:#102a2e;line-height:1.45}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 24px 80px}
+.nav{position:sticky;top:0;z-index:50;background:#102a2e;color:#fff;display:flex;gap:6px;align-items:center;padding:10px 24px;font-size:14px;flex-wrap:wrap}
+.nav b{margin-right:auto;font-family:'OutfitV';font-size:16px}
+.nav a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12)}
+h1.board{font-family:'OutfitV';font-size:36px;line-height:1.1;margin:18px 0 8px;font-weight:600}
+.lead{max-width:860px;font-size:16px;color:#3a4a48}
+section.block{margin-top:44px}
+section.block>h2{font-family:'OutfitV';font-size:25px;margin-bottom:4px;font-weight:600}
+section.block>p.sub{max-width:880px;color:#4a5855;margin-bottom:16px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(16,42,46,.06),0 8px 24px rgba(16,42,46,.05)}
+.cols{display:grid;gap:14px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c6{grid-template-columns:repeat(6,1fr)}
+.sw{height:64px;border-radius:12px;margin-bottom:6px;display:flex;align-items:flex-end;padding:6px 8px;font-size:11px;font-weight:600}
+.small{font-size:12.5px;color:#58665f}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6a7773;font-weight:700;margin-bottom:8px}
+ul.rules li{margin:5px 0 5px 18px;font-size:14px}
+.row{display:flex;gap:26px;align-items:flex-start;overflow-x:auto;padding:12px 4px 24px}
+.cap{font-size:12px;color:#556;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.phone{width:312px;height:650px;flex:none;border-radius:34px;background:#111;padding:9px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.phone .screen{width:390px;height:812px;zoom:.78;border-radius:34px;overflow:hidden;position:relative}
+.deskframe{width:880px;height:545px;border-radius:12px;background:#111;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.25);flex:none}
+.deskframe .screen{width:1380px;height:840px;zoom:.62;border-radius:8px;overflow:hidden;position:relative}
+
+/* ====== LENGUAJE C ====== */
+.dC{--bg:#f6f6f2;--card:#fff;--ink:#102a2e;--g:#0a7a4c;--gs:#e8f3ed;--o:#e8651f;--gold:#f2b632;--muted:#6a7773;--line:#e6e6e0;background:var(--bg);color:var(--ink);font-family:'InterV',sans-serif;font-size:14px}
+.screen{display:flex;flex-direction:column}
+.screen .scroll{flex:1;overflow:hidden;padding:46px 18px 0}
+.screen svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;padding:8px 22px 0;font-size:12px;font-weight:700;z-index:5}
+.dC h1{font-family:'OutfitV';font-size:30px;font-weight:600;line-height:1.05;letter-spacing:-.5px}
+.dC h2.t{font-family:'OutfitV';font-size:21px;font-weight:600}
+.dC .eyebrow,.dC .lab{font-size:12px;color:var(--muted);font-weight:500}
+.dC .sec{font-family:'OutfitV';font-weight:600;font-size:17px;margin:16px 0 8px}
+.dC .card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(16,42,46,.06),0 8px 24px rgba(16,42,46,.06);padding:16px}
+.dC .tile{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(16,42,46,.06),0 8px 24px rgba(16,42,46,.06);padding:12px;display:flex;flex-direction:column;gap:6px;min-height:86px}
+.dC .tile b{font-size:14px;line-height:1.15}.dC .tile .t{font-size:11.5px;color:var(--muted);line-height:1.25}.dC .tile svg{color:var(--g)}
+.dC .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dC .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px;font-weight:600;font-size:14px;width:100%;border:0;border-radius:14px;background:var(--g);color:#fff}
+.dC .btn.soft{background:#eef3f0;color:var(--g)}.dC .btn.ghost{background:transparent;color:var(--g)}.dC .btn.warm{background:var(--o)}
+.dC .btn.sm{width:auto;padding:9px 14px;font-size:13px}
+.dC .chip{background:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;box-shadow:0 2px 8px rgba(16,42,46,.1);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.dC .chip.on{background:var(--g);color:#fff}
+.dC .row2{display:flex;gap:10px}.dC .sp{flex:1;min-width:0}
+.dC .ganas{display:inline-flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--muted)}
+.dC .ganas i{font-style:normal;display:inline-flex;gap:5px;align-items:center}
+.dC .ganas i::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--g)}
+.dC .ganas i.a::before{background:var(--gold)}.dC .ganas i.s::before{background:var(--ink);border-radius:2px}.dC .ganas i.m::before{background:#b9c2bd}
+.dC .bar{height:8px;background:#e6ede9;border-radius:99px;overflow:hidden}.dC .bar>i{display:block;height:100%;background:var(--g);border-radius:99px}
+.dC .tabbar{display:flex;justify-content:space-around;padding:8px 6px 18px;background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
+.dC .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:4px 8px;color:var(--muted)}.dC .tabbar a.on{color:var(--g);font-weight:700}
+.dC .imgbox{position:relative;overflow:hidden;border-radius:18px}.dC .imgbox img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+.t-hist{background:#f1ead9}.t-arte{background:#f6e2da}.t-mus{background:#fbecd0}.t-nat{background:#e1f0e5}.t-gas{background:#fbe6d6}.t-sab{background:#dcebea}
+.dC .stamp{width:84px;height:84px;border-radius:24px;background:var(--gs);color:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;text-align:center}
+.dC .stamp.empty{background:#f0f0ec;color:#aab2ae}
+.dC .badge{width:68px;height:68px;border-radius:22px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--gs);color:var(--g)}
+.dC .badge svg{width:30px;height:30px}.dC .badge.b2{background:#eef0f3;color:#55606a}.dC .badge.b3{background:#fdf1d3;color:#a8720b}
+.dC .badge::after{content:attr(data-t);position:absolute;bottom:-6px;right:-6px;background:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:1px 6px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.dC .mapbox{position:absolute;inset:0}.dC .mapbox svg{width:100%;height:100%}
+.dC .pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--g)}.dC .pin::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}
+.dC .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(16,42,46,.15);padding:10px 18px 24px;z-index:4}
+.dC .sheet::before{content:'';display:block;width:40px;height:4px;border-radius:9px;background:#d8dbd6;margin:0 auto 12px}
+.dC .skel{background:linear-gradient(90deg,#ececE6,#f6f6f2,#ececE6);border-radius:12px}
+.dC .list-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dC .opt{display:flex;gap:10px;align-items:center;padding:13px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(16,42,46,.08);font-weight:600;margin-bottom:8px}
+.dC .opt.sel{outline:2px solid var(--g);background:var(--gs)}
+.dC .overlay{position:absolute;inset:0;background:rgba(16,42,46,.45);z-index:6}
+</style>
+</head>
+<body>
+<div class="nav"><b>Andanzas GO · Dirección C</b><a href="#s1">Fundamentos</a><a href="#s2">Imagen de los sitios</a><a href="#s3">Insignias y estados</a><a href="#s4">Pantallas</a><a href="#s5">Escritorio</a></div>
+<div class="wrap">
+<h1 class="board">Dirección C · sistema de diseño y pantallas</h1>
+<p class="lead">«Calma, mapa primero» llevada a sistema: reglas, piezas y todas las funciones que faltaban. Sigue siendo una propuesta visual, no código. Al final están las preguntas que necesito que decidas.</p>
+
+<section class="block" id="s1">
+<h2>1 · Fundamentos</h2>
+<p class="sub">Pocas decisiones, siempre iguales. Verde para lo principal; naranja solo para acciones secundarias; dorado solo para recompensa (Andas); el resto es neutro.</p>
+<div class="cols c2">
+ <div class="panel"><div class="kicker">Color</div>
+  <div class="cols c4">
+   <div><div class="sw" style="background:#f6f6f2;border:1px solid #ddd">Fondo</div><div class="small">#F6F6F2</div></div>
+   <div><div class="sw" style="background:#fff;border:1px solid #ddd">Tarjeta</div><div class="small">#FFFFFF</div></div>
+   <div><div class="sw" style="background:#102a2e;color:#fff">Tinta</div><div class="small">#102A2E</div></div>
+   <div><div class="sw" style="background:#6a7773;color:#fff">Texto suave</div><div class="small">#6A7773</div></div>
+   <div><div class="sw" style="background:#0a7a4c;color:#fff">Verde Andanzas</div><div class="small">Acción principal</div></div>
+   <div><div class="sw" style="background:#e8f3ed;color:#0a7a4c">Verde suave</div><div class="small">Selección</div></div>
+   <div><div class="sw" style="background:#e8651f;color:#fff">Naranja</div><div class="small">Acción secundaria</div></div>
+   <div><div class="sw" style="background:#f2b632;color:#102a2e">Dorado</div><div class="small">Solo recompensa</div></div>
+  </div>
+  <p class="small" style="margin-top:10px">Cada categoría de lugar tiene un tinte pastel propio para el fondo de su imagen (histórico, arte, música, naturaleza, gastronomía, saberes).</p>
+ </div>
+ <div class="panel"><div class="kicker">Tipografía y forma</div>
+  <div style="font-family:'OutfitV';font-size:34px;font-weight:600;letter-spacing:-.6px">Lugares para vivir Cali</div>
+  <div style="font-family:'OutfitV';font-size:21px;font-weight:600;margin-top:6px">Título de sección · Outfit 600</div>
+  <div style="font-size:15px;margin-top:6px">Texto de lectura 15 px en Inter. La interfaz nunca baja de 12 px.</div>
+  <div class="small" style="margin-top:4px">Apoyo 13 px · etiqueta 12 px</div>
+  <div style="display:flex;gap:14px;margin-top:14px;align-items:center">
+   <div style="width:70px;height:46px;background:#f6f6f2;border-radius:14px;border:1px solid #ddd;font-size:11px;display:grid;place-items:center">14 px</div>
+   <div style="width:70px;height:46px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(16,42,46,.12);font-size:11px;display:grid;place-items:center">20 px</div>
+   <div style="width:70px;height:46px;background:#e8f3ed;border-radius:99px;font-size:11px;display:grid;place-items:center">píldora</div>
+   <div class="small">Radios 14 / 20 / píldora · dos sombras suaves · espacios de 4, 8, 12, 16, 24</div>
+  </div>
+ </div>
+</div>
+<div class="cols c2" style="margin-top:14px">
+ <div class="panel dC"><div class="kicker">Botones, chips y progreso</div>
+  <div style="display:grid;gap:10px;max-width:340px">
+   <button class="btn">Empezar la carta</button><button class="btn soft">Cómo llegar</button><button class="btn warm">Pedir ruta a tu medida</button><button class="btn ghost">Ver todo</button>
+   <div class="row2" style="flex-wrap:wrap"><span class="chip on">Todo</span><span class="chip">Arte y teatro</span><span class="chip">Gratis hoy</span><span class="chip">Accesible</span></div>
+   <div><div class="bar"><i style="width:62%"></i></div><div class="small" style="margin-top:4px">620 / 900 XP · siguiente nivel: Conocedor</div></div>
+  </div></div>
+ <div class="panel dC"><div class="kicker">Etiqueta «Qué ganas» (siempre igual)</div>
+  <div style="display:grid;gap:12px">
+   <div><span class="ganas"><i>+15 XP</i><i class="a">+5 Andas</i><i class="s">Sello Centro 1/3</i></span><div class="small" style="margin-top:4px">Punto verde = XP (nivel) · dorado = Andas (canjeables) · cuadrado oscuro = sello · gris = monedas de juego</div></div>
+   <div><span class="ganas"><i>+25 XP</i><i class="m">+10 monedas</i></span></div>
+   <div class="card" style="padding:12px"><div class="lab">Dónde aparece</div><div class="small">En cada plato de la carta, en cada actividad del lugar, en cada reserva y al terminar una partida. Si una actividad no da nada, no lleva etiqueta.</div></div>
+  </div></div>
+</div>
+</section>
+
+<section class="block" id="s2">
+<h2>2 · Imagen de los sitios: una sola familia</h2>
+<p class="sub">Tu idea de crear nosotros las imágenes resuelve el mayor problema del collage. Propuesta: <b>ilustración plana</b> (la misma de los lugares que ya existen), cada una sobre un fondo tintado por categoría. Hoy hay cinco; faltan unas 122.</p>
+<div class="panel dC">
+ <div class="cols c6">
+  <div><div class="imgbox t-hist" style="height:130px"><img src="__ASSET:ermita.jpg__"></div><div class="small" style="margin-top:6px"><b>La Ermita</b><br>Histórico</div></div>
+  <div><div class="imgbox t-hist" style="height:130px"><img src="__ASSET:capilla.jpg__"></div><div class="small" style="margin-top:6px"><b>Capilla San Antonio</b><br>Histórico</div></div>
+  <div><div class="imgbox t-arte" style="height:130px"><img src="__ASSET:gato.jpg__"></div><div class="small" style="margin-top:6px"><b>Gato de Tejada</b><br>Arte y calle</div></div>
+  <div><div class="imgbox t-mus" style="height:130px"><img src="__ASSET:salsa.jpg__"></div><div class="small" style="margin-top:6px"><b>Casa de la salsa</b><br>Música</div></div>
+  <div><div class="imgbox t-nat" style="height:130px"><img src="__ASSET:juegos.jpg__"></div><div class="small" style="margin-top:6px"><b>Zona de juegos</b><br>Naturaleza / plan</div></div>
+  <div><div class="imgbox" style="height:130px;background:repeating-linear-gradient(45deg,#ececE6 0 10px,#f6f6f2 10px 20px);display:grid;place-items:center;font-size:12px;color:#6a7773;text-align:center">Falta:<br>122 sitios</div><div class="small" style="margin-top:6px"><b>Por producir</b></div></div>
+ </div>
+ <div class="cols c2" style="margin-top:18px">
+  <div><div class="kicker">Reglas de la ilustración</div><ul class="rules">
+   <li>Un solo estilo: formas planas, paleta tropical, sin degradados ni texto dentro.</li>
+   <li>Cuadrada, con el sitio al centro y vegetación o fauna alrededor.</li>
+   <li>Fondo tintado por categoría (se ve en las tarjetas, el detalle y el mapa).</li>
+   <li>Cada sitio reconocible: se dibuja con referencias reales, sin inventar detalles.</li>
+   <li>Fotos propias del Laboratorio, si existen, van <b>dentro</b> del detalle como galería, no reemplazan la ilustración.</li>
+  </ul></div>
+  <div><div class="kicker">Cómo se produciría</div><ul class="rules">
+   <li>Guía de estilo y 10 ilustraciones piloto para aprobación.</li>
+   <li>Orden: imperdibles de la semana y los más vistos; luego los 84 con foto de stock y los 19 sin foto.</li>
+   <li>Lotes de 10 a 15; tú apruebas cada lote antes de publicarlo.</li>
+   <li>Misma ilustración alimenta la tarjeta, el pin destacado y el sello del Cuaderno.</li>
+  </ul></div>
+ </div>
+</div>
+</section>
+
+<section class="block" id="s3">
+<h2>3 · Insignias, sellos y estados</h2>
+<p class="sub">Las insignias 3D doradas dejan de convivir con el resto: pasan a fichas planas con un icono y tres grados (bronce, plata, oro). Los sellos del Cuaderno tienen la misma forma. Andi solo aparece donde ayuda: vacíos, logros y guía.</p>
+<div class="cols c2">
+ <div class="panel dC"><div class="kicker">Insignias en tres grados</div>
+  <div style="display:flex;gap:22px;flex-wrap:wrap" id="badges"></div>
+  <div class="kicker" style="margin-top:22px">Sellos del Cuaderno</div>
+  <div style="display:flex;gap:14px" id="stamps"></div>
+ </div>
+ <div class="panel dC"><div class="kicker">Estados</div>
+  <div class="cols c2">
+   <div class="card" style="padding:12px"><div class="skel" style="height:90px;margin-bottom:8px"></div><div class="skel" style="height:14px;width:70%;margin-bottom:6px"></div><div class="skel" style="height:12px;width:45%"></div><div class="small" style="margin-top:8px">Cargando: esqueleto con la misma forma</div></div>
+   <div class="card" style="padding:12px;text-align:center"><img src="__ASSET:andi.png__" style="width:70px;height:70px;object-fit:contain"><div style="font-weight:600;margin-top:4px">Aún no hay nada guardado</div><div class="small" style="margin-bottom:8px">Guarda lugares con el corazón.</div><button class="btn soft sm">Explorar lugares</button></div>
+   <div class="card" style="padding:12px;background:#fff7e6;box-shadow:none;border:1px solid #f0dca8"><b>Sin conexión</b><div class="small">Puedes ver lo que ya abriste. Reintentaremos al volver.</div></div>
+   <div class="card" style="padding:12px"><b>No se pudo cargar</b><div class="small" style="margin-bottom:8px">Revisa tu conexión e inténtalo otra vez.</div><button class="btn soft sm">Reintentar</button></div>
+  </div></div>
+</div>
+</section>
+
+<section class="block" id="s4">
+<h2>4 · Pantallas que faltaban, en C</h2>
+<p class="sub">Rutas, ruta en curso, agenda con reserva, Jugar, pregunta en partida, perfil de juego, diccionario, menú, invitación a registrarse y el flujo de invitado.</p>
+<div class="row" id="phones"></div>
+</section>
+
+<section class="block" id="s5">
+<h2>5 · Escritorio</h2>
+<p class="sub">Mismo sistema, dos o tres columnas. El detalle se acopla a la derecha y la lista sigue a la vista.</p>
+<div class="row" id="desks"></div>
+</section>
+
+<section class="block" id="s6">
+<h2>Lo que necesito que decidas</h2>
+<div class="cols c2">
+ <div class="panel"><b>1 · Imagen de los sitios</b><p class="small" style="margin-top:6px">¿Ilustración plana para todos (recomendado, es una familia coherente y se produce nosotros), foto o mixto? Si es ilustrada, ¿empezamos con una guía y 10 piloto?</p></div>
+ <div class="panel"><b>2 · Insignias planas con tres grados</b><p class="small" style="margin-top:6px">¿Te gusta pasar de las insignias 3D doradas a fichas planas? Las 23 actuales se redibujarían.</p></div>
+ <div class="panel"><b>3 · Andi</b><p class="small" style="margin-top:6px">¿Solo en vacíos, logros y guía (como aquí) o más presente? Su estilo 3D actual es el que más contrasta con C; se puede dejar o simplificar.</p></div>
+ <div class="panel"><b>4 · Reservas y carta</b><p class="small" style="margin-top:6px">¿Te convence cómo se ven la carta de «Hoy», la reserva con cupos y la invitación a registrarse?</p></div>
+</div>
+</section>
+</div>
+
+<script>
+const IMG={ermita:'__ASSET:ermita.jpg__',capilla:'__ASSET:capilla.jpg__',gato:'__ASSET:gato.jpg__',salsa:'__ASSET:salsa.jpg__',juegos:'__ASSET:juegos.jpg__',andi:'__ASSET:andi.png__'};
+const P={
+ dice:'<path d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/>',
+ pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/>',
+ book:'<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5V4.5"/>',
+ game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.5" cy="14" r=".8"/>',
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ heart:'<path d="M12 21s-8-5.3-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.7-8 11-8 11z"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+ ticket:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2 2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+ hands:'<path d="M3 12l5-5 4 3 4-3 5 5-9 8z"/>',
+ acc:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 5M12 15l3 5"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M9 10h5M9 14h5M12 7v10"/>',
+ gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/>',
+ x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',
+ wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 20h.01"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const sb=()=>`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`;
+const tabbar=on=>`<nav class="tabbar">${[['home','Hoy'],['compass','Mapa'],['book','Descubrir'],['route','Rutas'],['user','Perfil']].map(([i,l])=>`<a class="${l===on?'on':''}">${ic(i)}${l}</a>`).join('')}</nav>`;
+const G=a=>`<span class="ganas">${a.map(t=>{const m=t.match(/^([amsx]):(.*)$/);return m?`<i class="${m[1]}">${m[2]}</i>`:`<i>${t}</i>`}).join('')}</span>`;
+const map=extra=>`<div class="mapbox"><svg viewBox="0 0 390 812" preserveAspectRatio="xMidYMid slice"><rect width="390" height="812" fill="#eef0ea"/><path d="M-20 420 C 90 380, 150 470, 250 430 S 360 380, 420 410 L420 470 C 360 440, 300 500, 230 490 S 90 440, -20 480Z" fill="#dfe9ee"/><ellipse cx="90" cy="220" rx="70" ry="48" fill="#e3ecdc"/><ellipse cx="320" cy="640" rx="80" ry="60" fill="#e3ecdc"/><g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 120 L390 160"/><path d="M0 300 L390 330"/><path d="M0 560 L390 520"/><path d="M80 0 L120 812"/><path d="M250 0 L210 812"/><path d="M340 0 L360 812"/></g></svg>${extra||''}</div>`;
+const title=(t,sub)=>`<div class="eyebrow">${sub||''}</div><h1 style="margin:2px 0 12px">${t}</h1>`;
+
+/* insignias y sellos */
+document.getElementById('badges').innerHTML=[['star','Primer favorito','1','b1'],['star','Coleccionista','2','b2'],['star','Amante de Cali','3','b3'],['route','Andariego','1','b1'],['book','Lector de Cali','2','b2'],['share','Anfitrión','1','b1']].map(([i,n,t,c])=>`<div style="text-align:center;width:84px"><div class="badge ${c}" data-t="${t}" style="margin:0 auto 8px">${ic(i)}</div><div class="small" style="font-weight:600;color:#102a2e">${n}</div></div>`).join('');
+document.getElementById('stamps').innerHTML=[['Recorrer','route',2],['Aprender','book',1],['Participar','ticket',0],['Jugar','game',1],['Compartir','share',0]].map(([n,i,k])=>`<div class="stamp ${k?'':'empty'}">${ic(i)}<span style="margin-top:4px">${n}</span><span style="opacity:.8">${k}/3</span></div>`).join('');
+
+/* ---------- pantallas ---------- */
+const S=(body,on,extra='')=>`<div class="screen dC">${sb()}${body}${on?tabbar(on):''}${extra}</div>`;
+function rutas(){return S(`<div class="scroll">${title('Recorre la ciudad','6 rutas · 20 paradas')}
+ <a class="card" style="display:flex;gap:12px;align-items:center;border:2px solid var(--g);box-shadow:none;background:var(--gs);padding:12px"><div class="imgbox t-hist" style="width:60px;height:60px;flex:none"><img src="${IMG.capilla}"></div><div class="sp"><div class="lab" style="color:var(--g);font-weight:700">Tu ruta en curso</div><div style="font-family:'OutfitV';font-weight:600;font-size:17px">Centro histórico</div><div class="small" style="font-size:12.5px;color:var(--muted)">Parada 3 de 6 · sigue donde la dejaste</div></div><span style="color:var(--g)">${ic('route')}</span></a>
+ <div class="row2" style="margin:14px 0 10px;background:#eceee9;border-radius:99px;padding:4px"><span class="chip on" style="flex:1;justify-content:center;box-shadow:none">Descubrir 6</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Por andar 0</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Mis rutas</span></div>
+ <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><div class="imgbox t-nat" style="height:120px;border-radius:0"><img src="${IMG.juegos}"></div><div style="padding:12px 14px 14px"><div class="lab">Circuito cultural · 3 h · 6 paradas</div><div style="font-family:'OutfitV';font-weight:600;font-size:18px;margin:2px 0 6px">Ruta de la Naturaleza Urbana</div>${G(['hasta +90 XP','a:+90 Andas','s:Sello Naturaleza'])}</div></div>
+ <div class="card" style="padding:0;overflow:hidden"><div class="imgbox t-hist" style="height:90px;border-radius:0"><img src="${IMG.ermita}"></div><div style="padding:12px 14px"><div style="font-family:'OutfitV';font-weight:600;font-size:17px">Ruta histórica y colonial</div></div></div></div>`,'Rutas')}
+function rutaEnCurso(){return S(`${map(`<div class="pin" style="left:70px;top:190px;opacity:.45"></div><div class="pin" style="left:150px;top:260px;opacity:.45"></div><div class="pin" style="left:230px;top:330px;background:var(--o)"></div><div class="pin" style="left:150px;top:440px"></div>`)}
+ <div style="position:absolute;top:44px;left:14px;right:14px;z-index:3"><div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px"><span style="color:var(--g)">${ic('route')}</span><div class="sp"><div style="font-weight:600">Centro histórico</div><div class="bar" style="margin-top:5px"><i style="width:50%"></i></div></div><span class="small" style="font-weight:700">3 / 6</span></div></div>
+ <div class="sheet"><div class="lab">Parada 3 de 6 · a 3 min caminando</div><div style="font-family:'OutfitV';font-weight:600;font-size:20px;margin:2px 0 10px">Gato de Tejada</div>
+  <div class="row2" style="margin-bottom:12px"><div class="imgbox t-arte" style="width:74px;height:74px;flex:none"><img src="${IMG.gato}"></div><div class="small" style="font-size:13px">Escanea el QR de la placa para marcar la parada y desbloquear su historia y un reto.</div></div>
+  <div style="margin-bottom:10px">${G(['+10 XP','a:+10 Andas','Reto: +20 XP'])}</div><button class="btn">${ic('qr')} Escanear QR de la parada</button></div>`,'')}
+function agenda(){return S(`<div class="scroll">${title('Agenda','Esta semana · 12 eventos')}
+ <div class="row2" style="overflow:hidden;margin-bottom:12px"><span class="chip on">Todo</span><span class="chip">Hoy</span><span class="chip">Fin de semana</span><span class="chip">Gratis</span></div>
+ ${[['salsa','t-mus','Concierto de Navidad','Teatro Jorge Isaacs · 7:00 pm','Gratis · Quedan 24 cupos'],['gato','t-arte','Taller de muralismo','Andanzas Centro Cultural · sáb 10 am','Quedan 8 cupos'],['ermita','t-hist','Caminata por el Centro','Punto: Plaza Cayzedo · dom 8 am','Reserva abierta']].map(([im,t,ti,w,c])=>`<div class="card" style="display:flex;gap:12px;padding:10px;margin-bottom:10px;align-items:center"><div class="imgbox ${t}" style="width:84px;height:84px;flex:none"><img src="${IMG[im]}"></div><div class="sp"><div class="lab" style="color:var(--g);font-weight:600">${c}</div><div style="font-family:'OutfitV';font-weight:600;font-size:16px;line-height:1.2;margin:2px 0">${ti}</div><div class="small" style="font-size:12px">${w}</div></div></div>`).join('')}
+ </div>`,'Descubrir')}
+function evento(){return S(`<div class="scroll" style="padding-top:34px"><div class="imgbox t-arte" style="height:190px;border-radius:0 0 28px 28px;margin:-34px -18px 12px"><img src="${IMG.gato}" style="padding-top:30px"></div>
+ <div class="lab" style="color:var(--g);font-weight:700">De Andanzas Centro Cultural</div><h1 style="font-size:27px;margin:2px 0 6px">Taller de muralismo</h1>
+ <div class="row2" style="flex-wrap:wrap;margin-bottom:10px"><span class="chip">${ic('cal')} Sáb 10 am</span><span class="chip">${ic('pin')} Centro</span><span class="chip">Gratis</span></div>
+ <div class="card" style="margin-bottom:10px"><div class="row2" style="align-items:center;margin-bottom:8px"><div class="sp"><b>Cupos</b><div class="small">8 de 20 disponibles</div></div><b style="color:var(--g)">40 %</b></div><div class="bar"><i style="width:60%"></i></div></div>
+ <div class="card" style="padding:12px"><div class="lab" style="margin-bottom:6px">Qué ganas</div>${G(['+15 XP al reservar','a:+20 Andas','s:+40 XP y sello al asistir'])}</div>
+ </div><div style="padding:10px 18px 24px;background:#fff;box-shadow:0 -8px 24px rgba(16,42,46,.08)"><button class="btn">Reservar mi cupo</button><div class="small" style="text-align:center;margin-top:6px">Necesitas una cuenta · cancelas hasta 24 h antes</div></div>`,'')}
+function jugar(){return S(`<div class="scroll">${title('Jugar','Aprende mientras juegas')}
+ <div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><img src="${IMG.andi}" style="width:64px;height:64px;object-fit:contain"><div class="sp"><div class="lab">Nivel de juego 6</div><div class="bar" style="margin:6px 0"><i style="width:45%"></i></div><div class="small" style="font-size:12px">${ic('coin')} 120 · ${ic('gem')} 2 · ${ic('heart')} 3/3</div></div><button class="btn soft sm">Mi perfil</button></div>
+ <div class="tile" style="min-height:0;flex-direction:row;align-items:center;gap:12px;margin-bottom:10px"><div class="imgbox t-sab" style="width:60px;height:60px;flex:none"><img src="${IMG.juegos}"></div><div class="sp"><b>Pregunta del día</b><div class="t">Una sobre Cali, con su porqué</div>${G(['+10 XP','m:+5 monedas'])}</div></div>
+ <div class="grid2"><div class="tile">${ic('game')}<b>TRIVIA GO</b><span class="t">Clásico, contrarreloj, leyenda</span></div><div class="tile">${ic('trophy')}<b>Retos</b><span class="t">Juega contra amigos</span></div><div class="tile">${ic('route')}<b>Aventura</b><span class="t">Capítulos: Sabores de Cali</span></div><div class="tile">${ic('star')}<b>Salón de la Fama</b><span class="t">Ranking semanal</span></div></div>
+ </div>`,'Descubrir')}
+function pregunta(){return S(`<div class="scroll" style="display:flex;flex-direction:column">
+ <div class="row2" style="align-items:center;margin-bottom:14px"><span style="color:var(--muted)">${ic('x')}</span><div class="bar sp"><i style="width:40%"></i></div><span class="small" style="font-weight:700">2 / 5</span></div>
+ <div class="lab" style="color:var(--g);font-weight:700">Historia · Centro</div>
+ <h2 class="t" style="margin:4px 0 16px;line-height:1.2">¿Qué animal caracteriza a la obra de Hernando Tejada en el río Cali?</h2>
+ <div class="opt">A · Un jaguar</div><div class="opt sel">B · Un gato</div><div class="opt">C · Un cóndor</div><div class="opt">D · Una iguana</div>
+ <div class="sp"></div><div class="card" style="padding:12px;margin-bottom:12px"><div class="row2" style="gap:12px;align-items:center"><img src="${IMG.andi}" style="width:44px;height:44px;object-fit:contain"><div class="small" style="font-size:12.5px"><b style="color:#102a2e">¡Eso!</b> Si aciertas esta racha sumas bono. Al final te cuento el porqué.</div></div></div>
+ <button class="btn" style="margin-bottom:22px">Confirmar</button></div>`,'')}
+function perfilJuego(){return S(`<div class="scroll">${title('Perfil de juego','Mi progreso jugando')}
+ <div class="grid2" style="margin-bottom:12px"><div class="tile">${ic('coin')}<b style="font-size:22px">120</b><span class="t">Monedas</span></div><div class="tile">${ic('gem')}<b style="font-size:22px">2</b><span class="t">Gemas</span></div><div class="tile">${ic('heart')}<b style="font-size:22px">3 / 3</b><span class="t">Vidas</span></div><div class="tile">${ic('trophy')}<b style="font-size:22px">#18</b><span class="t">Esta semana</span></div></div>
+ <div class="sec" style="margin-top:6px">Tu rendimiento</div><div class="card"><div class="row2" style="justify-content:space-between"><div><b style="font-size:20px">58</b><div class="small">Partidas</div></div><div><b style="font-size:20px">82 %</b><div class="small">Precisión</div></div><div><b style="font-size:20px">9</b><div class="small">Mejor racha</div></div></div></div>
+ <div class="sec">Personajes de Andi</div><div class="row2"><div class="card" style="padding:10px;text-align:center;flex:1"><img src="${IMG.andi}" style="width:60px;height:60px;object-fit:contain"><div class="small" style="font-weight:600">ANDI</div></div><div class="card" style="padding:10px;text-align:center;flex:1;opacity:.55"><div style="height:60px;display:grid;place-items:center;color:var(--muted)">${ic('lock')}</div><div class="small" style="font-weight:600">Pandebono</div></div></div></div>`,'Descubrir')}
+function diccionario(){return S(`<div class="scroll">${title('Diccionario','Jergas y culturas · Cali')}
+ <div class="card" style="padding:12px 14px;display:flex;gap:8px;color:var(--muted);margin-bottom:12px">${ic('search')}<span>Busca una palabra o expresión…</span></div>
+ <div class="card" style="margin-bottom:12px"><div class="lab">Palabra del día</div><div style="font-family:'OutfitV';font-size:30px;font-weight:600;margin:2px 0">chévere</div><div class="small" style="font-size:13px;margin-bottom:8px">Agradable, bueno o genial. «Qué plan tan chévere».</div>${G(['+3 XP','Racha: 4 días'])}</div>
+ <div class="row2" style="overflow:hidden;margin-bottom:8px"><span class="chip on">Caleño</span><span class="chip">Pacífico</span><span class="chip">Salsa</span></div>
+ ${['parcero','sumercé','bacano'].map(w=>`<div class="list-row"><div class="sp"><b>${w}</b><div class="small" style="font-size:12px">Ver significado y ejemplos</div></div><span style="color:var(--muted)">›</span></div>`).join('')}</div>`,'Descubrir')}
+function menu(){return S(`${map('')}<div class="overlay"></div><div style="position:absolute;left:0;top:0;bottom:0;width:300px;background:#fff;z-index:7;padding:52px 16px 20px;display:flex;flex-direction:column;gap:2px;box-shadow:8px 0 30px rgba(0,0,0,.2)">
+ <div style="font-family:'OutfitV';font-weight:700;font-size:22px;margin-bottom:10px;color:var(--g)">Andanzas GO</div>
+ ${[['user','Perfil'],['gear','Ajustes'],['acc','Accesibilidad e idioma'],['help','Ayuda'],['share','Compartir Andanzas GO'],['info','Sobre Andanzas GO'],['hands','Alianzas'],['heart','Apóyanos']].map(([i,l],k)=>`<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;font-weight:600;${k===0?'background:var(--gs);color:var(--g)':''}">${ic(i)}${l}</div>`).join('')}
+ <div style="margin-top:auto" class="small">Los ajustes, la ayuda y lo demás abren como panel a la derecha, igual que un lugar.</div></div>`,'')}
+function invitacion(){return S(`${map('')}<div class="overlay"></div><div class="sheet" style="z-index:7;padding-bottom:28px"><div style="text-align:center"><img src="${IMG.andi}" style="width:84px;height:84px;object-fit:contain"><h2 class="t" style="margin:6px 0 4px">¡Guarda tu racha!</h2><div class="small" style="font-size:13.5px;margin-bottom:14px">Jugaste 3 partidas como invitado. Crea tu cuenta para seguir jugando y reclamar lo que ganaste.</div></div>
+ <div class="card" style="padding:12px;margin-bottom:12px;box-shadow:none;background:#fbf7e8"><div class="lab" style="margin-bottom:4px">Pendiente por reclamar</div><span class="ganas"><i>+64 XP</i><i class="a">+22 Andas</i><i class="m">+35 monedas</i></span></div>
+ <button class="btn" style="margin-bottom:8px">Continuar con Google</button><button class="btn soft" style="margin-bottom:6px">Usar mi correo</button><div class="small" style="text-align:center">Mantener sesión iniciada · ya tengo cuenta</div></div>`,'')}
+function estados(){return S(`<div class="scroll">${title('Guardados','Tu espacio')}
+ <div class="card" style="padding:10px;background:#fff7e6;box-shadow:none;border:1px solid #f0dca8;display:flex;gap:10px;align-items:center;margin-bottom:12px"><span style="color:#a8720b">${ic('wifi')}</span><div class="small" style="font-size:12.5px;color:#6c4d09"><b>Sin conexión.</b> Ves lo que ya abriste.</div></div>
+ <div class="card" style="margin-bottom:10px"><div class="skel" style="height:96px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:65%;margin-bottom:6px"></div><div class="skel" style="height:12px;width:40%"></div></div>
+ <div class="card" style="text-align:center;padding:22px"><img src="${IMG.andi}" style="width:80px;height:80px;object-fit:contain"><div style="font-family:'OutfitV';font-weight:600;font-size:18px;margin:6px 0 4px">Aún no has guardado nada</div><div class="small" style="margin-bottom:12px">Toca el corazón en un lugar y lo verás aquí.</div><button class="btn soft sm">Explorar lugares</button></div></div>`,'Perfil')}
+
+const phones=[['Rutas · tu ruta en curso',rutas],['Ruta en curso · QR de parada',rutaEnCurso],['Agenda',agenda],['Evento · reservar cupo',evento],['Jugar',jugar],['Pregunta en partida',pregunta],['Perfil de juego',perfilJuego],['Diccionario',diccionario],['Menú',menu],['Invitado · guarda tu racha',invitacion],['Estados',estados]];
+document.getElementById('phones').innerHTML=phones.map(([c,f])=>`<div><div class="cap">${c}</div><div class="phone">${f()}</div></div>`).join('');
+
+/* escritorio */
+function rail(on){return `<div style="width:210px;padding:26px 18px;border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:6px"><div style="font-family:'OutfitV';font-weight:700;font-size:22px;color:var(--g);margin-bottom:14px">Andanzas GO</div>${['Hoy','Mapa','Descubrir','Rutas','Perfil'].map(r=>`<div style="padding:10px 12px;border-radius:12px;font-weight:${r===on?700:500};${r===on?'background:var(--gs);color:var(--g)':'color:#3a4a48'}">${r}</div>`).join('')}</div>`}
+function deskRutas(){return `<div class="screen dC" style="flex-direction:row;font-size:15px">${rail('Rutas')}<div style="flex:1;padding:26px 22px;overflow:hidden"><div class="eyebrow">6 rutas · 20 paradas</div><h1 style="font-size:32px;margin:2px 0 12px">Recorre la ciudad</h1>
+ <div class="row2" style="margin-bottom:12px;background:#eceee9;border-radius:99px;padding:4px;width:380px"><span class="chip on" style="flex:1;justify-content:center;box-shadow:none">Descubrir</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Por andar</span><span class="chip" style="flex:1;justify-content:center;background:transparent;box-shadow:none;color:var(--muted)">Mis rutas</span></div>
+ ${[['juegos','t-nat','Ruta de la Naturaleza Urbana','3 h · 6 paradas'],['ermita','t-hist','Ruta histórica y colonial','2 h · 6 paradas'],['salsa','t-mus','Ruta de la salsa','2 h 30 · 5 paradas']].map(([im,t,n,m],i)=>`<div class="card" style="display:flex;gap:12px;padding:10px;margin-bottom:10px;align-items:center;${i===0?'outline:2px solid var(--g)':''}"><div class="imgbox ${t}" style="width:100px;height:76px;flex:none"><img src="${IMG[im]}"></div><div><div style="font-family:'OutfitV';font-weight:600;font-size:17px">${n}</div><div class="small">${m}</div></div></div>`).join('')}</div>
+ <div style="width:480px;border-left:1px solid var(--line);background:#fff;padding:26px 22px;overflow:hidden"><div class="imgbox t-nat" style="height:180px;margin-bottom:12px"><img src="${IMG.juegos}"></div><div class="lab">Circuito cultural · 3 h</div><h1 style="font-size:28px;margin:2px 0 10px">Ruta de la Naturaleza Urbana</h1>
+ <div class="card" style="box-shadow:none;background:var(--bg);margin-bottom:12px"><div class="lab" style="margin-bottom:6px">Qué ganas</div>${G(['hasta +90 XP','a:+90 Andas','s:Sello Naturaleza'])}</div>
+ ${['Cerro de las Tres Cruces','Bulevar del Río','Parque del Perro'].map((p,i)=>`<div class="list-row"><span style="width:26px;height:26px;border-radius:50%;background:var(--gs);color:var(--g);display:grid;place-items:center;font-weight:700;font-size:12px">${i+1}</span><div class="sp"><b>${p}</b></div>${G(['+10 XP'])}</div>`).join('')}
+ <button class="btn" style="margin-top:12px">Empezar la ruta</button></div></div>`}
+function deskMapa(){return `<div class="screen dC" style="flex-direction:row;font-size:15px">${rail('Mapa')}<div style="flex:1;position:relative;overflow:hidden">${map(`<div class="pin" style="left:120px;top:210px"></div><div class="pin" style="left:250px;top:300px;background:var(--o)"></div><div class="pin" style="left:380px;top:420px"></div><div class="pin" style="left:520px;top:260px"></div>`)}
+ <div style="position:absolute;top:26px;left:26px;right:26px;z-index:3;display:flex;gap:10px;align-items:center"><div class="card" style="flex:1;max-width:420px;padding:12px 14px;display:flex;gap:8px;color:var(--muted)">${ic('search')}Busca museos, teatros, murales…</div><span class="chip">Arte y teatro</span><span class="chip">Accesible</span></div>
+ <div style="position:absolute;left:26px;bottom:26px;z-index:3;display:flex;gap:10px">${[['ermita','t-hist','La Ermita'],['gato','t-arte','Gato de Tejada'],['salsa','t-mus','Casa de la salsa']].map(([im,t,n])=>`<div class="card" style="width:170px;padding:8px"><div class="imgbox ${t}" style="height:80px;margin-bottom:6px"><img src="${IMG[im]}"></div><b style="font-size:13px">${n}</b></div>`).join('')}</div></div>
+ <div style="width:440px;background:#fff;border-left:1px solid var(--line);padding:26px 22px;overflow:hidden"><div class="imgbox t-arte" style="height:190px;margin-bottom:12px"><img src="${IMG.gato}"></div><div class="lab">Arte y calle · Centro</div><h1 style="font-size:28px;margin:2px 0 8px">Gato de Tejada</h1><div class="row2" style="margin-bottom:10px"><span class="chip">Gratis</span><span class="chip">Siempre abierto</span><span class="chip">${ic('acc')} Accesible</span></div><div class="card" style="box-shadow:none;background:var(--bg);margin-bottom:12px"><div class="lab" style="margin-bottom:6px">Qué ganas aquí</div>${G(['+15 XP','a:+5 Andas','s:Sello Centro 2/3'])}</div><button class="btn">Cómo llegar</button></div></div>`}
+document.getElementById('desks').innerHTML=[['Rutas · lista | detalle',deskRutas],['Mapa · detalle acoplado',deskMapa]].map(([c,f])=>`<div><div class="cap">${c}</div><div class="deskframe">${f()}</div></div>`).join('');
+</script>
+</body>
+</html>
