@@ -18,6 +18,8 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 - «Hoy»: esqueletos en las dos opciones que dependen de datos (sin saltos).
 - Agenda, Rutas y Juegos: encabezado simple (`PageHeader`) en lugar de banner.
 - Juegos: pestañas «Música» y «Relatos» («Próximamente») eliminadas; duelo sin morado.
+- Rutas: un solo selector (Descubrir · Por andar · Mis rutas) y «Tu ruta en curso» primero.
+- Perfil partido: el **perfil de la app** conserva puntos, nivel/XP, insignias, pasaporte, rutas y guardados; el **perfil de juego** (monedas, gemas, vidas, partidas, precisión, racha) es un panel propio que se abre desde Jugar («Mi perfil de juego») y desde una tarjeta del perfil. Pendiente: partir el archivo `PerfilPanel` en secciones, y probar ambos con sesión iniciada (el ingreso de invitado sigue desactivado).
 
 ## Cambios de perfil y premios, ubicados por fase
 **Fase 2 · Pantallas (en curso)**
