@@ -42,6 +42,19 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 **Producto**
 - «Cultura a la carta»: eslogan de «Hoy» y menú de planes (entrada, plato fuerte y postre). Pendiente: consulta de marca en la SIC antes de usarla como marca.
 
+## Rediseño visual (decidido 16-dic-2026)
+- **Dirección elegida: C · «Calma, mapa primero»** (blanca, un verde, mucho aire, sombras suaves; el mapa y la imagen del lugar protagonizan). Tablero: `docs/design/direcciones/direcciones-visuales.html`.
+- **Metáfora del perfil:** Cuaderno de Andanzas.
+- **Slogan «Tu cultura, a la carta» y la carta de planes en «Hoy»** (cada plato indica lo que da: XP, Andas, sello): aprobados; se construyen cuando el diseño C esté definido, no antes.
+- **Pausa de código visual:** primero se definen el sistema de diseño de C y todas las pantallas como piezas (sin tocar la app); después se aplica por olas.
+
+**Tareas del rediseño, por fase**
+1. *Diseño (ahora):* sistema de diseño C (colores, tipografía, tarjeta, etiqueta «Qué ganas», estados) y las pantallas restantes en C (Rutas, ruta en curso, Agenda y reserva, Jugar y pregunta, perfil de juego, diccionario, menú, invitación a registrarse, cargando/vacío/sin conexión).
+2. *Lenguaje de imagen único:* decidir si las imágenes de los sitios son ilustradas (una sola familia, como las `ilus_*`), fotográficas o mixtas. **Idea del dueño: diseñar y crear nosotros las imágenes de los sitios.**
+3. *Producción de imágenes de sitios (tarea del Laboratorio):* guía de estilo, orden de producción (imperdibles de la semana y los más vistos primero; luego los 84 con foto de stock y los 19 sin foto; en total 127 sitios), referencias reales para que cada imagen sea reconocible y fiel, aprobación del dueño por lote.
+4. *Insignias y Andi en el nuevo lenguaje:* rediseñar insignias (hoy 3D doradas) y fijar dónde aparece Andi.
+5. *Aplicación por olas en el código:* tokens y componentes base, Hoy, Mapa/Lugares, Rutas, Aprender, Perfil/Cuaderno, Jugar.
+
 ## Qué falta del plan
 **Base y estructura**
 - `PageShell` / `PageHeader` / `SplitView` como piezas comunes (en PC aún no hay lista | detalle; el detalle ya es panel lateral).
