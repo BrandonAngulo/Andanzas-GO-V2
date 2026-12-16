@@ -14,6 +14,7 @@ import { BadgeDetailDialog } from '../shared/BadgeDetailDialog';
 import { GameMascot } from '../views/GameMascot';
 import { UserAvatar } from '../shared/UserAvatar';
 import { InfoHint } from '../shared/InfoHint';
+import { AjustesYAndanzas, type MoreActions } from '../profile/AjustesYAndanzas';
 import { useHelpContent } from '../../hooks/useHelpContent';
 import { gamificationService } from '../../services/gamification.service';
 import { useI18n } from '../../i18n';
@@ -118,6 +119,8 @@ interface PerfilPanelProps {
     toggleFav: (id: string) => void;
     onOpenSite: (site: Site) => void;
     onNavigate: (panel: ActivePanelType) => void;
+    /** Ajustes, ayuda y «Sobre»: antes vivían en el menú ☰, ahora son una sección de Perfil. */
+    more?: MoreActions;
 }
 
 const StatItem = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: number | string }) => (
@@ -486,7 +489,7 @@ export const GameProfilePane: React.FC<{ open: boolean; onClose: () => void; onG
     );
 };
 
-const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate }) => {
+const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate, more }) => {
     const { t, language } = useI18n();
     const { getHelp } = useHelpContent();
     const { user, signIn, signUp, logout, isAuthenticated, resetPassword, signInWithGoogle } = useAuth();
@@ -722,7 +725,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     if (!isAuthenticated) {
         return (
             <ScrollArea className="h-full">
-                <div className="p-6 grid place-items-center h-full">
+                <div className="flex min-h-full flex-col items-center justify-center gap-6 p-6">
                     <Card className="w-full max-w-md shadow-xl border-t-4 border-t-primary">
                         <CardHeader className="text-center pb-2">
                             <UserCircle className="w-16 h-16 mx-auto text-primary mb-4" />
@@ -873,6 +876,11 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             </div>
                         </CardFooter>
                     </Card>
+                    {more && (
+                        <div className="w-full max-w-md">
+                            <AjustesYAndanzas actions={more} showSession={false} />
+                        </div>
+                    )}
                 </div>
             </ScrollArea >
         );
@@ -1108,6 +1116,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             <TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
                             <TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
                             <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
+                            {more && <TabsTrigger value="more" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Ajustes</TabsTrigger>}
                         </TabsList>
                         <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background pointer-events-none" />
                     </ScrollArea>
@@ -1116,6 +1125,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         {activeTab === 'rutas' && 'Consultá las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
                         {activeTab === 'badges' && 'Las insignias reconocen acciones y constancia; algunas evolucionan de bronce a plata y oro.'}
                         {activeTab === 'activity' && 'Tus aportes conservan reseñas, favoritos y otras huellas que compartís con la comunidad.'}
+                        {activeTab === 'more' && 'Ajustes, ayuda y todo sobre Andanzas.'}
                     </p>
 
                     <TabsContent value="overview" className="space-y-6 mt-0">
@@ -1457,6 +1467,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             )}
                         </div>
                     </TabsContent>
+
+                    {more && (
+                        <TabsContent value="more" className="mt-0 max-w-xl">
+                            <AjustesYAndanzas actions={more} />
+                        </TabsContent>
+                    )}
                 </Tabs>
 
                 {/* Avatar Selection Modal */}

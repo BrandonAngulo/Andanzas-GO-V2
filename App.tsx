@@ -1,18 +1,16 @@
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { Toaster, toast } from "sonner";
 import AuthRequiredDialog from "./components/shared/AuthRequiredDialog";
 import { GuestPlayGate } from "./components/shared/GuestPlay";
-import { Menu, Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maximize2, Minimize2, Share2, Star, Phone, Map, X, Settings2, Award, ArrowLeft, Settings, HelpCircle, Info } from "lucide-react";
+import { Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maximize2, Minimize2, Share2, Star, Phone, Map, X, Settings2, Award, ArrowLeft, Settings, HelpCircle, Info } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 import { Input } from "./components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogHeading, DialogTitle } from "./components/ui/dialog";
-import { Sheet, SheetContent } from "./components/ui/sheet";
 import { ScrollArea } from "./components/ui/scroll-area";
 
 import { Site, Evento, Ruta, ActivePanelType } from './types';
 import { cn } from './lib/utils';
-import Sidebar from "./components/layout/Sidebar";
 import BottomNav from "./components/layout/BottomNav";
 import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs";
 
@@ -204,7 +202,6 @@ export default function App() {
   } = useRouteNavigation();
 
   // --- Local UI State ---
-  const [openMenu, setOpenMenu] = useState(false);
   const [activePanel, setActivePanel] = useState<ActivePanelType>("hoy");
   // Ref siempre actualizado al panel actual (para leerlo desde listeners con deps []).
   const activePanelRef = useRef<ActivePanelType>("hoy");
@@ -294,6 +291,32 @@ export default function App() {
   // Accessibility & Settings
   const [accessibilitySettings, setAccessibilitySettings] = useState(defaultAccessibilitySettings);
   const [showAccessibilityMenu, setShowAccessibilityMenu] = useState(false);
+
+  // Cabecera del celular: se esconde al bajar por una lista y reaparece al subir (más pantalla para el contenido).
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const headerBarRef = useRef<HTMLDivElement>(null);
+  const scrollMemory = useRef(new WeakMap<Element, number>());
+  const headerToggledAt = useRef(0);
+  const handleMainScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
+    if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+    const el = e.target as HTMLElement;
+    if (!el || el.scrollHeight <= el.clientHeight + 120) return; // solo listas largas (no carruseles ni pantallas cortas)
+    const top = el.scrollTop;
+    const prev = scrollMemory.current.get(el) ?? 0;
+    scrollMemory.current.set(el, top);
+    const delta = top - prev;
+    const now = Date.now();
+    if (Math.abs(delta) < 8 || now - headerToggledAt.current < 450) return;
+    if (delta > 0 && top > 96) { headerToggledAt.current = now; setHeaderHidden(true); }
+    else if (delta < 0) { headerToggledAt.current = now; setHeaderHidden(false); }
+  }, []);
+  // Al cambiar de pantalla la cabecera vuelve; escondida no recibe foco ni lectores de pantalla.
+  useEffect(() => { setHeaderHidden(false); }, [activePanel]);
+  useEffect(() => {
+    const bar = headerBarRef.current;
+    if (!bar) return;
+    if (headerHidden) bar.setAttribute('inert', ''); else bar.removeAttribute('inert');
+  }, [headerHidden]);
   const [menuPane, setMenuPane] = useState<null | 'configuracion' | 'soporte' | 'sobre'>(null);
   const accessibilityMenuRef = useRef<HTMLDivElement>(null);
 
@@ -655,8 +678,14 @@ export default function App() {
 
       {/* Header */}
       <header className={cn("z-[1000] mx-auto w-full flex-shrink-0 pt-[env(safe-area-inset-top)] transition-all duration-300 md:max-w-[100rem] md:px-4 md:pt-3", activeGuidedRoute && "hidden")}>
-        <div className="flex w-full items-center gap-1 border-b bg-card px-2 py-1 sm:gap-2 sm:px-3 md:gap-3 md:rounded-2xl md:border md:px-3.5 md:py-2 md:shadow-sm">
-          <Button variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label={t('openMenu')} onClick={() => setOpenMenu(true)}><Menu className="h-5 w-5" /></Button>
+        <div
+          ref={headerBarRef}
+          className={cn(
+            "flex w-full items-center gap-1 border-b bg-card px-2 py-1 sm:gap-2 sm:px-3 md:gap-3 md:rounded-2xl md:border md:px-3.5 md:py-2 md:shadow-sm",
+            "max-md:overflow-hidden max-md:transition-[max-height,opacity,padding] max-md:duration-200",
+            headerHidden ? "max-md:max-h-0 max-md:border-b-0 max-md:py-0 max-md:opacity-0" : "max-md:max-h-16",
+          )}
+        >
           <div className="mr-1 flex shrink-0 items-center gap-2 md:mr-2"><Logo /></div>
 
           <nav className="hidden items-center gap-1 rounded-full border bg-muted/60 p-1 md:flex" aria-label="Navegación principal">
@@ -779,7 +808,7 @@ export default function App() {
               <AccessibilityMenu open={showAccessibilityMenu} onOpenChange={handleShowAccessibilityMenu} settings={accessibilitySettings} onSettingsChange={setAccessibilitySettings} onReset={() => setAccessibilitySettings(defaultAccessibilitySettings)} />
             </div>
 
-            <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("overflow-hidden rounded-full p-0", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
+            <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("overflow-hidden rounded-full p-0 max-md:hidden", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
               {isAuthenticated ? (
                 <UserAvatar userProfile={userProfile} className="w-full h-full" />
               ) : (
@@ -790,7 +819,7 @@ export default function App() {
         </div>
       </header>
 
-      <main ref={mainRef} id="main-content" tabIndex={-1} className={cn("mx-auto w-full max-w-[100rem] flex-1 min-h-0 px-0 pb-[calc(4.6rem+env(safe-area-inset-bottom))] pt-1.5 focus:outline-none md:px-4 md:pb-3 md:pt-3", "gap-2 md:gap-4")}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} onScrollCapture={handleMainScroll} className={cn("mx-auto w-full max-w-[100rem] flex-1 min-h-0 px-0 pb-[calc(4.6rem+env(safe-area-inset-bottom))] pt-1.5 focus:outline-none md:px-4 md:pb-3 md:pt-3", "gap-2 md:gap-4")}>
         <section className="relative h-full flex flex-col min-h-0 w-full">
           <Card className="flex h-full flex-col overflow-hidden rounded-none border-0 bg-background shadow-none md:rounded-2xl">
             <CardHeader className={cn(
@@ -861,7 +890,7 @@ export default function App() {
               {activePanel === 'favoritos' && <FavoritosPanel ids={favIds} query={query} onOpen={(id) => openSite(getSiteById(id)!)} onToggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} sites={sites} />}
               {activePanel === 'reseñas' && <ResenasPanel reviews={reviews} sites={sites} />}
               {activePanel === 'rutas' && <RutasPanel query={query} rutas={userRoutes} suggestedRoutes={rutasTematicas} newPoints={newRoutePoints} allSites={sites} onAddPoint={(p) => setNewRoutePoints(prev => (prev.find(x => x.id === p.id) ? prev : [...prev, p]))} onRemovePoint={(id) => setNewRoutePoints(prev => prev.filter(x => x.id !== id))} onReorderPoints={setNewRoutePoints} onSave={saveNewRoute} onOpenDetail={openRoute} onTogglePrivacy={toggleRutaPrivacy} onDelete={deleteRoute} onUpdateDetails={updateRouteDetails} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else if (res === 'started') { setActivePanel('mapa'); } }} onCompleteRoute={completeRouteById} routesInProgress={routesInProgress} routesCompleted={routesCompleted} />}
-              {activePanel === 'perfil' && <PerfilPanel favCount={favIds.length} reviewsCount={reviews.length} rutasCount={userRoutes.length} insigniasCount={earnedInsignias.length} onOpenInsigniasModal={() => setShowInsigniasModal(true)} routesInProgressCount={routesInProgress.length} routesCompletedCount={routesCompleted.length} favoriteSiteIds={favIds} sites={sites} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} onOpenSite={openSite} onNavigate={setActivePanel} />}
+              {activePanel === 'perfil' && <PerfilPanel favCount={favIds.length} reviewsCount={reviews.length} rutasCount={userRoutes.length} insigniasCount={earnedInsignias.length} onOpenInsigniasModal={() => setShowInsigniasModal(true)} routesInProgressCount={routesInProgress.length} routesCompletedCount={routesCompleted.length} favoriteSiteIds={favIds} sites={sites} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} onOpenSite={openSite} onNavigate={setActivePanel} more={{ onOpenSupport: () => setShowSupportModal(true), onOpenAlliances: () => setShowAlliancesModal(true), onShare: handleShare, onOpenAccessibility: () => handleShowAccessibilityMenu(true), onOpenPane: (k) => setMenuPane(k), onNavigate: setActivePanel }} />}
               {activePanel === 'configuracion' && <ConfiguracionPanel theme={theme} setTheme={setTheme} />}
               {activePanel === 'sobre' && <SobrePanel />}
               {activePanel === 'soporte' && <SoportePanel />}
@@ -951,13 +980,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Menus / Modals */}
-      <Sheet open={openMenu} onOpenChange={setOpenMenu} side="left">
-        <SheetContent className="w-[18rem] p-0 sm:w-[19rem]" showCloseButton={false}>
-          <Sidebar onNavigate={(k) => { setActivePanel(k as any); setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} onOpenPane={(k) => setMenuPane(k)} />
-        </SheetContent>
-      </Sheet>
-
+      {/* Paneles y diálogos */}
       <SupportUsModal
         isOpen={showSupportModal}
         onClose={() => setShowSupportModal(false)}
