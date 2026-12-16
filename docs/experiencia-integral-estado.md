@@ -40,15 +40,15 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 - Entregable: [premios-niveles-universo-propuesta.md](premios-niveles-universo-propuesta.md) (decisiones del 16-dic registradas): cinco verbos aprobados, sellos por verbo, check-in por QR, valores iniciales aprobados; pendientes el nombre de la metáfora (Cuaderno de Andanzas recomendado) y la carta semanal.
 
 **Producto**
-- «Cultura a la carta»: eslogan de «Hoy» y menú de planes (entrada, plato fuerte y postre). Pendiente: consulta de marca en la SIC antes de usarla como marca.
+- «Cultura a la carta»: eslogan de «Hoy» y selección recomendada de qué hacer hoy (Aprender, Recorrer, Jugar; a futuro, Deporte). Pendiente: consulta de marca en la SIC antes de usarla como marca.
 
 ## Rediseño visual (decidido 16-dic-2026)
-- **Dirección elegida: C · «Calma, mapa primero»** (blanca, un verde, mucho aire, sombras suaves; el mapa y la imagen del lugar protagonizan). Tablero: `docs/design/direcciones/direcciones-visuales.html`.
+- **Dirección elegida: C · «Calma, mapa primero»** (blanca, un verde, mucho aire, sombras suaves; el mapa y la imagen del lugar protagonizan). Los tableros de `docs/design/direcciones/` quedan solo como archivo histórico: ya no se mantienen.
 - **Metáfora del perfil:** Cuaderno de Andanzas.
 - **Slogan «Tu cultura, a la carta» y la carta de planes en «Hoy»** (cada plato indica lo que da: XP, Andas, sello): aprobados; se construyen cuando el diseño C esté definido, no antes.
 - **Pausa de código visual:** primero se definen el sistema de diseño de C y todas las pantallas como piezas (sin tocar la app); después se aplica por olas.
 
-**Decisiones del 16-dic-2026 sobre el sistema C:** imágenes de sitios en **ilustración plana** (producción: ver `docs/design/guia-ilustraciones-sitios.md`; si no se logra aquí, se delega a ChatGPT/Codex); insignias **planas** con tres grados; **Andi con presencia equilibrada** (aprobado: vacíos, logros, saludo en Hoy, comentarios de aciertos, celebración de paradas y sellos). **Lote piloto de 10 ilustraciones aprobado.** **La carta de «Hoy» se puede tomar completa o un solo plato** (casilla por plato y «Solo este»).
+**Decisiones del 16-dic-2026 sobre el sistema C:** imágenes de sitios en **ilustración plana** (producción: ver `docs/design/guia-ilustraciones-sitios.md`; si no se logra aquí, se delega a ChatGPT/Codex); insignias **planas** con tres grados; **Andi con presencia equilibrada** (aprobado: vacíos, logros, saludo en Hoy, comentarios de aciertos, celebración de paradas y sellos). **Lote piloto de 10 ilustraciones aprobado.** **La carta de «Hoy» es una selección recomendada (no una lógica gastronómica):** la persona puede hacer una, varias o todas las recomendaciones, sin «pedir» ni elegir nada; cada fila abre su contenido directo y se marca «ya lo viste» durante el día. Para no repetirla, debajo solo quedan Sorpréndeme, Salir a un lugar y Ver qué hay. Implementado en la rama `redesign/direccion-c`.
 
 **Tareas del rediseño, por fase**
 1. *Diseño (ahora):* sistema de diseño C (colores, tipografía, tarjeta, etiqueta «Qué ganas», estados) y las pantallas restantes en C (Rutas, ruta en curso, Agenda y reserva, Jugar y pregunta, perfil de juego, diccionario, menú, invitación a registrarse, cargando/vacío/sin conexión).

@@ -2,13 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CalendarDays,
   Dices,
   Gamepad2,
   MapPin,
   MapPinned,
-  Route as RouteIcon,
   Sparkles,
 } from 'lucide-react';
 import type { ActivePanelType, DictionaryEntry, Evento, LearnEntry, Ruta, Site } from '../../types';
@@ -206,7 +204,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       id: 'fuerte',
       course: es ? 'Recorrer' : 'Walk',
       title: getTranslated(route.ruta, 'nombre', language) as string,
-      meta: `${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
+      meta: `${route.continuing ? (es ? 'Sigues en esta ruta · ' : 'You are on this route · ') : ''}${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
       rewards: [{ kind: 'andas', label: es ? 'Andas por parada' : 'Andas per stop' }],
       onOpen: () => onOpenRoute(route.ruta),
     });
@@ -256,7 +254,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
       {!isLoading && <div className="mt-5"><CartaDeHoy platos={platos} es={es} /></div>}
 
-      <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O elige por tu cuenta' : 'Or choose on your own'}</h2>
+      <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O explora por tu cuenta' : 'Or explore on your own'}</h2>
 
       <div className="grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
         <OptionTile
@@ -284,30 +282,6 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           active={view === 'agenda'}
           />
         )}
-        {isLoading && !route && <TileSkeleton />}
-        {route && (
-          <OptionTile
-            icon={RouteIcon}
-            title={route.continuing ? (es ? 'Seguir mi ruta' : 'Continue my route') : (es ? 'Recorrer una ruta' : 'Walk a route')}
-            hint={getTranslated(route.ruta, 'nombre', language) as string}
-            onClick={() => go('ruta')}
-          active={view === 'ruta'}
-          />
-        )}
-        <OptionTile
-          icon={BookOpen}
-          title={es ? 'Aprender algo' : 'Learn something'}
-          hint={story ? (getTranslated(story, 'title', language) as string) : (es ? 'Historias y palabras de Cali.' : 'Stories and words from Cali.')}
-          onClick={() => go('aprender')}
-          active={view === 'aprender'}
-        />
-        <OptionTile
-          icon={Gamepad2}
-          title={es ? 'Jugar un momento' : 'Play for a moment'}
-          hint={es ? 'La pregunta del día te espera.' : "Today's question is waiting."}
-          onClick={() => go('jugar')}
-          active={view === 'jugar'}
-        />
       </div>
     </>
   );
