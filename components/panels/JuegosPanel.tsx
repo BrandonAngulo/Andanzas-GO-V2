@@ -12,7 +12,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import GameInstructionsDialog from '../shared/GameInstructionsDialog';
 import { GameMascot } from '../views/GameMascot';
 import { GameCover, hasGameCover } from '../views/GameCover';
-import { PanelBanner } from './shared/PanelBanner';
+import { PageHeader } from '../layout/PageHeader';
 import { AndiGuia } from '../shared/AndiGuia';
 import { LazyImage } from '../ui/lazy-image';
 import { imagePositionStyle } from '../shared/ImagePositioner';
@@ -124,14 +124,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
     return (
         <ScrollArea className="h-full bg-background">
             <div className="relative mx-auto max-w-[92rem] space-y-4 overflow-hidden p-3 pb-16 md:p-5 md:pb-16 lg:pb-16">
-                <PanelBanner
-                    panelKey="juegos"
-                    defaultImage="/images/banners/unified/entretenimiento-v2.webp"
-                    defaultTitle="Jugar"
-                    defaultSubtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento."
-                    marginClass="mx-0"
-                    compact
-            />
+                <PageHeader title="Jugar" subtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento." className="mb-1" />
 
             {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
 

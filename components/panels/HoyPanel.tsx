@@ -103,6 +103,11 @@ const AnotherButton: React.FC<{ label: string; onClick: () => void }> = ({ label
   </Button>
 );
 
+/** Reserva el sitio de una opción que depende de datos aún no cargados, para que nada salte al llegar. */
+const TileSkeleton: React.FC = () => (
+  <div className="min-h-[8.5rem] animate-pulse rounded-3xl border bg-muted/60 md:min-h-[7rem]" aria-hidden="true" />
+);
+
 /* ────────────────────────── Panel ────────────────────────── */
 
 const HoyPanel: React.FC<HoyPanelProps> = ({
@@ -228,6 +233,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           onClick={() => go('lugar')}
           active={view === 'lugar'}
         />
+        {isLoading && agenda.length === 0 && <TileSkeleton />}
         {agenda.length > 0 && (
           <OptionTile
             icon={CalendarDays}
@@ -237,6 +243,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           active={view === 'agenda'}
           />
         )}
+        {isLoading && !route && <TileSkeleton />}
         {route && (
           <OptionTile
             icon={RouteIcon}

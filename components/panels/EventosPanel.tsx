@@ -11,7 +11,7 @@ import { Calendar, MapPin, Clock, Search, Filter, ArrowRight, Music, Ticket } fr
 import { Input } from '../ui/input';
 import { LazyImage } from '../ui/lazy-image';
 import { CategoryCarousel } from '../shared/CategoryCarousel';
-import { PanelBanner } from './shared/PanelBanner';
+import { PageHeader } from '../layout/PageHeader';
 
 interface EventosPanelProps {
   eventos: Evento[];
@@ -240,13 +240,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       <div className="mx-auto max-w-[92rem] p-4 md:p-5">
         
         {/* Header Hero */}
-        <PanelBanner
-            compact
-            panelKey="eventos"
-            defaultImage="/images/banners/unified/eventos-v2.webp"
-            defaultTitle={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'}
-            defaultSubtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explora lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'}
-        />
+        <PageHeader title={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'} subtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explora lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'} className="mb-5" />
 
         <div className="flex flex-col gap-5 lg:flex-row">
           

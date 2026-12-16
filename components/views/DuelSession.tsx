@@ -93,7 +93,7 @@ export const DuelSession: React.FC<Props> = ({ play, role, onExit }) => {
                     <button type="button" onClick={() => setConfirmExit(true)} className="flex h-10 w-10 items-center justify-center rounded-full border bg-white shadow-sm" aria-label="Cerrar duelo"><X className="h-5 w-5" /></button>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                    <TimerBar icon={<Clock />} label="Partida" seconds={matchSecs} percent={matchPct} critical={matchSecs <= 20} color="violet" />
+                    <TimerBar icon={<Clock />} label="Partida" seconds={matchSecs} percent={matchPct} critical={matchSecs <= 20} color="primary" />
                     <TimerBar icon={<Timer />} label="Pregunta" seconds={perQSecs} percent={perQPct} critical={perQSecs <= 5} color="amber" />
                 </div>
             </div>
@@ -117,4 +117,4 @@ export const DuelSession: React.FC<Props> = ({ play, role, onExit }) => {
     </div>;
 };
 
-const TimerBar = ({ icon, label, seconds, percent, critical, color }: { icon: React.ReactNode; label: string; seconds: number; percent: number; critical: boolean; color: 'violet' | 'amber' }) => <div className="rounded-xl border bg-slate-50 px-2.5 py-2"><div className="flex items-center justify-between text-[9px]"><span className="flex items-center gap-1 font-bold text-slate-500 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}{label}</span><strong aria-live="off" className={critical ? 'text-red-600' : 'text-slate-800'}>{seconds}s</strong></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className={`h-full transition-[width] duration-200 ${critical ? 'bg-red-500' : color === 'violet' ? 'bg-emerald-600' : 'bg-amber-500'}`} style={{ width: `${percent}%` }} /></div></div>;
+const TimerBar = ({ icon, label, seconds, percent, critical, color }: { icon: React.ReactNode; label: string; seconds: number; percent: number; critical: boolean; color: 'primary' | 'amber' }) => <div className="rounded-xl border bg-slate-50 px-2.5 py-2"><div className="flex items-center justify-between text-[9px]"><span className="flex items-center gap-1 font-bold text-slate-500 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}{label}</span><strong aria-live="off" className={critical ? 'text-red-600' : 'text-slate-800'}>{seconds}s</strong></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className={`h-full transition-[width] duration-200 ${critical ? 'bg-red-500' : color === 'primary' ? 'bg-primary' : 'bg-warm'}`} style={{ width: `${percent}%` }} /></div></div>;

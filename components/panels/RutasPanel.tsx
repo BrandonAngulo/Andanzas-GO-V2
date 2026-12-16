@@ -19,7 +19,7 @@ import { RequestCustomRouteModal } from './RequestCustomRouteModal';
 import { toast } from 'sonner';
 import { RouteDiscoveryCard } from '../routes/RouteDiscoveryCard';
 import { RoutesEmptyState } from '../routes/RoutesEmptyState';
-import { PanelBanner } from './shared/PanelBanner';
+import { PageHeader } from '../layout/PageHeader';
 import { UserRouteCard } from '../routes/UserRouteCard';
 
 interface RutasPanelProps {
@@ -215,14 +215,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
     return (
         <div className="h-full overflow-y-auto overscroll-contain">
             <div className="mx-auto max-w-[92rem] px-3 pb-28 pt-3 sm:px-5 sm:pb-8">
-                <PanelBanner
-                    panelKey="rutas"
-                    defaultImage="/images/banners/unified/rutas-v2.webp"
-                    marginClass="mx-0"
-                    defaultTitle={language === 'es' ? 'Recorré la ciudad' : 'Walk the city'}
-                    defaultSubtitle={language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`}
-                    compact
-                />
+                <PageHeader title={language === 'es' ? 'Recorré la ciudad' : 'Walk the city'} subtitle={language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`} className="mb-5" />
 
                 <div id="route-discovery" className="relative z-10 mb-5 scroll-mt-2 rounded-2xl border border-border/60 bg-background p-1.5 shadow-sm">
                     <div className="flex gap-1">
