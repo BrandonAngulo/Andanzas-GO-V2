@@ -2,7 +2,7 @@ import { getCategoryKey } from '../../lib/categories';
 import { isIllustration } from '../../lib/tints';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { X, Heart, MapPin, Star, Route, Landmark, Award, ScrollText, Lightbulb, Music, UtensilsCrossed, Sparkles, CheckCircle, Shirt, Coffee, Sun, Cookie, ShieldCheck, Camera, Footprints, Activity, Clock, Calendar, ChevronLeft, Users, HelpCircle, Target, BookOpen, ArrowRight, Lock } from 'lucide-react';
+import { X, Heart, MapPin, Star, Route, Landmark, Award, ScrollText, Lightbulb, Music, UtensilsCrossed, Sparkles, CheckCircle, Shirt, Coffee, Sun, Cookie, ShieldCheck, Camera, Footprints, Activity, Clock, Calendar, ChevronLeft, Users, HelpCircle, Target, BookOpen, ArrowRight, Lock, CalendarPlus, ExternalLink, Ticket, Accessibility } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Site, Evento, Ruta, RecomendacionRuta, RecomendacionTipo } from '../../types';
@@ -14,6 +14,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { LazyImage } from '../ui/lazy-image';
 import { DetailPane } from '../ui/detail-pane';
 import { imagePositionStyle } from '../shared/ImagePositioner';
+import { downloadIcs } from '../../lib/calendar';
 
 interface FullViewProps {
     view: { type: string; data: any };
@@ -342,6 +343,22 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
     );
 };
 
+const formatEventPrice = (e: Evento, language: 'es' | 'en'): string | null => {
+    if (e.is_free) return language === 'es' ? 'Gratis' : 'Free';
+    const fmt = (n: number) => new Intl.NumberFormat(language === 'es' ? 'es-CO' : 'en-US', { style: 'currency', currency: e.currency || 'COP', maximumFractionDigits: 0 }).format(n);
+    const { price_min: min, price_max: max } = e;
+    if (min != null && max != null && min !== max) return `${fmt(min)} – ${fmt(max)}`;
+    if (min != null || max != null) return `${language === 'es' ? 'Desde' : 'From'} ${fmt((min ?? max) as number)}`;
+    if (e.is_free === false) return language === 'es' ? 'De pago' : 'Paid';
+    return null;
+};
+
+const MODALITY_LABEL: Record<string, { es: string; en: string }> = {
+    presencial: { es: 'Presencial', en: 'In person' },
+    virtual: { es: 'Virtual', en: 'Online' },
+    hibrido: { es: 'Híbrido', en: 'Hybrid' },
+};
+
 const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, goToPlaceInMap: (placeName: string) => void, sites: Site[] }> = ({ data, addToRoute, goToPlaceInMap, sites }) => {
     const { t, language } = useI18n();
     const siteForRoute = sites.find(s => s.id === data.siteId) || sites.find(s => s.nombre === data.lugar || s.nombre_en === data.lugar_en);
@@ -354,12 +371,32 @@ const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, go
                 </div>
                 <Badge variant="secondary"><MapPin className="h-3 w-3 mr-1" /> {getTranslated(data, 'lugar', language)}</Badge>
             </div>
+
+            {/* Lo que se necesita para decidir, antes de la descripción larga */}
+            {(() => {
+                const price = formatEventPrice(data, language);
+                const chips: string[] = [];
+                if (price) chips.push(price);
+                if (data.modality && MODALITY_LABEL[data.modality]) chips.push(MODALITY_LABEL[data.modality][language]);
+                if (data.min_age) chips.push(language === 'es' ? `Desde ${data.min_age} años` : `Ages ${data.min_age}+`);
+                if (data.audience) chips.push(data.audience);
+                if (data.capacity) chips.push(language === 'es' ? `Cupo: ${data.capacity}` : `Capacity: ${data.capacity}`);
+                return chips.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                        {chips.map((c) => (
+                            <Badge key={c} variant="outline" className="text-xs font-semibold rounded-md">{c}</Badge>
+                        ))}
+                    </div>
+                ) : null;
+            })()}
+
             <ExpandableText text={getTranslated(data, 'descripcion', language) as string} sites={sites} />
 
             <div className="grid gap-4 pt-2 pb-2">
                 <InfoSection icon={Users} title={language === 'es' ? 'Quiénes lo lideran' : 'Led by'} content={getTranslated(data, 'quienes_lideran', language) as string} />
                 <InfoSection icon={CheckCircle} title={language === 'es' ? 'Qué permiten' : 'What is allowed'} content={getTranslated(data, 'que_permiten', language) as string} />
-                <InfoSection icon={HelpCircle} title={language === 'es' ? 'Cómo participar' : 'How to participate'} content={getTranslated(data, 'como_participar', language) as string} />
+                <InfoSection icon={HelpCircle} title={language === 'es' ? 'Cómo asistir' : 'How to attend'} content={getTranslated(data, 'como_participar', language) as string} />
+                <InfoSection icon={Accessibility} title={language === 'es' ? 'Accesibilidad' : 'Accessibility'} content={data.accessibility ?? undefined} />
                 <InfoSection icon={Lightbulb} title={language === 'es' ? 'Curiosidades' : 'Fun facts'} content={getTranslated(data, 'curiosidades', language) as string} />
             </div>
 
@@ -372,7 +409,32 @@ const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, go
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-b pb-4">
-                <Button size="sm" onClick={() => goToPlaceInMap(getTranslated(data, 'lugar', language) as string)}>{t('fullView.viewOnMap')}</Button>
+                {data.registration_url && (
+                    <Button size="sm" asChild>
+                        <a href={data.registration_url} target="_blank" rel="noopener noreferrer">
+                            <Ticket className="h-4 w-4 mr-1" /> {data.registration_label || (language === 'es' ? 'Inscribirme o ver entradas' : 'Register or get tickets')} <ExternalLink className="h-3 w-3 ml-1 opacity-70" />
+                        </a>
+                    </Button>
+                )}
+                <Button size="sm" variant={data.registration_url ? 'outline' : 'default'} onClick={() => goToPlaceInMap(getTranslated(data, 'lugar', language) as string)}>{t('fullView.viewOnMap')}</Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        const ok = downloadIcs({
+                            id: data.id,
+                            title: getTranslated(data, 'titulo', language) as string,
+                            start: data.fecha,
+                            end: data.ends_at,
+                            location: getTranslated(data, 'lugar', language) as string,
+                            description: getTranslated(data, 'resumen', language) as string,
+                            url: data.registration_url || undefined,
+                        });
+                        if (!ok) toast.error(language === 'es' ? 'No pudimos crear el recordatorio.' : 'Could not create the reminder.');
+                    }}
+                >
+                    <CalendarPlus className="h-4 w-4 mr-1" /> {language === 'es' ? 'Agregar al calendario' : 'Add to calendar'}
+                </Button>
                 {siteForRoute && <Button variant="outline" size="sm" onClick={() => addToRoute(siteForRoute)}><Route className="h-4 w-4 mr-1" /> {t('fullView.addToRoute')}</Button>}
             </div>
         </div>

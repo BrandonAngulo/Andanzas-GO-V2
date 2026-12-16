@@ -102,6 +102,29 @@ function unmapEvent(evento: Partial<Evento>): any {
     if (evento.lat !== undefined) unmapped.lat = evento.lat;
     if (evento.lng !== undefined) unmapped.lng = evento.lng;
     if (evento.status !== undefined) unmapped.status = evento.status;
+    if (evento.organizer !== undefined) unmapped.organizer = evento.organizer;
+
+    // Campos editoriales y de contrato: el texto vacío se guarda como NULL (las restricciones lo exigen)
+    const nz = (v: unknown) => (v === '' || v === undefined ? null : v);
+    const textFields = [
+        'quienes_lideran', 'quienes_lideran_en', 'que_permiten', 'que_permiten_en',
+        'curiosidades', 'curiosidades_en', 'como_participar', 'como_participar_en',
+        'audience', 'accessibility', 'currency', 'registration_label',
+    ] as const;
+    for (const key of textFields) {
+        if (evento[key] !== undefined) unmapped[key] = nz(evento[key]);
+    }
+    if (evento.ends_at !== undefined) unmapped.ends_at = nz(evento.ends_at);
+    if (evento.modality !== undefined) unmapped.modality = nz(evento.modality);
+    if (evento.registration_url !== undefined) unmapped.registration_url = nz(typeof evento.registration_url === 'string' ? evento.registration_url.trim() : evento.registration_url);
+    if (evento.source_url !== undefined) unmapped.source_url = nz(typeof evento.source_url === 'string' ? evento.source_url.trim() : evento.source_url);
+    if (evento.verified_at !== undefined) unmapped.verified_at = nz(evento.verified_at);
+    if (evento.is_free !== undefined) unmapped.is_free = evento.is_free;
+    for (const key of ['min_age', 'capacity', 'price_min', 'price_max'] as const) {
+        const v = evento[key];
+        if (v !== undefined) unmapped[key] = v === null || (v as unknown) === '' ? null : Number(v);
+    }
+    if (evento.tags !== undefined) unmapped.tags = evento.tags ?? [];
     return unmapped;
 }
 
@@ -122,6 +145,30 @@ function mapEvent(dbEvent: any): Evento {
         siteId: dbEvent.site_id,
         lat: dbEvent.lat,
         lng: dbEvent.lng,
-        status: dbEvent.status || (dbEvent.is_published ? 'published' : 'draft')
+        status: dbEvent.status || (dbEvent.is_published ? 'published' : 'draft'),
+        organizer: dbEvent.organizer,
+        quienes_lideran: dbEvent.quienes_lideran ?? undefined,
+        quienes_lideran_en: dbEvent.quienes_lideran_en ?? undefined,
+        que_permiten: dbEvent.que_permiten ?? undefined,
+        que_permiten_en: dbEvent.que_permiten_en ?? undefined,
+        curiosidades: dbEvent.curiosidades ?? undefined,
+        curiosidades_en: dbEvent.curiosidades_en ?? undefined,
+        como_participar: dbEvent.como_participar ?? undefined,
+        como_participar_en: dbEvent.como_participar_en ?? undefined,
+        ends_at: dbEvent.ends_at,
+        modality: dbEvent.modality,
+        audience: dbEvent.audience,
+        min_age: dbEvent.min_age,
+        accessibility: dbEvent.accessibility,
+        capacity: dbEvent.capacity,
+        is_free: dbEvent.is_free,
+        price_min: dbEvent.price_min === null || dbEvent.price_min === undefined ? null : Number(dbEvent.price_min),
+        price_max: dbEvent.price_max === null || dbEvent.price_max === undefined ? null : Number(dbEvent.price_max),
+        currency: dbEvent.currency,
+        registration_url: dbEvent.registration_url,
+        registration_label: dbEvent.registration_label,
+        tags: dbEvent.tags ?? [],
+        source_url: dbEvent.source_url,
+        verified_at: dbEvent.verified_at,
     };
 }

@@ -11,6 +11,22 @@ import { supabase } from '../../../lib/supabaseClient';
 import { toast } from 'sonner';
 import { ImagePositioner, normalizeImagePosition } from '../../shared/ImagePositioner';
 
+/** ISO (UTC) -> valor de <input type="datetime-local"> en hora local del navegador. */
+const toLocalInput = (iso?: string | null): string => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+/** Valor de datetime-local (hora local) -> ISO con zona, para guardar el instante correcto. */
+const fromLocalInput = (value?: string | null): string | null => {
+    if (!value) return null;
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
+
 interface EventoFormProps {
     eventId?: string | null;
     onClose: () => void;
@@ -23,7 +39,7 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
     const [sites, setSites] = useState<{id: string, nombre: string}[]>([]);
     const [formData, setFormData] = useState<Partial<Evento>>({
         titulo: '',
-        fecha: new Date().toISOString().slice(0, 16),
+        fecha: toLocalInput(new Date().toISOString()),
         lugar: '',
         resumen: '',
         descripcion: '',
@@ -53,15 +69,8 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
         setLoading(true);
         const data = await eventsService.getById(id);
         if (data) {
-            // Format date for datetime-local input
-            let formattedDate = data.fecha;
-            if (formattedDate) {
-                try {
-                    const d = new Date(formattedDate);
-                    formattedDate = d.toISOString().slice(0, 16);
-                } catch(e) {}
-            }
-            setFormData({...data, fecha: formattedDate});
+            // Las fechas se editan en hora local (Cali) y se guardan como instante con zona
+            setFormData({ ...data, fecha: toLocalInput(data.fecha), ends_at: toLocalInput(data.ends_at) });
         }
         setLoading(false);
     };
@@ -105,13 +114,17 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
         e.preventDefault();
         setLoading(true);
         try {
-            if (eventId) {
-                await eventsService.update(eventId, formData);
-            } else {
-                await eventsService.create({
-                    ...formData,
-                    id: crypto.randomUUID(),
-                } as Evento);
+            const payload: Partial<Evento> = {
+                ...formData,
+                fecha: fromLocalInput(formData.fecha) ?? formData.fecha,
+                ends_at: fromLocalInput(formData.ends_at),
+            };
+            const saved = eventId
+                ? await eventsService.update(eventId, payload)
+                : await eventsService.create({ ...payload, id: crypto.randomUUID() } as Evento);
+            if (!saved) {
+                toast.error('No se pudo guardar el evento. Revisá los datos (enlaces con https://, precios y fechas coherentes).');
+                return;
             }
             onSaved();
         } catch (error) {
@@ -266,12 +279,82 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
                             <Input name="que_permiten" value={formData.que_permiten || ''} onChange={handleChange} placeholder="Impacto cultural..." />
                         </div>
                         <div className="space-y-2 md:col-span-2">
-                            <label className="text-sm font-semibold">¿Cómo Participar?</label>
-                            <Textarea name="como_participar" value={formData.como_participar || ''} onChange={handleChange} rows={2} placeholder="Links, registro, costo de entrada..." />
+                            <label className="text-sm font-semibold">¿Cómo asistir o inscribirse?</label>
+                            <Textarea name="como_participar" value={formData.como_participar || ''} onChange={handleChange} rows={2} placeholder="Entrada libre, inscripción previa, llevar documento..." />
                         </div>
                         <div className="space-y-2 md:col-span-2">
                             <label className="text-sm font-semibold">Curiosidades</label>
                             <Textarea name="curiosidades" value={formData.curiosidades || ''} onChange={handleChange} rows={2} placeholder="Datos curiosos sobre el evento..." />
+                        </div>
+
+                        <div className="md:col-span-2 border-t pt-4">
+                            <h3 className="text-sm font-bold">Cuándo, cuánto y cómo</h3>
+                            <p className="text-xs text-muted-foreground">Todo es opcional: lo que no se llene no se muestra. Estos datos alimentan los filtros y las recomendaciones.</p>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Hora de finalización</label>
+                            <Input type="datetime-local" name="ends_at" value={formData.ends_at || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Modalidad</label>
+                            <select name="modality" value={formData.modality || ''} onChange={handleChange} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none">
+                                <option value="">No informada</option>
+                                <option value="presencial">Presencial</option>
+                                <option value="virtual">Virtual</option>
+                                <option value="hibrido">Híbrido</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Entrada</label>
+                            <select
+                                value={formData.is_free === true ? 'free' : formData.is_free === false ? 'paid' : ''}
+                                onChange={(e) => setFormData(prev => ({ ...prev, is_free: e.target.value === 'free' ? true : e.target.value === 'paid' ? false : null }))}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none"
+                            >
+                                <option value="">No informada</option>
+                                <option value="free">Gratuita</option>
+                                <option value="paid">De pago</option>
+                            </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold">Precio desde (COP)</label>
+                                <Input type="number" min={0} name="price_min" value={formData.price_min ?? ''} onChange={handleChange} placeholder="25000" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold">Precio hasta (COP)</label>
+                                <Input type="number" min={0} name="price_max" value={formData.price_max ?? ''} onChange={handleChange} placeholder="60000" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Público recomendado</label>
+                            <Input name="audience" value={formData.audience || ''} onChange={handleChange} placeholder="Familias, jóvenes, adultos..." />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold">Edad mínima</label>
+                                <Input type="number" min={0} max={99} name="min_age" value={formData.min_age ?? ''} onChange={handleChange} placeholder="0" />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold">Cupo</label>
+                                <Input type="number" min={1} name="capacity" value={formData.capacity ?? ''} onChange={handleChange} placeholder="200" />
+                            </div>
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Accesibilidad</label>
+                            <Input name="accessibility" value={formData.accessibility || ''} onChange={handleChange} placeholder="Rampa de acceso, baños adaptados, interpretación en lengua de señas..." />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Enlace oficial (inscripción o entradas)</label>
+                            <Input type="url" name="registration_url" value={formData.registration_url || ''} onChange={handleChange} placeholder="https://..." />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Texto del botón</label>
+                            <Input name="registration_label" value={formData.registration_label || ''} onChange={handleChange} placeholder="Inscribirme, Comprar entrada, Ver programación..." />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Fuente del dato (enlace)</label>
+                            <Input type="url" name="source_url" value={formData.source_url || ''} onChange={handleChange} placeholder="https://... de donde se verificó la información" />
                         </div>
                     </div>
                 </TabsContent>

@@ -214,6 +214,22 @@ export interface Evento {
   como_participar?: string;
   como_participar_en?: string;
   organizer?: 'Andanzas GO' | 'Andanzas Centro Cultural';
+  // Contrato de eventos (todos opcionales: null = "no informado")
+  ends_at?: string | null;
+  modality?: 'presencial' | 'virtual' | 'hibrido' | null;
+  audience?: string | null;
+  min_age?: number | null;
+  accessibility?: string | null;
+  capacity?: number | null;
+  is_free?: boolean | null;
+  price_min?: number | null;
+  price_max?: number | null;
+  currency?: string | null;
+  registration_url?: string | null;
+  registration_label?: string | null;
+  tags?: string[];
+  source_url?: string | null;
+  verified_at?: string | null;
 }
 
 export type RecomendacionTipo = 'Música' | 'Sabores' | 'Experiencia' | 'Vestuario' | 'Bebida' | 'Mejor Hora' | 'Snack' | 'Seguridad' | 'Sabor' | 'Foto' | 'Transporte' | 'Salud' | 'Horario' | 'Planificación' | 'Ubicación';
