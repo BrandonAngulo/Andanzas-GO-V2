@@ -821,12 +821,12 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                     {/* Photographic observation */}
                     {challenge?.type === 'PHOTO' && challenge.photo_data && (
                       <div className="space-y-3">
-                        <div className="rounded-xl border border-sky-500/20 bg-sky-500/10 p-3">
-                          <p className="text-xs font-bold leading-relaxed text-sky-900 dark:text-sky-100">
+                        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3">
+                          <p className="text-xs font-bold leading-relaxed text-emerald-900 dark:text-emerald-100">
                             {getTranslated(challenge.photo_data, 'prompt', language)}
                           </p>
                           {getTranslated(challenge.photo_data, 'subject_hint', language) && (
-                            <p className="mt-1 text-[11px] leading-relaxed text-sky-800/75 dark:text-sky-100/70">
+                            <p className="mt-1 text-[11px] leading-relaxed text-emerald-800/75 dark:text-emerald-100/70">
                               {getTranslated(challenge.photo_data, 'subject_hint', language)}
                             </p>
                           )}

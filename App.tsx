@@ -6,7 +6,7 @@ import { Menu, Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maxim
 import { Button } from "./components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 import { Input } from "./components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogHeading, DialogTitle } from "./components/ui/dialog";
 import { Sheet, SheetContent } from "./components/ui/sheet";
 import { ScrollArea } from "./components/ui/scroll-area";
 
@@ -423,16 +423,6 @@ export default function App() {
   }, [allRutas, fullView, sites, eventos]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
-        const bellButton = document.getElementById('notifications-bell');
-        if (bellButton && !bellButton.contains(event.target as Node)) setShowNotifications(false);
-      }
-      if (accessibilityMenuRef.current && !accessibilityMenuRef.current.contains(event.target as Node)) {
-        setShowAccessibilityMenu(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
 
     const handleOpenGame = (e: CustomEvent) => {
       if (e.detail?.gameId) {
@@ -483,7 +473,6 @@ export default function App() {
     window.addEventListener('start-duel' as any, handleStartDuel);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener('open-game' as any, handleOpenGame);
       window.removeEventListener('start-duel' as any, handleStartDuel);
     };
@@ -719,7 +708,7 @@ export default function App() {
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-warm" />}
               </Button>
-              {showNotifications && <NotificationsPanel 
+              <NotificationsPanel open={showNotifications} onOpenChange={handleShowNotifications} 
                   notifications={notifications} 
                   onMarkAsRead={markAsRead} 
                   onMarkAllAsRead={markAllAsRead} 
@@ -769,11 +758,11 @@ export default function App() {
                           setActivePanel('noticias');
                       }
                   }}
-              />}
+              />
             </div>
 
             <div className="relative" ref={accessibilityMenuRef}>
-              {showAccessibilityMenu && <AccessibilityMenu settings={accessibilitySettings} onSettingsChange={setAccessibilitySettings} onReset={() => setAccessibilitySettings(defaultAccessibilitySettings)} />}
+              <AccessibilityMenu open={showAccessibilityMenu} onOpenChange={handleShowAccessibilityMenu} settings={accessibilitySettings} onSettingsChange={setAccessibilitySettings} onReset={() => setAccessibilitySettings(defaultAccessibilitySettings)} />
             </div>
 
             <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("overflow-hidden rounded-full p-0", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
@@ -932,13 +921,10 @@ export default function App() {
       </div>
 
       <Dialog open={showSOS} onOpenChange={handleShowSOS}>
-        <DialogContent className="max-w-md border-destructive/20 shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive"><AlertTriangle className="h-5 w-5" />{t('sos.title')}</DialogTitle>
-            <DialogDescription className="text-foreground">{t('sos.description')}</DialogDescription>
-          </DialogHeader>
+        <DialogContent className="max-w-md">
+          <DialogHeading icon={AlertTriangle} tone="danger" title={t('sos.title')} description={t('sos.description')} />
           <div className="grid gap-3">
-            <Button variant="destructive" size="lg" className="h-14 justify-start rounded-xl px-6" onClick={() => { window.location.href = 'tel:123'; }}><Phone className="mr-3 h-5 w-5" />{t('sos.emergencyLine')}</Button>
+            <Button variant="destructive" size="lg" className="h-auto min-h-14 justify-start whitespace-normal rounded-xl px-5 py-3 text-left" onClick={() => { window.location.href = 'tel:123'; }}><Phone className="mr-3 h-5 w-5 shrink-0" aria-hidden="true" />{t('sos.emergencyLine')}</Button>
             <p className="text-caption text-muted-foreground">{t('sos.disclaimer')}</p>
           </div>
         </DialogContent>

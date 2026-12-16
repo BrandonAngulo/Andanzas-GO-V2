@@ -173,8 +173,8 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                     <p className="text-xs font-black">{routePoints.length}</p>
                                     <p className="mt-0.5 text-[10px] opacity-65">{language === 'es' ? 'Paradas' : 'Stops'}</p>
                                 </div>
-                                <div className="rounded-2xl bg-sky-50 p-3 text-sky-950 dark:bg-sky-950/30 dark:text-sky-50">
-                                    <Navigation className="mb-2 h-4 w-4 text-sky-500" />
+                                <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-50">
+                                    <Navigation className="mb-2 h-4 w-4 text-emerald-500" />
                                     <p className="text-xs font-black">{language === 'es' ? 'Guiada' : 'Guided'}</p>
                                     <p className="mt-0.5 text-[10px] opacity-65">{language === 'es' ? 'Con mapa' : 'With map'}</p>
                                 </div>

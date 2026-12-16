@@ -41,14 +41,13 @@ const SobrePanel: React.FC = () => {
             <div className="mx-auto flex max-w-[78rem] flex-col gap-5 p-4 md:p-5">
 
                 {/* Hero Section */}
-                <div className="flex flex-col items-center justify-center py-10 bg-gradient-to-b from-muted/50 to-background rounded-3xl border border-border/50 shadow-sm relative overflow-hidden">
-                    <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] -z-10" />
-                    <div className="scale-150 mb-4 drop-shadow-lg transition-transform hover:scale-[1.6] duration-500">
+                <div className="flex flex-col items-center justify-center rounded-3xl border bg-card py-10 shadow-sm">
+                    <div className="mb-4 scale-150">
                         <Logo />
                     </div>
                     <Button
                         onClick={() => setIsSupportModalOpen(true)}
-                        className="mt-6 gap-2 rounded-xl"
+                        className="mt-6 gap-2"
                     >
                         <Heart className="h-5 w-5" aria-hidden="true" />
                         ¡Apóyanos!
@@ -57,45 +56,45 @@ const SobrePanel: React.FC = () => {
 
                 <div className="grid gap-4 lg:grid-cols-3">
                     {/* Mission */}
-                    <Card className="group overflow-hidden border-border/50 bg-gradient-to-br from-orange-50 to-white dark:from-orange-950/20 dark:to-background hover:shadow-md transition-all">
+                    <Card>
                         <CardHeader className="flex flex-row items-center gap-4 pb-2 pt-6">
-                            <div className="p-2.5 rounded-full bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400">
+                            <div className="grid h-11 w-11 place-items-center rounded-full bg-accent text-primary">
                                 <Sun className="h-6 w-6" />
                             </div>
-                            <CardTitle className="text-lg">{content['mission']?.title || t('about.missionTitle')}</CardTitle>
+                            <CardTitle className="text-heading">{content['mission']?.title || t('about.missionTitle')}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-muted-foreground group-hover:text-foreground/80 transition-colors whitespace-pre-wrap">
+                            <p className="text-label leading-relaxed text-muted-foreground whitespace-pre-wrap">
                                 {content['mission']?.content_text || t('about.missionText')}
                             </p>
                         </CardContent>
                     </Card>
 
                     {/* What Is */}
-                    <Card className="group overflow-hidden border-border/50 bg-gradient-to-br from-teal-50 to-white dark:from-teal-950/20 dark:to-background hover:shadow-md transition-all">
+                    <Card>
                         <CardHeader className="flex flex-row items-center gap-4 pb-2 pt-6">
-                            <div className="p-2.5 rounded-full bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                            <div className="grid h-11 w-11 place-items-center rounded-full bg-accent text-primary">
                                 <Map className="h-6 w-6" />
                             </div>
-                            <CardTitle className="text-lg">{content['what_is']?.title || t('about.whatIsTitle')}</CardTitle>
+                            <CardTitle className="text-heading">{content['what_is']?.title || t('about.whatIsTitle')}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-muted-foreground group-hover:text-foreground/80 transition-colors whitespace-pre-wrap">
+                            <p className="text-label leading-relaxed text-muted-foreground whitespace-pre-wrap">
                                 {content['what_is']?.content_text || t('about.whatIsText')}
                             </p>
                         </CardContent>
                     </Card>
 
                     {/* Who Is */}
-                    <Card className="group overflow-hidden border-border/50 bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/20 dark:to-background hover:shadow-md transition-all">
+                    <Card>
                         <CardHeader className="flex flex-row items-center gap-4 pb-2 pt-6">
-                            <div className="p-2.5 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                            <div className="grid h-11 w-11 place-items-center rounded-full bg-accent text-primary">
                                 <Users className="h-6 w-6" />
                             </div>
-                            <CardTitle className="text-lg">{content['who_is']?.title || t('about.whoIsTitle')}</CardTitle>
+                            <CardTitle className="text-heading">{content['who_is']?.title || t('about.whoIsTitle')}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed text-muted-foreground group-hover:text-foreground/80 transition-colors whitespace-pre-wrap">
+                            <p className="text-label leading-relaxed text-muted-foreground whitespace-pre-wrap">
                                 {content['who_is']?.content_text || t('about.whoIsText')}
                             </p>
                         </CardContent>
@@ -105,7 +104,7 @@ const SobrePanel: React.FC = () => {
                 {/* Footer */}
                 <section className="text-center pt-6 pb-8 space-y-6">
                     <div className="flex flex-col items-center gap-4">
-                        <Button asChild className="w-full max-w-sm font-semibold shadow-lg shadow-indigo-500/20 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 border-none text-white h-12 rounded-xl">
+                        <Button asChild className="h-12 w-full max-w-sm">
                             <a href={content['website']?.content_text || "http://www.andanzascentrocultural.com"} target="_blank" rel="noopener noreferrer">
                                 <Globe className="h-5 w-5 mr-2" />
                                 {content['website']?.title || t('about.visitWebsite')}
@@ -114,12 +113,12 @@ const SobrePanel: React.FC = () => {
 
                         <div className="flex justify-center items-center gap-4">
                             <a href={content['instagram']?.content_text || "https://www.instagram.com/andanzas_centrocultural/"} target="_blank" rel="noopener noreferrer"
-                                className="p-3 rounded-full bg-gradient-to-tr from-orange-400 to-pink-600 text-white shadow-md hover:shadow-lg hover:scale-110 transition-all"
+                                className="grid h-11 w-11 place-items-center rounded-full border bg-card text-foreground transition-colors hover:bg-accent"
                                 aria-label="Instagram">
                                 <Instagram className="h-5 w-5" />
                             </a>
                             <a href={content['facebook']?.content_text || "https://www.facebook.com/andanzascentrocultural"} target="_blank" rel="noopener noreferrer"
-                                className="p-3 rounded-full bg-blue-600 text-white shadow-md hover:shadow-lg hover:scale-110 transition-all"
+                                className="grid h-11 w-11 place-items-center rounded-full border bg-card text-foreground transition-colors hover:bg-accent"
                                 aria-label="Facebook">
                                 <Facebook className="h-5 w-5" />
                             </a>
@@ -128,7 +127,7 @@ const SobrePanel: React.FC = () => {
 
                     <div className="flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground/50 uppercase tracking-widest mt-8">
                         <span>{t('about.projectOf')}</span>
-                        <Heart className="h-3 w-3 text-red-500 fill-red-500 animate-pulse" />
+                        <Heart className="h-3 w-3 fill-current text-warm" aria-hidden="true" />
                     </div>
                 </section>
             </div>

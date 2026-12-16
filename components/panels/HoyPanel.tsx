@@ -211,7 +211,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         <p className="mt-1 text-title font-normal text-muted-foreground">{es ? '¿Qué te gustaría hacer hoy?' : 'What would you like to do today?'}</p>
       </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
         <OptionTile
           tone="ink"
           icon={Dices}

@@ -127,6 +127,8 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
           className
         )}
       >
+        {/* Tirador: en celular todas las ventanas son hojas inferiores con la misma forma. */}
+        <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
         {showCloseButton && (
           <button type="button" aria-label="Cerrar" onClick={() => onOpenChange(false)} className="absolute right-3 top-3 z-50 grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:top-4 sm:h-9 sm:w-9">
             <X size={22} aria-hidden="true" />
@@ -140,7 +142,31 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
 };
 
 const DialogHeader: React.FC<React.PropsWithChildren<{ className?: string }>> = ({ children, className }) => (
-  <div className={cn("mb-3 flex flex-col space-y-1 text-center sm:text-left", className)}>{children}</div>
+  <div className={cn("mb-4 flex flex-col space-y-1 pr-10 text-left", className)}>{children}</div>
+);
+
+/**
+ * Encabezado único de toda ventana de la app: icono neutro + título + una línea de apoyo.
+ * Sin degradados ni colores propios: todas las ventanas se ven como la misma familia.
+ */
+const DialogHeading: React.FC<{
+  icon?: React.ElementType;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  tone?: 'default' | 'danger';
+  className?: string;
+}> = ({ icon: Icon, title, description, tone = 'default', className }) => (
+  <div className={cn('mb-4 flex items-start gap-3 pr-10', className)}>
+    {Icon && (
+      <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-full', tone === 'danger' ? 'bg-destructive/10 text-destructive' : 'bg-accent text-primary')}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+    )}
+    <div className="min-w-0 pt-0.5">
+      <DialogTitle className={cn('text-heading', tone === 'danger' && 'text-destructive')}>{title}</DialogTitle>
+      {description && <p className="mt-0.5 text-label text-muted-foreground">{description}</p>}
+    </div>
+  </div>
 );
 
 const DialogTitle: React.FC<React.PropsWithChildren<{ className?: string }>> = ({ children, className }) => {
@@ -157,4 +183,4 @@ const DialogFooter: React.FC<React.PropsWithChildren<{ className?: string }>> = 
   <div className={cn("mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}>{children}</div>
 );
 
-export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter };
+export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogHeading, DialogTitle, DialogDescription, DialogFooter };

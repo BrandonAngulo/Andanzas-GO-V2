@@ -117,8 +117,8 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
 
                         {/* Protector de racha: reserva + armar/desarmar (debe estar armado ANTES de la falta). */}
                         {protectors > 0 || armed ? (
-                            <div className="flex items-center justify-between gap-2 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 px-3 py-2">
-                                <span className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                            <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
+                                <span className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                                     {armed ? <ShieldCheck className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
                                     Protector ×{protectors}{armed ? ' · Armado' : ''}
                                 </span>
@@ -126,7 +126,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                                     type="button"
                                     disabled={toggling}
                                     onClick={toggleProtector}
-                                    className={`rounded-full px-3 py-1 text-xs font-bold transition-colors disabled:opacity-60 ${armed ? 'bg-muted text-muted-foreground hover:bg-muted/70' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
+                                    className={`rounded-full px-3 py-1 text-xs font-bold transition-colors disabled:opacity-60 ${armed ? 'bg-muted text-muted-foreground hover:bg-muted/70' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
                                 >
                                     {armed ? 'Desarmar' : 'Armar'}
                                 </button>
@@ -171,14 +171,14 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                                 {result?.reward && (
                                     <div className="flex items-center justify-center gap-5 font-bold">
                                         <span className="flex items-center gap-1.5 text-amber-500"><Coins className="h-5 w-5" /> +{result.reward.coins}</span>
-                                        {result.reward.gems > 0 && <span className="flex items-center gap-1.5 text-fuchsia-500"><Gem className="h-5 w-5" /> +{result.reward.gems}</span>}
+                                        {result.reward.gems > 0 && <span className="flex items-center gap-1.5 text-emerald-500"><Gem className="h-5 w-5" /> +{result.reward.gems}</span>}
                                     </div>
                                 )}
                                 {result?.reward && result.reward.weekly_bonus > 0 && (
                                     <p className="text-center text-xs font-medium text-amber-600 dark:text-amber-400">🔥 ¡Bonus semanal! +{result.reward.weekly_bonus} monedas.</p>
                                 )}
                                 {result?.protector_used && (
-                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-indigo-500/10 px-3 py-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400"><ShieldCheck className="h-4 w-4" /> ¡Tu protector salvó la racha!</div>
+                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><ShieldCheck className="h-4 w-4" /> ¡Tu protector salvó la racha!</div>
                                 )}
                                 {result?.protector_earned && (
                                     <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><Shield className="h-4 w-4" /> ¡Ganaste un protector de racha! Armalo para proteger tus días.</div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
+import { Dialog, DialogContent, DialogHeading } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Heart, Share2, Star, Copy, Check, Users, MapPin, Handshake, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -97,28 +97,10 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-md overflow-hidden p-0" showCloseButton={false}>
-                <div className="relative flex items-center gap-4 bg-ink px-6 py-6 text-ink-foreground">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10">
-                        <Heart className="h-6 w-6 text-gold" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                        <DialogTitle className="text-heading text-ink-foreground">Apoya a Andanzas GO</DialogTitle>
-                        <p className="mt-1 text-label text-ink-foreground/80">
-                            Andanzas GO crece con la gente. Hay varias formas de sumar; elige la que va contigo.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Cerrar"
-                        className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-ink-foreground/80 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <span aria-hidden="true" className="text-xl leading-none">×</span>
-                    </button>
-                </div>
+            <DialogContent className="max-w-md">
+                <DialogHeading icon={Heart} title="Apoya a Andanzas GO" description="Andanzas GO crece con la gente. Hay varias formas de sumar; elige la que va contigo." />
 
-                <div className="max-h-[60dvh] space-y-6 overflow-y-auto px-6 py-6">
+                <div className="space-y-6">
                     {accounts.length > 0 && (
                         <Section title={`${next()}Aporte económico`}>
                             <div className="grid gap-2">

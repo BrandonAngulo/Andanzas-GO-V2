@@ -57,11 +57,11 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
         mechanicBg = "bg-orange-500/10";
         mechanicBorder = "border-orange-500/30";
     } else if (game.mechanic_type === 'sudden_death') {
-        mechanicIcon = <Skull className="w-8 h-8 text-purple-500" />;
+        mechanicIcon = <Skull className="w-8 h-8 text-emerald-500" />;
         mechanicTitle = "Muerte Súbita";
         mechanicDesc = "No hay margen de error. Una sola respuesta incorrecta o tiempo agotado y tu partida terminará instantáneamente.";
-        mechanicBg = "bg-purple-500/10";
-        mechanicBorder = "border-purple-500/30";
+        mechanicBg = "bg-emerald-500/10";
+        mechanicBorder = "border-emerald-500/30";
     }
 
     const handlePlay = () => {
@@ -89,8 +89,8 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                 icon: Trophy,
                 title: 'Suma y avanza',
                 description: 'Encadena aciertos, avanza y descubre hasta dónde puedes llegar.',
-                color: 'text-violet-600',
-                surface: 'bg-violet-50',
+                color: 'text-emerald-600',
+                surface: 'bg-emerald-50',
             },
         ];
 
@@ -160,8 +160,8 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                 <div className="grid gap-3 sm:grid-cols-3">
                                     {[
                                         { icon: Flame, title: 'Historia', text: 'Avanza capítulo a capítulo, protege tus 3 vidas y enfrenta preguntas cada vez más exigentes.', style: 'bg-orange-50 text-orange-600' },
-                                        { icon: Timer, title: 'Contrarreloj', text: 'Tienes 2 minutos y 15 preguntas. Un error termina la carrera: piensa rápido.', style: 'bg-sky-50 text-sky-600' },
-                                        { icon: Swords, title: 'Duelo', text: 'Responde 10 preguntas, comparte el reto y descubre quién conoce más.', style: 'bg-violet-50 text-violet-600' },
+                                        { icon: Timer, title: 'Contrarreloj', text: 'Tienes 2 minutos y 15 preguntas. Un error termina la carrera: piensa rápido.', style: 'bg-emerald-50 text-emerald-600' },
+                                        { icon: Swords, title: 'Duelo', text: 'Responde 10 preguntas, comparte el reto y descubre quién conoce más.', style: 'bg-emerald-50 text-emerald-600' },
                                     ].map(mode => {
                                         const Icon = mode.icon;
                                         return (
@@ -189,7 +189,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                         </div>
                                     </div>
                                     <div className="mt-4 flex flex-wrap gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 text-xs font-bold text-sky-800"><MapPinned className="h-3.5 w-3.5" /> Colombia</span>
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800"><MapPinned className="h-3.5 w-3.5" /> Colombia</span>
                                         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800"><MapPinned className="h-3.5 w-3.5" /> Valle del Cauca</span>
                                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800"><MapPinned className="h-3.5 w-3.5" /> Cali</span>
                                     </div>

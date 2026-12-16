@@ -137,7 +137,7 @@ const ECONOMY_HELP = {
 const ECONOMY_META = {
     points: { icon: Sparkles, color: 'text-emerald-500', ring: 'bg-emerald-500/10', hoverAnim: 'group-hover:animate-[sparkle_1.6s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[sparkle_2.4s_ease-in-out_infinite] motion-reduce:animate-none' },
     coins: { icon: Coins, color: 'text-yellow-500', ring: 'bg-yellow-500/10', hoverAnim: 'group-hover:animate-[coinBob_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[coinBob_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
-    gems: { icon: Gem, color: 'text-cyan-500', ring: 'bg-cyan-500/10', hoverAnim: 'group-hover:animate-[floaty_2.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[floaty_3s_ease-in-out_infinite] motion-reduce:animate-none' },
+    gems: { icon: Gem, color: 'text-emerald-500', ring: 'bg-emerald-500/10', hoverAnim: 'group-hover:animate-[floaty_2.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[floaty_3s_ease-in-out_infinite] motion-reduce:animate-none' },
     lives: { icon: Heart, color: 'text-red-500', ring: 'bg-red-500/10', hoverAnim: 'group-hover:animate-[heartbeat_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[heartbeat_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
 } as const;
 
@@ -398,7 +398,7 @@ function EconomyGuide() {
 // Qué guarda el perfil: contenido del diálogo "Tu memoria de ciudad".
 const CITY_MEMORY_ITEMS = [
     { icon: MapPin, tone: 'text-primary bg-primary/10', title: 'Pasaporte y sellos', text: 'Los territorios que vas explorando quedan marcados, sello a sello.' },
-    { icon: RouteIcon, tone: 'text-blue-500 bg-blue-500/10', title: 'Rutas y andanzas', text: 'Lo que ya caminaste, lo que está en progreso y lo que te espera.' },
+    { icon: RouteIcon, tone: 'text-emerald-500 bg-emerald-500/10', title: 'Rutas y andanzas', text: 'Lo que ya caminaste, lo que está en progreso y lo que te espera.' },
     { icon: Award, tone: 'text-yellow-600 bg-yellow-500/10', title: 'Insignias y nivel', text: 'Reconocen tu curiosidad y tu constancia como explorador.' },
     { icon: Heart, tone: 'text-red-500 bg-red-500/10', title: 'Tus aportes', text: 'Reseñas, fotos y hallazgos que dejás para toda la comunidad.' },
     { icon: Sparkles, tone: 'text-emerald-500 bg-emerald-500/10', title: 'Tu avatar', text: 'Le pone rostro y personalidad a toda esta experiencia.' },
@@ -1063,7 +1063,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <div className="grid grid-cols-2 gap-3">
                             <Card className="overflow-hidden bg-card border shadow-sm">
                                 <CardContent className="p-4 flex flex-col gap-2">
-                                    <Map className="h-5 w-5 text-blue-500" />
+                                    <Map className="h-5 w-5 text-emerald-500" />
                                     <span className="text-2xl font-bold">{routesCompletedCount}</span>
                                     <span className="text-xs opacity-70">Rutas Completadas</span>
                                 </CardContent>
@@ -1337,12 +1337,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     ))}
                                 </div>
                             ) : (
-                                <Card className="border-dashed border-2 border-pink-500/20 shadow-none bg-pink-500/5 hover:bg-pink-500/10 transition-colors cursor-pointer">
+                                <Card className="border-dashed border-2 border-emerald-500/20 shadow-none bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors cursor-pointer">
                                     <CardContent className="p-6 text-center flex flex-col items-center">
-                                        <div className="p-3 bg-pink-100 dark:bg-pink-900/30 rounded-full mb-3">
-                                            <Heart className="h-8 w-8 text-pink-500" />
+                                        <div className="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-full mb-3">
+                                            <Heart className="h-8 w-8 text-emerald-500" />
                                         </div>
-                                        <p className="text-sm font-bold text-pink-600 dark:text-pink-400 mb-1">Aún no tienes favoritos</p>
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-1">Aún no tienes favoritos</p>
                                         <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Guarda los sitios que más te gusten tocando el corazón. Así armarás tu propia ruta personal.</p>
                                         <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Encontrar favoritos</Button>
                                     </CardContent>

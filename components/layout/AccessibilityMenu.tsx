@@ -1,8 +1,8 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Dialog, DialogContent, DialogHeading } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Switch } from '../ui/switch';
-import { Type, Rows, Contrast, Palette, RefreshCcw, Languages } from 'lucide-react';
+import { Type, Rows, Contrast, Palette, RefreshCcw, Languages, Accessibility } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../hooks/useTheme';
@@ -15,12 +15,14 @@ interface AccessibilitySettings {
 }
 
 interface AccessibilityMenuProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   settings: AccessibilitySettings;
   onSettingsChange: React.Dispatch<React.SetStateAction<AccessibilitySettings>>;
   onReset: () => void;
 }
 
-const AccessibilityMenu: React.FC<AccessibilityMenuProps> = ({ settings, onSettingsChange, onReset }) => {
+const AccessibilityMenu: React.FC<AccessibilityMenuProps> = ({ open, onOpenChange, settings, onSettingsChange, onReset }) => {
   const { language, setLanguage, t } = useI18n();
   const { theme, setTheme } = useTheme();
 
@@ -40,99 +42,63 @@ const AccessibilityMenu: React.FC<AccessibilityMenuProps> = ({ settings, onSetti
       return t('fontLabels.normal');
   }
 
+  const row = 'flex min-h-12 items-center justify-between gap-3';
+  const label = 'flex items-center gap-2.5 text-label font-medium';
+  const stepper = 'h-9 w-9 p-0';
+
+  const Stepper: React.FC<{ value: number; onMinus: () => void; onPlus: () => void; minusLabel: string; plusLabel: string }> = ({ value, onMinus, onPlus, minusLabel, plusLabel }) => (
+    <div className="flex items-center gap-1">
+      <Button variant="outline" size="sm" className={stepper} onClick={onMinus} aria-label={minusLabel}>-</Button>
+      <span className="w-16 text-center text-caption text-muted-foreground">{getLabel(value)}</span>
+      <Button variant="outline" size="sm" className={stepper} onClick={onPlus} aria-label={plusLabel}>+</Button>
+    </div>
+  );
+
   return (
-    <Card className="absolute top-12 right-0 w-72 z-[1200] shadow-2xl">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">{t('accessibilityOptions')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        
-        {/* Language */}
-        <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-                <Languages className="h-4 w-4 text-muted-foreground"/>
-                <span className="text-sm font-medium">{t('language')}</span>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeading icon={Accessibility} title={t('accessibilityOptions')} description={language === 'es' ? 'Ajusta la app a tu comodidad.' : 'Adjust the app to your comfort.'} />
+        <div className="divide-y">
+          <div className={row}>
+            <span className={label}><Languages className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{t('language')}</span>
+            <div className="flex items-center gap-1 rounded-lg bg-muted p-0.5">
+              <Button variant={language === 'es' ? 'default' : 'ghost'} size="sm" className="h-8 px-3" onClick={() => setLanguage('es')}>Español</Button>
+              <Button variant={language === 'en' ? 'default' : 'ghost'} size="sm" className="h-8 px-3" onClick={() => setLanguage('en')}>English</Button>
             </div>
-            <div className="flex items-center gap-1 p-0.5 bg-muted rounded-md">
-                <Button variant={language === 'es' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setLanguage('es')}>Español</Button>
-                <Button variant={language === 'en' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setLanguage('en')}>English</Button>
-            </div>
+          </div>
+
+          <div className={row}>
+            <span className={label}><Type className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{t('fontSize')}</span>
+            <Stepper value={settings.fontSize} onMinus={decreaseFontSize} onPlus={increaseFontSize} minusLabel="Disminuir tamaño de fuente" plusLabel="Aumentar tamaño de fuente" />
+          </div>
+
+          <div className={row}>
+            <span className={label}><Rows className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{t('lineHeight')}</span>
+            <Stepper value={settings.lineHeight} onMinus={decreaseLineHeight} onPlus={increaseLineHeight} minusLabel="Disminuir interlineado" plusLabel="Aumentar interlineado" />
+          </div>
+
+          <div className={row}>
+            <label htmlFor="high-contrast-switch" className={label}><Contrast className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{t('highContrast')}</label>
+            <Switch id="high-contrast-switch" checked={settings.highContrast} onChange={(e) => handleSettingChange('highContrast', e.target.checked)} />
+          </div>
+
+          <div className={row}>
+            <label htmlFor="grayscale-switch" className={label}><Palette className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{t('grayscale')}</label>
+            <Switch id="grayscale-switch" checked={settings.grayscale} onChange={(e) => handleSettingChange('grayscale', e.target.checked)} />
+          </div>
+
+          <div className={row}>
+            <label htmlFor="dark-mode-switch" className={label}><Contrast className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{language === 'es' ? 'Modo oscuro' : 'Dark mode'}</label>
+            <Switch id="dark-mode-switch" checked={theme === 'dark'} onChange={(e) => setTheme(e.target.checked ? 'dark' : 'light')} />
+          </div>
         </div>
 
-        {/* Font Size */}
-        <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-                <Type className="h-4 w-4 text-muted-foreground"/>
-                <span className="text-sm font-medium">{t('fontSize')}</span>
-            </div>
-            <div className="flex items-center gap-1">
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={decreaseFontSize} aria-label="Disminuir tamaño de fuente">-</Button>
-                <span className="text-xs w-12 text-center text-muted-foreground">{getLabel(settings.fontSize)}</span>
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={increaseFontSize} aria-label="Aumentar tamaño de fuente">+</Button>
-            </div>
-        </div>
-
-        {/* Line Height */}
-        <div className="flex items-center justify-between">
-             <div className="flex items-center gap-2">
-                <Rows className="h-4 w-4 text-muted-foreground"/>
-                <span className="text-sm font-medium">{t('lineHeight')}</span>
-            </div>
-            <div className="flex items-center gap-1">
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={decreaseLineHeight} aria-label="Disminuir interlineado">-</Button>
-                <span className="text-xs w-12 text-center text-muted-foreground">{getLabel(settings.lineHeight)}</span>
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0" onClick={increaseLineHeight} aria-label="Aumentar interlineado">+</Button>
-            </div>
-        </div>
-        
-        {/* High Contrast */}
-        <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-                 <Contrast className="h-4 w-4 text-muted-foreground"/>
-                 <label htmlFor="high-contrast-switch" className="text-sm font-medium">{t('highContrast')}</label>
-            </div>
-            <Switch 
-                id="high-contrast-switch" 
-                checked={settings.highContrast} 
-                onChange={(e) => handleSettingChange('highContrast', e.target.checked)} 
-            />
-        </div>
-
-        {/* Grayscale */}
-        <div className="flex items-center justify-between">
-             <div className="flex items-center gap-2">
-                <Palette className="h-4 w-4 text-muted-foreground"/>
-                <label htmlFor="grayscale-switch" className="text-sm font-medium">{t('grayscale')}</label>
-            </div>
-            <Switch 
-                id="grayscale-switch" 
-                checked={settings.grayscale} 
-                onChange={(e) => handleSettingChange('grayscale', e.target.checked)}
-            />
-        </div>
-
-        {/* Dark Mode */}
-        <div className="flex items-center justify-between border-t pt-4">
-             <div className="flex items-center gap-2">
-                <Contrast className="h-4 w-4 text-muted-foreground"/>
-                <label htmlFor="dark-mode-switch" className="text-sm font-medium">{language === 'es' ? 'Modo Oscuro' : 'Dark Mode'}</label>
-            </div>
-            <Switch 
-                id="dark-mode-switch" 
-                checked={theme === 'dark'} 
-                onChange={(e) => setTheme(e.target.checked ? 'dark' : 'light')}
-            />
-        </div>
-
-        {/* Reset Button */}
-        <div className="border-t pt-2">
-             <Button variant="ghost" size="sm" className="w-full" onClick={onReset}>
-                <RefreshCcw className="h-4 w-4 mr-2"/>
-                {t('resetOptions')}
-            </Button>
-        </div>
-      </CardContent>
-    </Card>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onReset}>
+          <RefreshCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t('resetOptions')}
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 };
 

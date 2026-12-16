@@ -116,7 +116,7 @@ const SoportePanel: React.FC = () => {
                     <TabsContent value="contact">
                         <div className="grid gap-4 lg:grid-cols-2">
                             {/* Call Me Back Section */}
-                            <Card className="border-l-4 border-l-primary">
+                            <Card>
                                 <CardHeader className="pb-2">
                                     <CardTitle className="text-base flex items-center gap-2">
                                         <Phone className="h-4 w-4 text-primary" /> {t('support.callMeBackTitle')}
@@ -125,10 +125,10 @@ const SoportePanel: React.FC = () => {
                                 </CardHeader>
                                 <CardContent>
                                     {callbackSuccess ? (
-                                        <div className="flex flex-col items-center justify-center p-4 text-center bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-900">
-                                            <CheckCircle2 className="h-10 w-10 text-green-600 mb-2" />
-                                            <p className="font-medium text-green-800 dark:text-green-300">{t('support.successCallback')}</p>
-                                            <Button variant="ghost" size="sm" onClick={() => setCallbackSuccess(false)} className="mt-2 text-green-700">Nueva solicitud</Button>
+                                        <div className="flex flex-col items-center justify-center rounded-xl bg-accent p-4 text-center">
+                                            <CheckCircle2 className="mb-2 h-10 w-10 text-primary" />
+                                            <p className="font-medium text-foreground">{t('support.successCallback')}</p>
+                                            <Button variant="ghost" size="sm" onClick={() => setCallbackSuccess(false)} className="mt-2">Nueva solicitud</Button>
                                         </div>
                                     ) : (
                                         <form onSubmit={handleCallbackSubmit} className="grid gap-3">
@@ -162,10 +162,10 @@ const SoportePanel: React.FC = () => {
                                 </CardHeader>
                                 <CardContent>
                                     {contactSuccess ? (
-                                        <div className="flex flex-col items-center justify-center p-4 text-center bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
-                                            <Send className="h-10 w-10 text-blue-600 mb-2" />
-                                            <p className="font-medium text-blue-800 dark:text-blue-300">{t('support.successMessage')}</p>
-                                            <Button variant="ghost" size="sm" onClick={() => setContactSuccess(false)} className="mt-2 text-blue-700">Enviar otro mensaje</Button>
+                                        <div className="flex flex-col items-center justify-center rounded-xl bg-accent p-4 text-center">
+                                            <Send className="mb-2 h-10 w-10 text-primary" />
+                                            <p className="font-medium text-foreground">{t('support.successMessage')}</p>
+                                            <Button variant="ghost" size="sm" onClick={() => setContactSuccess(false)} className="mt-2">Enviar otro mensaje</Button>
                                         </div>
                                     ) : (
                                         <form onSubmit={handleContactSubmit} className="grid gap-3">

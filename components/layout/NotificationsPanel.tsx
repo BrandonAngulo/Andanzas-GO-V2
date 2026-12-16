@@ -1,8 +1,7 @@
 import React from 'react';
 import { Notificacion } from '../../types';
 import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { ScrollArea } from '../ui/scroll-area';
+import { Dialog, DialogContent, DialogHeading } from '../ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { cn } from '../../lib/utils';
 import { Bell, Activity, ChevronRight } from 'lucide-react';
@@ -10,6 +9,8 @@ import { useI18n } from '../../i18n';
 import { getTranslated } from '../../lib/utils';
 
 interface NotificationsPanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   notifications: Notificacion[];
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
@@ -33,7 +34,7 @@ const timeSince = (date: Date): string => {
 }
 
 
-const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ notifications, onMarkAsRead, onMarkAllAsRead, onOpenNews, onNotificationClick }) => {
+const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ open, onOpenChange, notifications, onMarkAsRead, onMarkAllAsRead, onOpenNews, onNotificationClick }) => {
   const { t, language } = useI18n();
 
   // Agrupa por Hoy / Ayer / Anteriores para una lectura más clara.
@@ -84,53 +85,49 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ notifications, 
   };
 
   return (
-    <Card className="fixed left-2 right-2 top-14 z-[1200] max-h-[calc(100dvh-5rem)] overflow-hidden shadow-2xl md:absolute md:left-auto md:right-0 md:top-12 md:w-96">
-      <Tabs defaultValue="alertas" className="w-full">
-        <CardHeader className="p-3 pb-0 border-b">
-          <TabsList className="w-full grid grid-cols-2 bg-muted/50 h-9">
-            <TabsTrigger value="alertas" className="text-xs font-semibold">
-              <Bell className="w-3.5 h-3.5 mr-2" />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeading icon={Bell} title={t('notifications.title')} />
+        <Tabs defaultValue="alertas" className="w-full">
+          <TabsList className="mb-3 grid w-full grid-cols-2">
+            <TabsTrigger value="alertas" className="gap-2">
+              <Bell className="h-4 w-4" aria-hidden="true" />
               {language === 'es' ? 'Para ti' : 'For you'}
             </TabsTrigger>
-            <TabsTrigger value="noticias" className="text-xs font-semibold">
-              <Activity className="w-3.5 h-3.5 mr-2" />
+            <TabsTrigger value="noticias" className="gap-2">
+              <Activity className="h-4 w-4" aria-hidden="true" />
               {language === 'es' ? 'Noticias' : 'News'}
             </TabsTrigger>
           </TabsList>
-        </CardHeader>
-        <CardContent className="p-0">
-          <TabsContent value="alertas" className="m-0 border-none">
-            <div className="flex justify-between items-center p-3 pb-1 border-b bg-muted/20">
-              <span className="text-sm font-semibold">{t('notifications.title')}</span>
-              <Button variant="link" size="sm" className="p-0 h-auto text-xs" onClick={onMarkAllAsRead}>
+
+          <TabsContent value="alertas" className="m-0">
+            <div className="mb-2 flex justify-end">
+              <Button variant="link" size="sm" className="h-auto p-0 text-caption" onClick={onMarkAllAsRead}>
                 {t('notifications.markAllAsRead')}
               </Button>
             </div>
-            <ScrollArea className="h-[300px]">
-          <div className="p-2 space-y-2">
-            {notifications.length === 0 && <p className="text-sm text-muted-foreground text-center p-4">{t('notifications.noNotifications')}</p>}
-            {(['hoy', 'ayer', 'anteriores'] as const).map(key => groups[key].length > 0 && (
-              <div key={key}>
-                <p className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">{groupLabels[key]}</p>
-                <div className="space-y-1">{groups[key].map(renderItem)}</div>
-              </div>
-            ))}
-          </div>
-            </ScrollArea>
+            <div className="max-h-[50dvh] space-y-2 overflow-y-auto">
+              {notifications.length === 0 && <p className="p-6 text-center text-label text-muted-foreground">{t('notifications.noNotifications')}</p>}
+              {(['hoy', 'ayer', 'anteriores'] as const).map(key => groups[key].length > 0 && (
+                <div key={key}>
+                  <p className="type-overline px-2 pb-1 pt-1 text-muted-foreground">{groupLabels[key]}</p>
+                  <div className="space-y-1">{groups[key].map(renderItem)}</div>
+                </div>
+              ))}
+            </div>
           </TabsContent>
-          <TabsContent value="noticias" className="m-0 flex min-h-60 flex-col items-center justify-center bg-muted/10 p-4 text-center">
-            <Activity className="h-12 w-12 text-primary/30 mb-4" />
-            <h4 className="font-bold mb-2">El Pulso de la Ciudad</h4>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Descubre reseñas de usuarios, anuncios oficiales y novedades en tiempo real.
-            </p>
-            <Button className="w-full rounded-xl" onClick={onOpenNews}>
-              Ver todas las noticias <ChevronRight className="w-4 h-4 ml-2" />
+
+          <TabsContent value="noticias" className="m-0 flex flex-col items-center gap-3 rounded-xl bg-muted p-6 text-center">
+            <Activity className="h-10 w-10 text-primary" aria-hidden="true" />
+            <h4 className="text-heading">El Pulso de la Ciudad</h4>
+            <p className="text-label text-muted-foreground">Descubre reseñas de usuarios, anuncios oficiales y novedades en tiempo real.</p>
+            <Button className="w-full" onClick={onOpenNews}>
+              Ver todas las noticias <ChevronRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Button>
           </TabsContent>
-        </CardContent>
-      </Tabs>
-    </Card>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
   );
 };
 

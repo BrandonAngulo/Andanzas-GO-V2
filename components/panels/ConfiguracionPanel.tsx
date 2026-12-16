@@ -67,7 +67,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
 
     return (
         <ScrollArea className="h-full">
-            <div className="mx-auto grid w-full max-w-[78rem] gap-4 p-3 md:grid-cols-2 md:p-5">
+            <div className="mx-auto grid w-full max-w-[78rem] grid-cols-1 gap-4 p-3 md:grid-cols-2 md:p-5">
 
                 {/* Appearance */}
                 <Card>
@@ -79,7 +79,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     <CardContent className="grid gap-4">
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium">{t('config.theme')}</label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <Button
                                     variant={theme === 'light' ? 'default' : 'outline'}
                                     className="flex-1"
@@ -116,7 +116,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     <CardContent>
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium">{t('language')}</label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <Button
                                     variant={language === 'es' ? 'default' : 'outline'}
                                     className="flex-1 justify-start pl-4"

@@ -439,16 +439,16 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setTimedHubGame(g); }}
-                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-sky-200 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md"
+                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-emerald-200 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
                         >
-                            <Timer className="absolute -right-2 -top-3 h-20 w-20 text-sky-600/[0.07]" />
-                            <div className="relative rounded-xl bg-sky-500 p-2.5 text-white shadow"><Timer className="h-5 w-5" /></div>
+                            <Timer className="absolute -right-2 -top-3 h-20 w-20 text-emerald-600/[0.07]" />
+                            <div className="relative rounded-xl bg-emerald-500 p-2.5 text-white shadow"><Timer className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-sky-700">Piensa rápido</div>
+                                <div className="type-overline text-emerald-700">Piensa rápido</div>
                                 <div className="font-bold">Contrarreloj</div>
                                 <div className="text-xs text-muted-foreground">2 minutos, 15 preguntas y un solo error: piensa rápido y llega al final.</div>
                             </div>
-                            <ChevronRight className="relative h-5 w-5 text-sky-600 transition-transform group-hover:translate-x-1" />
+                            <ChevronRight className="relative h-5 w-5 text-emerald-600 transition-transform group-hover:translate-x-1" />
                         </button>
                         <button
                             type="button"

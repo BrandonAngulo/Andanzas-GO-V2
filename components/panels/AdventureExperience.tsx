@@ -266,7 +266,7 @@ const AdventureResources = ({ economy }: { economy: EconomySummary | null }) => 
     return <details className="group relative">
         <summary className="flex h-9 cursor-pointer list-none items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2 transition hover:bg-white/20 sm:gap-1.5 sm:px-2.5" aria-label="Ver tus recursos de TRIVIA GO">
             <Trophy className="h-3.5 w-3.5 text-amber-300" /><strong className="text-[9px]">Nv. {economy?.level ?? '—'}</strong>
-            <span className="hidden items-center gap-1 border-l border-white/15 pl-2 md:flex"><Coins className="h-3.5 w-3.5 text-amber-300" /><strong className="text-[9px]">{economy?.coins ?? '—'}</strong><Gem className="ml-1 h-3.5 w-3.5 text-cyan-300" /><strong className="text-[9px]">{economy?.gems ?? '—'}</strong><Heart className="ml-1 h-3.5 w-3.5 text-rose-300" /><strong className="text-[9px]">{economy ? `${economy.lives}/${economy.max_lives}` : '—'}</strong></span>
+            <span className="hidden items-center gap-1 border-l border-white/15 pl-2 md:flex"><Coins className="h-3.5 w-3.5 text-amber-300" /><strong className="text-[9px]">{economy?.coins ?? '—'}</strong><Gem className="ml-1 h-3.5 w-3.5 text-emerald-300" /><strong className="text-[9px]">{economy?.gems ?? '—'}</strong><Heart className="ml-1 h-3.5 w-3.5 text-rose-300" /><strong className="text-[9px]">{economy ? `${economy.lives}/${economy.max_lives}` : '—'}</strong></span>
             <ChevronRight className="h-3 w-3 text-white/60 transition-transform group-open:rotate-90" />
         </summary>
         <div className="absolute right-0 top-[calc(100%+0.65rem)] w-72 rounded-2xl border border-slate-200 bg-white p-4 text-[#073c43] shadow-2xl">
@@ -279,7 +279,7 @@ const AdventureResources = ({ economy }: { economy: EconomySummary | null }) => 
     </details>;
 };
 
-const RESOURCE_TONES = { amber: 'bg-amber-100 text-amber-700', cyan: 'bg-cyan-100 text-cyan-700', rose: 'bg-rose-100 text-rose-700' } as const;
+const RESOURCE_TONES = { amber: 'bg-amber-100 text-amber-700', cyan: 'bg-emerald-100 text-emerald-700', rose: 'bg-rose-100 text-rose-700' } as const;
 const ResourceBalance = ({ icon, value, label, tone }: { icon: React.ReactNode; value?: number | string; label: string; tone: keyof typeof RESOURCE_TONES }) => <span className="rounded-xl bg-slate-50 p-2 text-center"><span className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full [&>svg]:h-4 [&>svg]:w-4 ${RESOURCE_TONES[tone]}`}>{icon}</span><strong className="mt-1 block text-xs">{value ?? '—'}</strong><span className="block text-[7px] font-black uppercase text-slate-500">{label}</span></span>;
 
 const RouteRules = ({ map }: { map: AdventureMap }) => <details className="group relative">

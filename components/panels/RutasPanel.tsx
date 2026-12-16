@@ -393,7 +393,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
 
                         <div className="mb-4 flex justify-between items-center">
                             <h3 className="font-bold">Mis Creaciones</h3>
-                            <Button size="sm" variant="outline" className="border-indigo-500 text-indigo-700 hover:bg-indigo-500/10" onClick={() => setActiveTab("crear")}>
+                            <Button size="sm" variant="outline" className="border-emerald-500 text-emerald-700 hover:bg-emerald-500/10" onClick={() => setActiveTab("crear")}>
                                 <Plus className="w-4 h-4 mr-2" /> Crear mi propia ruta
                             </Button>
                         </div>

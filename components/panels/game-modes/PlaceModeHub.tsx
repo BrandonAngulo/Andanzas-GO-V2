@@ -136,11 +136,11 @@ export const PlaceModeHub: React.FC<Props> = ({ game, themes, onClose, onPlay })
 const PlaceMark = ({ identity, compact = false }: { identity: PlaceIdentity; compact?: boolean }) => {
     const iconClass = compact ? 'h-5 w-5' : 'h-6 w-6';
     const tone = identity.mark === 'world'
-        ? 'bg-gradient-to-br from-sky-400 to-blue-700 text-white'
+        ? 'bg-gradient-to-br from-emerald-400 to-emerald-700 text-white'
         : identity.mark === 'cane'
             ? 'bg-gradient-to-br from-lime-300 to-emerald-700 text-white'
             : identity.mark === 'salsa'
-                ? 'bg-gradient-to-br from-orange-400 via-rose-500 to-violet-700 text-white'
+                ? 'bg-gradient-to-br from-orange-400 via-rose-500 to-emerald-700 text-white'
                 : identity.mark === 'place'
                     ? 'bg-gradient-to-br from-emerald-400 to-teal-700 text-white'
                     : 'bg-white text-slate-900';

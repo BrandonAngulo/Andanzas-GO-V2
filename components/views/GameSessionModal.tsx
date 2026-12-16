@@ -241,7 +241,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                     <h2 className="text-3xl font-black mb-2">Tus vidas se agotaron</h2>
                     <p className="text-white/60 mb-2">Recuperas una vida cada 4 horas, hasta completar {economy?.max_lives || 3}.</p>
                     {economy?.next_life_at && <p className="text-sm text-primary mb-6">Próxima vida: {new Date(economy.next_life_at).toLocaleString('es-CO')}</p>}
-                    <div className="flex justify-center gap-5 mb-5 text-sm"><span className="flex gap-1"><Coins className="w-4 h-4 text-yellow-400" /> {economy?.coins || 0}</span><span className="flex gap-1"><Gem className="w-4 h-4 text-cyan-400" /> {economy?.gems || 0}</span></div>
+                    <div className="flex justify-center gap-5 mb-5 text-sm"><span className="flex gap-1"><Coins className="w-4 h-4 text-yellow-400" /> {economy?.coins || 0}</span><span className="flex gap-1"><Gem className="w-4 h-4 text-emerald-400" /> {economy?.gems || 0}</span></div>
                     <div className="grid grid-cols-2 gap-3">
                         {(economy?.shop_offers || []).map(offer => (
                             <Button key={offer.key} disabled={!!purchasingOffer || offer.quantity > ((economy?.max_lives || 3) - (economy?.lives || 0))} onClick={() => buyLives(offer.key)} className="h-auto py-4 rounded-xl flex-col">
@@ -324,10 +324,10 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/45">Recompensas de la partida</p>
                             <div className="grid grid-cols-2 gap-2 min-[390px]:grid-cols-4">
                                 {[
-                                    { Icon: Zap, val: rewards.xp, label: 'XP de perfil', bg: 'bg-violet-500/15', text: 'text-violet-300' },
+                                    { Icon: Zap, val: rewards.xp, label: 'XP de perfil', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
                                     { Icon: Sparkles, val: rewards.appPoints, label: 'Puntos Andanzas', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
                                     { Icon: Coins, val: rewards.coins, label: 'Monedas', bg: 'bg-yellow-500/15', text: 'text-yellow-300' },
-                                    { Icon: Gem, val: rewards.gems, label: 'Gemas', bg: 'bg-cyan-500/15', text: 'text-cyan-300' },
+                                    { Icon: Gem, val: rewards.gems, label: 'Gemas', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
                                 ].map(({ Icon, val, label, bg, text }) => (
                                     <div key={label} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-white/[0.025] px-1.5 py-2 min-[390px]:bg-transparent min-[390px]:px-0 min-[390px]:py-0">
                                         <div className={`flex h-8 w-8 items-center justify-center rounded-full ${bg}`}><Icon className={`h-4 w-4 ${text}`} /></div>
@@ -382,7 +382,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             </Button>
                         )}
                         <Button
-                            className="h-11 w-full rounded-xl border-none bg-gradient-to-r from-indigo-500 to-purple-600 font-bold text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] transition-all hover:scale-[1.01] hover:from-indigo-600 hover:to-purple-700"
+                            className="h-11 w-full rounded-xl border-none bg-gradient-to-r from-emerald-500 to-emerald-600 font-bold text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] transition-all hover:scale-[1.01] hover:from-emerald-600 hover:to-emerald-700"
                             onClick={handleChallengeFriend}
                             disabled={isCreatingChallenge}
                         >
