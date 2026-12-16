@@ -26,7 +26,7 @@ export function DiscoverTabs({ activePanel, onChange }: DiscoverTabsProps) {
   return (
     <nav
       aria-label={language === 'es' ? 'Secciones de Descubrir' : 'Discover sections'}
-      className="shrink-0 border-b bg-card px-3 py-2 md:px-4"
+      className="shrink-0 bg-background px-3 py-2 md:px-4"
     >
       <div className="mx-auto flex max-w-xl gap-1 rounded-full bg-muted p-1 md:mx-0">
         {GROUPS.map(({ id, label, members }) => {

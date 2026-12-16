@@ -1,3 +1,4 @@
+import { getCategoryKey } from '../../lib/categories';
 import React, { useMemo } from 'react';
 import { Heart, Share2, Trash2 } from 'lucide-react';
 import { Site } from '../../types';
@@ -56,7 +57,7 @@ const FavoritosPanel: React.FC<FavoritosPanelProps> = ({ ids, query, onOpen, onT
         {favs.map((s) => (
           <Card key={s.id} className="overflow-hidden">
             <LazyImage
-              src={s.logoUrl}
+              src={s.logoUrl} tint={getCategoryKey(s.tipo)}
               alt={getTranslated(s, 'nombre', language) as string}
               className="w-full h-36 object-cover bg-white"
             />

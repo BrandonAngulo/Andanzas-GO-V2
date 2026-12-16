@@ -13,7 +13,7 @@ interface PageHeaderProps {
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, actions, className }) => (
   <header className={cn('mb-5 flex flex-wrap items-end justify-between gap-3', className)}>
     <div className="min-w-0">
-      <h2 className="text-display text-foreground">{title}</h2>
+      <h2 className="font-heading text-[1.875rem] font-semibold leading-[1.1] tracking-tight text-foreground">{title}</h2>
       {subtitle && <p className="mt-1 text-label text-muted-foreground">{subtitle}</p>}
     </div>
     {actions}

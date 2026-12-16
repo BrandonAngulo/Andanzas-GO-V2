@@ -19,12 +19,14 @@ import { LazyImage } from '../ui/lazy-image';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { cn, getTranslated } from '../../lib/utils';
-import { getCategoryMeta, getCategoryMetaByKey } from '../../lib/categories';
+import { getCategoryMeta, getCategoryMetaByKey, getCategoryKey, type CategoryKey } from '../../lib/categories';
 import { getRouteImage } from '../../lib/route-media';
 import { MOODS, suggestPlan, upcomingEvents, type MoodId, type Suggestion } from '../../lib/hoy';
 import { WordOfTheDayCard } from '../dictionary/WordOfTheDayCard';
 import { DictionaryDetail } from '../dictionary/DictionaryDetail';
 import { DailyQuestion } from '../views/DailyQuestion';
+import { AndiMark } from '../layout/AndiMark';
+import { CartaDeHoy, type Plato } from './hoy/CartaDeHoy';
 
 interface HoyPanelProps {
   sites: Site[];
@@ -68,14 +70,15 @@ const Row: React.FC<{
   title: string;
   subtitle: string;
   icon?: React.ReactNode;
+  tint?: CategoryKey;
   onOpen: () => void;
-}> = ({ image, title, subtitle, icon, onOpen }) => (
+}> = ({ image, title, subtitle, icon, tint, onOpen }) => (
   <button
     type="button"
     onClick={onOpen}
-    className="flex w-full min-h-[4.5rem] items-center gap-3 rounded-2xl border bg-card p-2.5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className="flex w-full min-h-[4.5rem] items-center gap-3 rounded-xl bg-card p-2.5 text-left shadow-sm transition-shadow hover:shadow-md dark:border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
-    <LazyImage src={image ?? ''} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />
+    <LazyImage src={image ?? ''} alt="" tint={tint} className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />
     <span className="min-w-0 flex-1">
       <span className="line-clamp-2 block text-label font-semibold text-foreground">{title}</span>
       <span className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
@@ -188,6 +191,36 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     return { kind, entry: learnEntries[Math.floor(r(2) * learnEntries.length)] } as const;
   }, [view, seed, sites, rutas, learnEntries]);
 
+  /** Carta de hoy: solo se anuncian recompensas que existen (hoy: Andas por parada de ruta y monedas de la pregunta del día). */
+  const platos = useMemo<Plato[]>(() => {
+    const out: Plato[] = [];
+    if (story) out.push({
+      id: 'entrada',
+      course: es ? 'Entrada' : 'Starter',
+      title: getTranslated(story, 'title', language) as string,
+      meta: es ? 'Aprender · historia de la semana' : 'Learn · story of the week',
+      rewards: [],
+      onOpen: () => onOpenLearnEntry(story.id),
+    });
+    if (route) out.push({
+      id: 'fuerte',
+      course: es ? 'Plato fuerte' : 'Main course',
+      title: getTranslated(route.ruta, 'nombre', language) as string,
+      meta: `${es ? 'Recorrer' : 'Walk'} · ${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
+      rewards: [{ kind: 'andas', label: es ? 'Andas por parada' : 'Andas per stop' }],
+      onOpen: () => onOpenRoute(route.ruta),
+    });
+    out.push({
+      id: 'postre',
+      course: es ? 'Postre' : 'Dessert',
+      title: es ? 'La pregunta del día' : "Today's question",
+      meta: es ? 'Jugar · 1 minuto' : 'Play · 1 minute',
+      rewards: [{ kind: 'monedas', label: es ? 'Monedas y racha' : 'Coins and streak' }],
+      onOpen: () => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos')),
+    });
+    return out;
+  }, [story, route, es, language, hasGameAccess, onOpenLearnEntry, onOpenRoute, onNavigate]);
+
   const openSuggestion = (s: Suggestion) => {
     if (s.kind === 'event' && s.event) onOpenEvent(s.event);
     else if (s.site) onOpenSite(s.site);
@@ -210,15 +243,23 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   /* ────────── Portada: una pregunta y pocas opciones ────────── */
   const home = (
     <>
-      <header>
-        <p className="type-overline text-muted-foreground">{today}</p>
-        <h1 className="mt-1 text-display text-foreground">{greeting(es)}</h1>
-        <p className="mt-1 text-title font-normal text-muted-foreground">{es ? '¿Qué te gustaría hacer hoy?' : 'What would you like to do today?'}</p>
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-label text-muted-foreground">{today}</p>
+          <h1 className="mt-1 font-heading text-[2rem] font-semibold leading-[1.05] tracking-tight text-foreground">{greeting(es)}</h1>
+          <p className="mt-1.5 font-heading text-[1.1875rem] text-muted-foreground">
+            {es ? 'Tu cultura, ' : 'Your culture, '}<span className="font-semibold text-primary">{es ? 'a la carta' : 'à la carte'}</span>
+          </p>
+        </div>
+        <AndiMark size={60} className="mt-1" />
       </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
+      {!isLoading && <div className="mt-5"><CartaDeHoy platos={platos} es={es} /></div>}
+
+      <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O elige por tu cuenta' : 'Or choose on your own'}</h2>
+
+      <div className="grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
         <OptionTile
-          tone="ink"
           icon={Dices}
           title={es ? 'Sorpréndeme' : 'Surprise me'}
           hint={es ? 'Un lugar, una ruta o una historia que quizá no conoces.' : 'A place, route or story you may not know.'}
@@ -281,6 +322,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         return (
           <FeatureCard
             image={surprise.site.logoUrl}
+            tint={getCategoryKey(surprise.site.tipo)}
             overline={es ? meta.es : meta.en}
             title={language === 'en' && surprise.site.nombre_en ? surprise.site.nombre_en : surprise.site.nombre}
             text={surprise.site.direccion ?? ''}
@@ -339,6 +381,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
               <Row
                 key={s.key}
                 image={s.image}
+                tint={s.categoryKey}
                 title={s.title}
                 subtitle={s.subtitle}
                 icon={s.kind === 'event' ? <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: meta.color }} aria-hidden="true" />}
@@ -466,25 +509,26 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 /** Tarjeta protagonista de una pantalla: una sola cosa grande, con su botón. */
 const FeatureCard: React.FC<{
   image?: string | null;
+  tint?: CategoryKey;
   overline: string;
   title: string;
   text: string;
   cta: string;
   onClick: () => void;
-}> = ({ image, overline, title, text, cta, onClick }) => (
+}> = ({ image, tint, overline, title, text, cta, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="group block w-full overflow-hidden rounded-3xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    className="group block w-full overflow-hidden rounded-xl bg-card text-left shadow-sm dark:border transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
   >
     {image && (
       <div className="relative h-44 bg-muted">
-        <LazyImage src={image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <LazyImage src={image} alt="" tint={tint} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       </div>
     )}
     <div className="p-4">
       <p className="type-overline text-muted-foreground">{overline}</p>
-      <p className="mt-1 text-title text-foreground">{title}</p>
+      <p className="mt-1 font-heading text-[1.375rem] font-semibold leading-tight text-foreground">{title}</p>
       {text && <p className="mt-1 text-label text-muted-foreground">{text}</p>}
       <span className="mt-3 inline-flex items-center gap-1 text-label font-semibold text-primary">{cta} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
     </div>

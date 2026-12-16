@@ -30,8 +30,8 @@ export default {
             // Escala tipográfica semántica. Sustituye a los text-[Npx] sueltos:
             // ningún texto de lectura baja de 12px (caption).
             fontSize: {
-                display: ['2.25rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '700' }],
-                title: ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.015em', fontWeight: '700' }],
+                display: ['2.25rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '600' }],
+                title: ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.015em', fontWeight: '600' }],
                 heading: ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.01em', fontWeight: '600' }],
                 body: ['1rem', { lineHeight: '1.5' }],
                 label: ['0.875rem', { lineHeight: '1.35', fontWeight: '500' }],
@@ -71,6 +71,19 @@ export default {
                 warning: { DEFAULT: token('warning'), foreground: token('warning-foreground'), soft: token('warning-soft'), ink: token('warning-ink') },
                 info: { DEFAULT: token('info'), foreground: token('info-foreground'), soft: token('info-soft') },
 
+                // Tintes pastel del fondo de la imagen de cada sitio
+                tint: {
+                    historia: token('tint-historia'),
+                    arte: token('tint-arte'),
+                    musica: token('tint-musica'),
+                    parques: token('tint-parques'),
+                    gastronomia: token('tint-gastronomia'),
+                    museos: token('tint-museos'),
+                    escenarios: token('tint-escenarios'),
+                    deportes: token('tint-deportes'),
+                    neutro: token('tint-neutro'),
+                },
+
                 // Categorías de sitios (mapa, chips y leyenda comparten este set)
                 cat: {
                     parques: token('cat-parques'),
@@ -99,12 +112,12 @@ export default {
             // Tres niveles de elevación, tintados con la tinta de marca (no negro puro).
             // xl y 2xl se pliegan a lg para no tener sombras “flotantes” sueltas.
             boxShadow: {
-                sm: '0 1px 2px 0 hsl(var(--shadow) / 0.06)',
-                DEFAULT: '0 1px 3px 0 hsl(var(--shadow) / 0.08), 0 1px 2px -1px hsl(var(--shadow) / 0.06)',
-                md: '0 2px 8px -2px hsl(var(--shadow) / 0.10), 0 1px 3px -1px hsl(var(--shadow) / 0.06)',
-                lg: '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
-                xl: '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
-                '2xl': '0 12px 28px -8px hsl(var(--shadow) / 0.16), 0 4px 10px -4px hsl(var(--shadow) / 0.08)',
+                sm: '0 1px 2px hsl(var(--shadow) / 0.06), 0 6px 20px hsl(var(--shadow) / 0.05)',
+                DEFAULT: '0 1px 2px hsl(var(--shadow) / 0.06), 0 8px 24px hsl(var(--shadow) / 0.06)',
+                md: '0 2px 4px hsl(var(--shadow) / 0.06), 0 12px 28px hsl(var(--shadow) / 0.09)',
+                lg: '0 4px 8px hsl(var(--shadow) / 0.07), 0 18px 40px hsl(var(--shadow) / 0.14)',
+                xl: '0 4px 8px hsl(var(--shadow) / 0.07), 0 18px 40px hsl(var(--shadow) / 0.14)',
+                '2xl': '0 4px 8px hsl(var(--shadow) / 0.07), 0 18px 40px hsl(var(--shadow) / 0.14)',
                 inner: 'inset 0 1px 2px 0 hsl(var(--shadow) / 0.06)',
             },
 

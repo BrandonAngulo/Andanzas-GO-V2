@@ -15,7 +15,7 @@ import { CategoryCarousel } from '../shared/CategoryCarousel';
 import { Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
-import { getCategoryMetaByKey } from '../../lib/categories';
+import { getCategoryMetaByKey, getCategoryKey } from '../../lib/categories';
 
 // --- Reusable Card Components for the Feed ---
 
@@ -25,7 +25,7 @@ const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void }> = ({ 
   return (
     <Card interactive className="group flex h-full min-h-0 flex-col overflow-hidden rounded-2xl sm:min-h-[14rem]">
       <LazyImage
-        src={site.logoUrl}
+        src={site.logoUrl} tint={getCategoryKey(site.tipo)}
         alt={getTranslated(site, 'nombre', language) as string}
         textFallback={getTranslated(site, 'nombre', language) as string}
         className="h-32 w-full bg-muted object-cover"
@@ -198,7 +198,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
     <ScrollArea className="h-full">
       {!query && (
         <div className="px-4 pb-4 pt-5 md:px-6">
-          <h2 className="text-display">{language === 'es' ? 'Lugares para vivir Cali' : 'Places to experience Cali'}</h2>
+          <h2 className="font-heading text-[1.875rem] font-semibold leading-[1.1] tracking-tight">{language === 'es' ? 'Lugares para vivir Cali' : 'Places to experience Cali'}</h2>
           <p className="mt-1 text-label text-muted-foreground">
             {language === 'es' ? 'Elige una categoría o mira lo imperdible de esta semana.' : 'Pick a category or see this week’s must-sees.'}
           </p>
@@ -218,8 +218,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
       {/* Imperdibles de la semana: los mismos lugares que se destacan en el mapa */}
       {!query && !categoryFilter && imperdibles.length > 0 && (
         <div className="mb-6 px-4 md:px-6">
-          <h3 className="mb-1 flex items-center gap-2 text-title">
-            <Star className="h-5 w-5 fill-gold text-gold" aria-hidden="true" />
+          <h3 className="mb-1 font-heading text-[1.25rem] font-semibold">
             {language === 'es' ? 'Imperdibles de la semana' : 'This week’s must-sees'}
           </h3>
           <p className="mb-4 text-caption text-muted-foreground">{language === 'es' ? 'Cambian cada lunes. También los ves marcados en el mapa.' : 'They change every Monday. You also see them marked on the map.'}</p>
@@ -231,22 +230,22 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
                   type="button"
                   key={site.id}
                   onClick={() => onOpenSite(site)}
-                  className="group relative h-44 w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:shrink"
+                  className="group w-[78%] shrink-0 snap-start overflow-hidden rounded-xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border sm:w-auto sm:shrink"
                 >
                   <LazyImage
-                    src={site.logoUrl}
+                    src={site.logoUrl} tint={getCategoryKey(site.tipo)}
                     alt={getTranslated(site, 'nombre', language) as string}
                     textFallback={site.nombre}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="h-32 w-full object-cover"
                     style={imagePositionStyle(site.image_position)}
                   />
-                  <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/30 to-transparent p-4">
-                    <Badge className="mb-1.5 w-fit border-none bg-primary text-primary-foreground">
-                      {event ? <CalendarDays className="mr-1 inline h-3 w-3" /> : <meta.icon className="mr-1 inline h-3 w-3" />}
+                  <div className="p-3.5">
+                    <p className="flex items-center gap-1.5 text-caption font-semibold text-primary">
+                      {event ? <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> : <meta.icon className="h-3.5 w-3.5" aria-hidden="true" />}
                       {event ? (language === 'es' ? 'Esta semana' : 'This week') : (language === 'es' ? meta.es : meta.en)}
-                    </Badge>
-                    <h4 className="text-heading text-ink-foreground">{getTranslated(site, 'nombre', language)}</h4>
-                    {reason && <p className="line-clamp-2 text-caption text-ink-foreground/80">{reason}</p>}
+                    </p>
+                    <h4 className="mt-0.5 font-heading text-[1.0625rem] font-semibold leading-snug text-foreground">{getTranslated(site, 'nombre', language)}</h4>
+                    {reason && <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">{reason}</p>}
                   </div>
                 </button>
               );
@@ -259,8 +258,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
       {!query && !categoryFilter && (
         <div className="px-4 md:px-6 mb-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="flex items-center gap-2 text-title">
-              <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
+            <h3 className="font-heading text-[1.25rem] font-semibold">
               {language === 'es' ? 'Para empezar' : 'Start here'}
             </h3>
           </div>
@@ -269,7 +267,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
           {promotedBanners.length === 0 && !bannersLoaded ? (
             <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
               {[1,2,3].map(i => (
-                <div key={i} className="h-40 w-[78%] shrink-0 snap-start rounded-2xl bg-muted animate-pulse sm:w-auto sm:shrink" />
+                <div key={i} className="h-52 w-[78%] shrink-0 snap-start rounded-xl bg-muted animate-pulse sm:w-auto sm:shrink" />
               ))}
             </div>
           ) : promotedBanners.length === 0 ? null : (
@@ -280,7 +278,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
                   <button
                     type="button"
                     key={banner.id}
-                    className="group relative h-40 w-[78%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:shrink"
+                    className="group w-[78%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border sm:w-auto sm:shrink"
                     onClick={() => handleBannerClick(banner)}
                   >
                     <LazyImage
@@ -288,23 +286,18 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
                       alt={banner.title}
                       fallbackSrc={banner.target_type ? PROMOTED_BANNER_FALLBACK[banner.target_type] : undefined}
                       textFallback={banner.title}
-                      className="w-full h-full object-cover absolute inset-0 transition-transform duration-700 group-hover:scale-105"
+                      className="h-32 w-full object-cover"
                       style={imagePositionStyle(banner.image_position)}
                     />
-                    <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/30 to-transparent p-4">
+                    <div className="p-3.5">
                       {banner.tag && (
-                        <Badge className="mb-1.5 w-fit border-none bg-primary text-primary-foreground">
-                          {Icon && React.createElement(Icon, { className: 'w-3 h-3 inline mr-1' })}
+                        <p className="flex items-center gap-1.5 text-caption font-semibold text-primary">
+                          {Icon && React.createElement(Icon, { className: 'h-3.5 w-3.5', 'aria-hidden': true })}
                           {banner.tag}
-                        </Badge>
+                        </p>
                       )}
-                      <h4 className="mb-0.5 text-heading text-ink-foreground">{banner.title}</h4>
-                      {banner.subtitle && (
-                        <p className="line-clamp-2 text-caption text-ink-foreground/80">{banner.subtitle}</p>
-                      )}
-                      <div className="mt-2 flex items-center text-caption font-semibold text-ink-foreground/80 transition-colors group-hover:text-ink-foreground">
-                        {language === 'es' ? 'Ver más' : 'Learn more'} <ArrowRight className="w-3 h-3 ml-1" />
-                      </div>
+                      <h4 className="mt-0.5 font-heading text-[1.0625rem] font-semibold leading-snug text-foreground">{banner.title}</h4>
+                      {banner.subtitle && <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">{banner.subtitle}</p>}
                     </div>
                   </button>
                 );
@@ -324,7 +317,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
           </div>
         )}
         {!query && !categoryFilter && (
-          <h3 className="mb-3 ml-1 text-title">{language === 'es' ? 'Lugares' : 'Places'}</h3>
+          <h3 className="mb-3 ml-1 font-heading text-[1.25rem] font-semibold">{language === 'es' ? 'Lugares' : 'Places'}</h3>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
         {feedItems.length > 0 ? (

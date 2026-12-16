@@ -1,3 +1,5 @@
+import { getCategoryKey } from '../../lib/categories';
+import { isIllustration } from '../../lib/tints';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { X, Heart, MapPin, Star, Route, Landmark, Award, ScrollText, Lightbulb, Music, UtensilsCrossed, Sparkles, CheckCircle, Shirt, Coffee, Sun, Cookie, ShieldCheck, Camera, Footprints, Activity, Clock, Calendar, ChevronLeft, Users, HelpCircle, Target, BookOpen, ArrowRight, Lock } from 'lucide-react';
@@ -66,10 +68,11 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                                 src={data.img || data.logoUrl || data.image_url}
                                 alt={viewTitle as string}
                                 textFallback={viewTitle as string}
+                                tint={type === 'site' ? getCategoryKey((data as any).tipo) : undefined}
                                 className="w-full h-full object-cover"
                                 style={imagePositionStyle((data as any).image_position)}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
+                            {!isIllustration(data.img || data.logoUrl || data.image_url) && <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />}
                             {(data.image_credit) && (
                                 <p className="absolute bottom-2 right-3 max-w-[85%] truncate rounded-full bg-ink/75 px-2.5 py-1 text-caption text-ink-foreground">
                                     Foto: {data.image_credit}

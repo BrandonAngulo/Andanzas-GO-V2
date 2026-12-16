@@ -72,7 +72,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
                 "snap-start flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors border shadow-sm",
                 isActive 
                   ? "bg-primary text-primary-foreground border-primary" 
-                  : "bg-card text-foreground border-border hover:bg-accent hover:text-accent-foreground"
+                  : "bg-card text-foreground border-transparent dark:border-border hover:bg-accent hover:text-accent-foreground"
               )}
             >
               {cat.icon && <span className={cn("flex-shrink-0", isActive ? "text-primary-foreground" : "text-muted-foreground")}>{cat.icon}</span>}

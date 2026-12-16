@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
 import { Image as ImageIcon } from 'lucide-react';
+import type { CategoryKey } from '../../lib/categories';
+import { isIllustration, tintBackground } from '../../lib/tints';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     fallbackSrc?: string;
     textFallback?: string;
+    /** Categoría del sitio: da el fondo pastel a las ilustraciones (dirección C). */
+    tint?: CategoryKey;
 }
 
 export const LazyImage: React.FC<LazyImageProps> = ({
@@ -13,6 +17,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     className,
     fallbackSrc,
     textFallback,
+    tint,
     style,
     onLoad,
     onError,
@@ -55,8 +60,13 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         onError?.(event);
     };
 
+    const illustration = isIllustration(resolvedSrc);
+
     return (
-        <div className={cn("relative overflow-hidden bg-muted isolate", className)}>
+        <div
+            className={cn("relative overflow-hidden bg-muted isolate", className)}
+            style={illustration ? { backgroundColor: tintBackground(tint) } : undefined}
+        >
             {/* 1. Loading Skeleton */}
             {status === 'loading' && (
                 <div className="absolute inset-0 flex items-center justify-center bg-muted animate-pulse z-10">
@@ -84,7 +94,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
                     onLoad={handleLoad}
                     onError={handleError}
                     className={cn(
-                        "h-full w-full object-cover transition-opacity duration-500",
+                        "h-full w-full transition-opacity duration-500",
+                        illustration ? 'object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-xl' : 'object-cover',
                         status === 'loaded' ? 'opacity-100' : 'opacity-0'
                     )}
                     style={{ ...(style || {}), ...(status === 'error' ? { display: 'none' } : {}) }}

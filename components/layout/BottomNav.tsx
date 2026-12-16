@@ -19,13 +19,14 @@ function IconTab({ icon: Icon, label, active, onClick }: IconTabProps) {
       onClick={onClick}
       className={cn(
         'relative flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'bg-accent text-primary' : 'text-muted-foreground hover:text-foreground'
+        active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
       )}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
     >
       <Icon className={cn('h-6 w-6', active && 'stroke-[2.25px]')} aria-hidden="true" />
-      <span className="w-full truncate text-center text-caption font-semibold leading-none">{label}</span>
+      <span className={cn('w-full truncate text-center text-caption leading-none', active ? 'font-bold' : 'font-medium')}>{label}</span>
+      {active && <span className="absolute -top-1 h-0.5 w-8 rounded-full bg-primary" aria-hidden="true" />}
     </button>
   );
 }
@@ -41,7 +42,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ activePanel, setActivePanel }) =>
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-header border-t bg-card px-2 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-header border-t border-border/70 bg-card/92 backdrop-blur-md px-2 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
       aria-label="Navegación principal"
     >
       <div className="mx-auto flex max-w-lg items-stretch gap-1">

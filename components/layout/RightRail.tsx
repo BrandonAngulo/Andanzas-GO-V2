@@ -1,3 +1,4 @@
+import { getCategoryKey } from '../../lib/categories';
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { RECOMENDADOS_IDS } from '../../constants';
@@ -49,7 +50,7 @@ const RightRail: React.FC<RightRailProps> = ({ aiTips, onOpenSite, sites }) => {
                   className="flex items-start gap-3 w-full text-left p-2 rounded-lg hover:bg-muted transition-colors"
                 >
                   <LazyImage
-                    src={site.logoUrl}
+                    src={site.logoUrl} tint={getCategoryKey(site.tipo)}
                     alt={getTranslated(site, 'nombre', language) as string}
                     className="h-12 w-12 rounded object-cover flex-shrink-0 bg-white"
                   />

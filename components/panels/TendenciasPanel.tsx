@@ -1,3 +1,4 @@
+import { getCategoryKey } from '../../lib/categories';
 import React, { useMemo } from 'react';
 import { Star } from 'lucide-react';
 import { Site } from '../../types';
@@ -36,7 +37,7 @@ const TendenciasPanel: React.FC<TendenciasPanelProps> = ({ items, query, onOpenS
             <CardContent className="p-4 sm:p-6 flex items-center gap-4 sm:gap-6">
               <Badge variant="secondary" className="rounded-full h-7 w-7 flex items-center justify-center flex-shrink-0">{idx + 1}</Badge>
               <LazyImage
-                src={s.logoUrl}
+                src={s.logoUrl} tint={getCategoryKey(s.tipo)}
                 alt={getTranslated(s, 'nombre', language) as string}
                 className="h-16 w-16 object-cover rounded-lg flex-shrink-0 bg-white"
               />

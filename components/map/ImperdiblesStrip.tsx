@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CalendarDays, ChevronDown, Star } from 'lucide-react';
 import type { Site } from '../../types';
 import type { Imperdible } from '../../lib/imperdibles';
-import { getCategoryMetaByKey } from '../../lib/categories';
+import { getCategoryMetaByKey, getCategoryKey } from '../../lib/categories';
 import { getTranslated } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
 import { imagePositionStyle } from '../shared/ImagePositioner';
@@ -65,7 +65,7 @@ export const ImperdiblesStrip: React.FC<ImperdiblesStripProps> = ({ picks, langu
                   className="flex w-full items-center gap-3 rounded-2xl border bg-card p-2 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LazyImage
-                    src={site.logoUrl}
+                    src={site.logoUrl} tint={getCategoryKey(site.tipo)}
                     alt=""
                     textFallback={site.nombre}
                     className="h-16 w-16 shrink-0 rounded-xl bg-muted object-cover"

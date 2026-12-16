@@ -17,26 +17,26 @@
 @layer base {
   :root {
     /* Superficies */
-    --background: 40 30% 97%;          /* papel cálido muy claro */
-    --foreground: 200 55% 11%;         /* tinta */
+    --background: 60 14% 96%;          /* #F6F6F2 fondo calmo */
+    --foreground: 189 48% 12%;         /* #102A2E tinta */
     --card: 0 0% 100%;
-    --card-foreground: 200 55% 11%;
+    --card-foreground: 189 48% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 200 55% 11%;
+    --popover-foreground: 189 48% 12%;
 
     /* Marca: verde Andi (oscurecido para cumplir AA con texto blanco) */
-    --primary: 158 85% 26%;
+    --primary: 155 84% 26%;               /* #0A7A4C verde Andanzas */
     --primary-foreground: 0 0% 100%;
-    --ring: 158 85% 26%;
+    --ring: 155 84% 26%;
 
     /* Neutros */
-    --secondary: 40 20% 94%;
-    --secondary-foreground: 200 55% 11%;
-    --muted: 40 20% 94%;
-    --muted-foreground: 200 12% 36%;
-    --accent: 158 30% 92%;             /* hover/seleccion con tinte de marca */
-    --accent-foreground: 200 55% 11%;
-    --border: 40 15% 88%;
+    --secondary: 60 10% 93%;
+    --secondary-foreground: 189 48% 12%;
+    --muted: 60 10% 93%;
+    --muted-foreground: 160 7% 38%;      /* #5F6C68, AA sobre fondo */
+    --accent: 146 30% 93%;             /* #E8F3ED selección con tinte de marca */
+    --accent-foreground: 189 48% 12%;
+    --border: 60 9% 89%;
     --input: 200 10% 55%;
 
     /* Estado destructivo */
@@ -46,8 +46,8 @@
     /* Marca extendida */
     --ink: 193 85% 16%;                /* verde-petróleo: navegación, héroes oscuros */
     --ink-foreground: 40 30% 97%;
-    --paper: 41 47% 94%;               /* superficie cálida secundaria */
-    --warm: 28 92% 52%;                /* naranja: acento de viaje / acción secundaria */
+    --paper: 48 28% 93%;               /* superficie cálida secundaria */
+    --warm: 22 80% 51%;                /* #E8651F naranja: acción secundaria */
     --warm-foreground: 200 55% 11%;
     --gold: 42 91% 58%;                /* dorado: solo recompensa y progreso */
     --gold-foreground: 200 55% 11%;
@@ -76,8 +76,19 @@
     --cat-institucional: 215 18% 40%;
 
     /* Forma y elevación */
-    --radius: 1rem;
-    --shadow: 200 50% 10%;             /* color base de las sombras (tinta, no negro) */
+    --radius: 1.25rem;
+    --shadow: 189 48% 12%;             /* color base de las sombras (tinta, no negro) */
+
+    /* Tintes pastel de la imagen de cada sitio (dirección C) */
+    --tint-historia: 43 40% 90%;
+    --tint-arte: 14 55% 91%;
+    --tint-musica: 40 85% 90%;
+    --tint-parques: 140 32% 90%;
+    --tint-gastronomia: 24 75% 91%;
+    --tint-museos: 180 25% 89%;
+    --tint-escenarios: 275 30% 92%;
+    --tint-deportes: 205 45% 92%;
+    --tint-neutro: 60 8% 91%;
 
     /* Accesibilidad: multiplicadores controlados por el menú de accesibilidad */
     --font-size-multiplier: 1;
@@ -140,6 +151,16 @@
     --cat-institucional: 215 20% 66%;
 
     --shadow: 0 0% 0%;
+
+    --tint-historia: 43 18% 20%;
+    --tint-arte: 14 22% 20%;
+    --tint-musica: 40 28% 20%;
+    --tint-parques: 140 18% 18%;
+    --tint-gastronomia: 24 26% 20%;
+    --tint-museos: 180 14% 19%;
+    --tint-escenarios: 275 14% 21%;
+    --tint-deportes: 205 20% 20%;
+    --tint-neutro: 200 10% 20%;
   }
 
   html {
