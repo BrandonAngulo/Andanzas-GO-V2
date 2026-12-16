@@ -353,7 +353,7 @@ const MapSearch = ({ sites, onPick, language, onActiveChange }: { sites: Site[];
 
     return (
         <div className="pointer-events-auto relative z-20 min-w-0 flex-1 md:hidden" role="search">
-            <Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
                 type="search"
                 value={query}
@@ -361,7 +361,7 @@ const MapSearch = ({ sites, onPick, language, onActiveChange }: { sites: Site[];
                 onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
                 aria-label={language === 'es' ? 'Buscar un lugar en el mapa' : 'Search a place on the map'}
                 placeholder={language === 'es' ? 'Buscar un lugar' : 'Search a place'}
-                className="h-11 w-full rounded-full border bg-card pl-10 pr-4 text-body shadow-md placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-11 w-full rounded-full bg-transparent pl-10 pr-2 text-body placeholder:text-muted-foreground focus-visible:outline-none"
             />
             {query.trim().length >= 2 && (
                 <ul className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border bg-popover p-1 shadow-lg">
@@ -504,6 +504,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
     const activeCount = activeGroups.length + extraFilters;
     const filtersActive = activeCount > 0;
     const iconButton = 'h-11 w-11 rounded-full border bg-card p-0 text-foreground shadow-md hover:bg-muted';
+    const toolButton = 'h-11 w-11 rounded-none border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-muted';
 
     return (
         <div className="relative h-full overflow-hidden font-sans">
@@ -540,15 +541,15 @@ const MapWrapper = (props: MapaGoogleProps) => {
 
             {/* Controles */}
             <div className={cn('pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] flex flex-col gap-2', showFilterPanel ? 'z-modal' : 'z-[12]')}>
-                <div className="flex items-start gap-2">
+                <div className="relative flex items-center gap-2 max-md:pointer-events-auto max-md:h-12 max-md:gap-0 max-md:rounded-full max-md:border max-md:bg-card max-md:pl-1 max-md:shadow-md max-md:focus-within:ring-2 max-md:focus-within:ring-ring">
                     <MapSearch sites={props.sites} onPick={(site) => focusSite(site, true)} language={language} onActiveChange={setSearching} />
 
-                    <div className="pointer-events-auto relative ml-auto shrink-0 md:order-first md:ml-0">
+                    <div className="pointer-events-auto relative shrink-0 max-md:ml-auto max-md:mr-1 max-md:border-l max-md:pl-1 md:order-first">
                         <Button
                             variant="secondary"
                             aria-label={es ? 'Filtros' : 'Filters'}
                             aria-expanded={showFilterPanel}
-                            className={cn(iconButton, 'relative md:w-auto md:px-4', filtersActive && 'border-primary')}
+                            className={cn(iconButton, 'relative max-md:h-10 max-md:w-10 max-md:border-0 max-md:bg-transparent max-md:shadow-none md:w-auto md:px-4', filtersActive && 'border-primary max-md:bg-primary/10')}
                             onClick={() => setShowFilterPanel((s) => !s)}
                         >
                             <Filter className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -645,11 +646,17 @@ const MapWrapper = (props: MapaGoogleProps) => {
                             </>
                         )}
                     </div>
+                    {props.onCreateRoute && !props.activeRoute && (
+                        <Button onClick={props.onCreateRoute} variant="secondary" className="pointer-events-auto ml-auto hidden h-11 rounded-full border bg-card px-4 shadow-md hover:bg-muted md:inline-flex">
+                            <RouteIcon className="h-4 w-4" aria-hidden="true" />
+                            {es ? 'Crear ruta' : 'Create route'}
+                        </Button>
+                    )}
                 </div>
 
                 {/* Filtros activos: etiquetas visibles que se pueden quitar con un toque (nada oculto tras un deslizamiento) */}
                 {activeGroups.length > 0 && (
-                    <div className="pointer-events-auto flex flex-wrap items-center gap-2 max-md:pr-14 md:absolute md:left-[7.75rem] md:right-32 md:top-1.5" role="group" aria-label={es ? 'Categorías activas' : 'Active categories'}>
+                    <div className="pointer-events-auto flex flex-wrap items-center gap-2 max-md:pr-14 md:absolute md:left-[7.75rem] md:right-40 md:top-1.5" role="group" aria-label={es ? 'Categorías activas' : 'Active categories'}>
                         {activeGroups.map(({ meta, cats }) => {
                             const Icon = meta.icon;
                             return (
@@ -685,20 +692,34 @@ const MapWrapper = (props: MapaGoogleProps) => {
                         )}
                     </div>
 
-                    <div className="pointer-events-auto flex flex-col items-end gap-2">
-                        {props.onCreateRoute && !props.activeRoute && (
-                            <Button onClick={props.onCreateRoute} variant="secondary" className="hidden h-11 rounded-full px-4 shadow-md md:inline-flex">
-                                <RouteIcon className="h-4 w-4" aria-hidden="true" />
-                                {es ? 'Crear ruta' : 'Create route'}
-                            </Button>
-                        )}
+                    {/* Herramientas del mapa: un solo bloque, no botones sueltos */}
+                    <div className="pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-card shadow-md">
+                        <Button
+                            onClick={toggleLocation}
+                            variant="ghost"
+                            aria-label={locating ? t('locating') : t('myLocation')}
+                            title={t('myLocation')}
+                            aria-pressed={locating}
+                            className={cn(toolButton, locating && 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground')}
+                        >
+                            {locating ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Navigation className="h-5 w-5" aria-hidden="true" />}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            aria-label={es ? 'Ver todos los sitios' : 'See all sites'}
+                            title={es ? 'Ver todo' : 'See all'}
+                            className={cn(toolButton, 'border-t')}
+                            onClick={() => map && fitToSites(map, props.sites, true)}
+                        >
+                            <Maximize className="h-5 w-5" aria-hidden="true" />
+                        </Button>
                         {props.help && (
                             <InfoHint
                                 title={props.help.title}
                                 label={props.help.title}
                                 body={props.help.body}
                                 trigger={
-                                    <Button variant="secondary" aria-label={props.help.title} className={iconButton}>
+                                    <Button variant="ghost" aria-label={props.help.title} title={props.help.title} className={cn(toolButton, 'border-t')}>
                                         <HelpCircle className="h-5 w-5" aria-hidden="true" />
                                     </Button>
                                 }
@@ -706,32 +727,15 @@ const MapWrapper = (props: MapaGoogleProps) => {
                         )}
                         {props.onSOS && (
                             <Button
-                                variant="secondary"
+                                variant="ghost"
                                 aria-label={es ? 'Abrir ayuda de emergencia' : 'Open emergency help'}
-                                className={cn(iconButton, 'border-destructive/40 text-destructive hover:bg-destructive/10 md:hidden')}
+                                title={es ? 'Emergencia' : 'Emergency'}
+                                className={cn(toolButton, 'border-t text-destructive hover:bg-destructive/10 hover:text-destructive md:hidden')}
                                 onClick={props.onSOS}
                             >
                                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                             </Button>
                         )}
-                        <Button
-                            onClick={toggleLocation}
-                            variant={locating ? 'default' : 'secondary'}
-                            aria-label={locating ? t('locating') : t('myLocation')}
-                            aria-pressed={locating}
-                            className={cn(iconButton, locating && 'border-primary bg-primary text-primary-foreground hover:bg-primary/90')}
-                        >
-                            {locating ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Navigation className="h-5 w-5" aria-hidden="true" />}
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            aria-label={es ? 'Ver todos los sitios' : 'See all sites'}
-                            title={es ? 'Ver todo' : 'See all'}
-                            className={iconButton}
-                            onClick={() => map && fitToSites(map, props.sites, true)}
-                        >
-                            <Maximize className="h-5 w-5" aria-hidden="true" />
-                        </Button>
                     </div>
                 </div>
             </div>
