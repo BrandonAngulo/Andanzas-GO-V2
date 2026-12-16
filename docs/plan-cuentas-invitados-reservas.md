@@ -96,15 +96,25 @@ Eventos anónimos del embudo (ver [datos-observatorio-propuesta.md](datos-observ
 | Datos personales (Ley 1581) | Aviso claro, correo solo para lo que se promete, consentimiento separado para promociones. |
 | Menores de edad | Ya se pide confirmación de edad; revisar actividades con menores. |
 
-## Decisiones pendientes (dueño)
-1. ¿Cuánto puede jugar un invitado (primera partida, pregunta del día, todos los modos)?
-2. Recompensas del invitado: ¿«pendientes de reclamar» o no ganan nada hasta registrarse?
-3. Si el invitado se registra con un correo que ya tiene cuenta: ¿se fusiona el avance o prevalece la cuenta existente?
-4. Reservas v1: ¿solo actividades gratuitas de Andanzas Centro Cultural y rutas guiadas? ¿Quién crea y aprueba los cupos?
-5. Límites: personas por reserva, ventana de cancelación, política de inasistencia.
-6. Canales de aviso: correo transaccional (proveedor), notificaciones de la app, WhatsApp (no incluido).
-7. Pagos y terceros (teatros, aliados): fuera de esta fase hasta definir lo legal y la pasarela.
-8. Revisión jurídica del aviso de privacidad y de los consentimientos.
+## Decisiones tomadas (dueño, 16-dic-2026)
+1. **Invitado: 3 partidas.** Suficiente para engancharse; la pregunta del día cuenta como partida. A la tercera se invita a registrarse (se puede cerrar, pero no se juega una cuarta sin cuenta). *Se cuenta en el servidor, no en el navegador* (tabla de partidas del usuario anónimo), para que borrar datos del navegador no reinicie el contador.
+2. **Recompensas del invitado: «pendientes de reclamar».** Se acumulan (XP, insignias, Andas) y se activan al registrarse; nada canjeable sale antes. Hasta entonces se muestran como «guardado en tu cuenta de invitado».
+3. **Correo ya registrado: no se crea una cuenta nueva.** Se avisa «ya existe una cuenta con este correo», se invita a iniciar sesión y, al hacerlo, **se suma el avance del invitado a esa cuenta**. Además, opción «Mantener sesión iniciada» (activada por defecto) para evitar olvidos y que no se pierda el avance.
+4. **Reservas v1: probar con actividades de Andanzas Centro Cultural.** La oferta permanente de aliados es una estrategia aparte (conversaciones y alianzas), a construir después. Crea y aprueba los cupos el equipo de Andanzas desde el admin.
+
+### Consecuencias técnicas de estas decisiones
+- **Fusión al iniciar sesión (decisión 3):** iniciar sesión con una cuenta existente reemplaza la sesión de invitado, así que el avance quedaría huérfano. Solución: antes de iniciar sesión se guarda el token del invitado; justo después se llama a una **función de servidor** (Edge Function) que recibe *ambos* tokens, verifica que el invitado es anónimo y lo fusiona (partidas, XP, insignias, rachas, recompensas pendientes, favoritos) en la cuenta, sin duplicar. Nunca se fusiona con solo un `user_id` enviado desde el navegador (cualquiera podría robar progreso). Es la pieza más delicada: requiere pruebas con cuentas de verdad y un registro de auditoría.
+- **Sesión mantenida:** confirmar `persistSession` y `autoRefreshToken` en el cliente de Supabase (lib/supabaseClient.ts) y la duración de sesión/refresh en Supabase Auth; casilla «Mantener sesión iniciada» en el diálogo de ingreso.
+- **Contador de 3 partidas (decisión 1):** RPC `guest_games_remaining()` + comprobación en el inicio de partida (en el servidor, con RLS/RPC), y texto «Te queda 1 partida de invitado».
+- **Recompensas pendientes (decisión 2):** columna o estado `claimed_at` / `pending` en las transacciones del invitado; al conversión/fusión se marcan como reclamadas.
+- **Reservas (decisión 4):** el modelo de F4 se mantiene, pero v1 solo muestra «Reservar» en eventos con `booking_mode = 'internal'` creados desde el admin; el resto sigue con enlace externo o sin reserva.
+
+## Pendientes menores (dueño)
+- Límites de reserva: personas por reserva, ventana de cancelación y política de inasistencia.
+- Canales de aviso: correo transaccional (proveedor) y notificaciones de la app.
+- Pagos y terceros (teatros, aliados): fuera hasta definir lo legal y la pasarela, y hasta tener la estrategia de alianzas.
+- Revisión jurídica del aviso de privacidad y de los consentimientos.
+- **Acción en Supabase (solo la puedes hacer tú):** activar «Allow anonymous sign-ins» y el CAPTCHA en Authentication; el asistente no cambia la configuración de Auth de producción.
 
 ## Orden y dependencias
 F1 → F2 → F3 (los tres, juntos, forman «Invitados y cuentas»). F4 puede empezar en paralelo desde el modelo de datos, pero su interfaz usa F3. F6 se instala con la primera tanda de F1. F5 es continuo.
