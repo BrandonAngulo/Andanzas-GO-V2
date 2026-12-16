@@ -8,7 +8,7 @@ import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
-import { Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
+import { Search, X, Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
 import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
@@ -112,6 +112,9 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
 
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  // En celular no hay buscador en el encabezado: Lugares trae el suyo. En PC se sigue usando el del encabezado (`query`).
+  const [search, setSearch] = useState('');
+  const term = (search || query || '').trim();
   const [randomFact, setRandomFact] = useState<CuriousFact | null>(null);
   const [promotedBanners, setPromotedBanners] = useState<PromotedBanner[]>([]);
   const [bannersLoaded, setBannersLoaded] = useState(false);
@@ -164,16 +167,17 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
   ], [language]);
 
   const feedItems = useMemo(() => {
-    const normalizedQuery = query.toLowerCase().trim();
+    const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const normalizedQuery = norm(term);
     let filteredSites = sites;
     if (categoryFilter) {
       filteredSites = filteredSites.filter(s => getMacroCategory(getTranslated(s, 'tipo', 'es') as string, 'es') === categoryFilter);
     }
     if (normalizedQuery) {
       filteredSites = filteredSites.filter(s => {
-        const name = (getTranslated(s, 'nombre', language) as string).toLowerCase();
-        const type = getMacroCategory(getTranslated(s, 'tipo', language) as string, language).toLowerCase();
-        const desc = (getTranslated(s, 'descripcion', language) as string).toLowerCase();
+        const name = norm((getTranslated(s, 'nombre', language) as string) ?? '');
+        const type = norm(getMacroCategory(getTranslated(s, 'tipo', language) as string, language));
+        const desc = norm((getTranslated(s, 'descripcion', language) as string) ?? '');
         return name.includes(normalizedQuery) || type.includes(normalizedQuery) || desc.includes(normalizedQuery);
       });
     }
@@ -186,12 +190,12 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
       }
     }
     return combined;
-  }, [sites, query, language, categoryFilter]);
+  }, [sites, term, language, categoryFilter]);
 
   const es = language === 'es';
   const featuredIds = useMemo(() => new Set(imperdibles.map(i => i.site.id)), [imperdibles]);
   const activeFilterCount = categoryFilter ? 1 : 0;
-  const filtering = !!query || !!categoryFilter;
+  const filtering = !!term || !!categoryFilter;
   const activeTag = CATEGORY_TAGS.find(tag => tag.filter === categoryFilter);
   const tags: FilterTag[] = activeTag
     ? [{ key: 'cat', label: activeTag.label, color: getCategoryMetaByKey(getCategoryKey(activeTag.filter)).color, onRemove: () => setCategoryFilter(null) }]
@@ -207,6 +211,29 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-[92rem] px-4 pb-12 pt-2 md:px-6">
+        {/* Buscador propio solo en celular (en PC busca el del encabezado). */}
+        <div className="relative mb-2 md:hidden">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label={es ? 'Buscar lugares' : 'Search places'}
+            placeholder={es ? 'Buscar museos, teatros, murales…' : 'Search museums, theaters, murals…'}
+            className="h-11 w-full rounded-full border border-transparent bg-muted pl-10 pr-10 text-label text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={es ? 'Borrar búsqueda' : 'Clear search'}
+              className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         {/* Barra única: conteo y filtros. Las categorías se ven completas en el panel, sin deslizar. */}
         <div className="flex items-center justify-between gap-3">
           <p className="text-label text-muted-foreground">
@@ -291,7 +318,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
             ))
           ) : (
             <div className="col-span-full py-10 text-center text-muted-foreground">
-              {query ? `No se encontraron resultados para "${query}"` : 'No hay lugares en esta categoría'}
+              {term ? `No se encontraron resultados para "${term}"` : 'No hay lugares en esta categoría'}
             </div>
           )}
         </div>
