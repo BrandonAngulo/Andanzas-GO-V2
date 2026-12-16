@@ -55,8 +55,12 @@ export const gamificationService = {
     },
 
     async getEconomySummary() {
+        // Sin sesión no hay saldo: se evita la llamada (la función solo la ejecutan cuentas) y el ruido en consola.
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) return null;
         const { data, error } = await supabase.rpc('get_my_economy_summary');
         if (error) {
+            if (error.code === '42501') return null;
             console.error('Error fetching economy summary:', error);
             return null;
         }
