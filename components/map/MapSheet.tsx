@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronUp, MapPin, Navigation, Star, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CalendarDays, ChevronUp, Navigation, Star, X } from 'lucide-react';
 import type { Site } from '../../types';
 import type { Imperdible } from '../../lib/imperdibles';
 import { getCategoryKey, getCategoryMeta } from '../../lib/categories';
@@ -9,14 +9,11 @@ import { LazyImage } from '../ui/lazy-image';
 import { Button } from '../ui/button';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 
-type Snap = 'peek' | 'half' | 'full';
-const ORDER: Snap[] = ['peek', 'half', 'full'];
+type Snap = 'peek' | 'half';
 
 interface MapSheetProps {
   /** Imperdibles de la semana (ya filtrados por lo visible). */
   picks?: Imperdible[];
-  /** Sitios visibles en el mapa (respetan filtros). */
-  sites: Site[];
   /** Sitio elegido en el mapa: la hoja pasa a mostrar su ficha. */
   selected: Site | null;
   language: 'es' | 'en';
@@ -65,7 +62,7 @@ const SiteRow: React.FC<{ site: Site; language: 'es' | 'en'; note?: string; onPi
  * Sin selección muestra los imperdibles y los sitios del mapa; con un sitio elegido muestra su ficha.
  * Es la única capa inferior del mapa: nada más se abre debajo ni encima de ella.
  */
-export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, language, onPick, onCloseSelected, onOpenDetail }) => {
+export const MapSheet: React.FC<MapSheetProps> = ({ picks, selected, language, onPick, onCloseSelected, onOpenDetail }) => {
   const es = language === 'es';
   const [snap, setSnap] = useState<Snap>('peek');
   const drag = useRef<{ y: number } | null>(null);
@@ -76,16 +73,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
     setSnap(selectedId ? 'half' : 'peek');
   }, [selectedId]);
 
-  const rest = useMemo(() => {
-    const pickIds = new Set((picks ?? []).map((p) => p.site.id));
-    return [...sites]
-      .filter((s) => !pickIds.has(s.id))
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.nombre.localeCompare(b.nombre, 'es'))
-      .slice(0, 60);
-  }, [sites, picks]);
-
-  const step = (dir: 1 | -1) => setSnap((s) => ORDER[Math.max(0, Math.min(ORDER.length - 1, ORDER.indexOf(s) + dir))]);
-  const toggle = () => setSnap((s) => (s === 'peek' ? 'half' : s === 'half' ? 'peek' : 'half'));
+  const toggle = () => setSnap((s) => (s === 'peek' ? 'half' : 'peek'));
 
   const dragHandlers = {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
@@ -98,8 +86,8 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
       drag.current = null;
       if (!d) return;
       const dy = e.clientY - d.y;
-      // Arrastrar sube o baja la hoja; un toque la abre o la cierra.
-      if (Math.abs(dy) > 24) step(dy < 0 ? 1 : -1);
+      // Arrastrar hacia arriba la abre, hacia abajo la cierra; un toque la alterna.
+      if (Math.abs(dy) > 24) setSnap(dy < 0 ? 'half' : 'peek');
       else toggle();
     },
     onPointerCancel: () => {
@@ -112,9 +100,10 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
   };
 
   const hasPicks = !!picks?.length;
-  if (!selected && !hasPicks && sites.length === 0) return null;
-  const title = hasPicks ? (es ? 'Imperdibles de la semana' : 'This week’s must-sees') : es ? 'Sitios en el mapa' : 'Sites on the map';
-  const count = es ? `${sites.length} sitios` : `${sites.length} sites`;
+  // Sin imperdibles ni sitio elegido no hay hoja: el mapa y sus categorías hacen el resto.
+  if (!selected && !hasPicks) return null;
+  const title = es ? 'Imperdibles de la semana' : 'This week’s must-sees';
+  const count = String(picks?.length ?? 0);
   const selMeta = selected ? getCategoryMeta(selected.tipo) : null;
 
   return (
@@ -123,13 +112,12 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
       className={cn(
         'pointer-events-none absolute inset-x-0 bottom-0 z-[11] flex flex-col transition-[height] duration-300 ease-out',
         'md:inset-x-auto md:bottom-auto md:left-3 md:top-[4.75rem] md:h-auto md:w-80',
-        snap === 'full' ? 'md:max-h-[calc(100%-6rem)]' : 'md:max-h-[min(26rem,calc(100%-6rem))]',
+        'md:max-h-[min(26rem,calc(100%-6rem))]',
         snap === 'peek' && 'h-[4.5rem]',
-        snap === 'half' && 'h-[46%]',
-        snap === 'full' && 'h-[calc(100%-8.5rem)]'
+        snap === 'half' && 'h-[46%]'
       )}
     >
-      <div className="pointer-events-auto flex min-h-0 flex-1 flex-col rounded-t-3xl border border-b-0 bg-background/97 shadow-lg backdrop-blur md:rounded-3xl md:border-b">
+      <div className="pointer-events-auto flex min-h-0 flex-1 flex-col rounded-t-3xl border border-b-0 bg-background shadow-lg md:rounded-3xl md:border-b">
         <div
           className="touch-none select-none px-4 pb-2 pt-2 md:touch-auto"
           {...dragHandlers}
@@ -154,7 +142,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
                 </>
               ) : (
                 <>
-                  {hasPicks ? <Star className="h-4 w-4 shrink-0 fill-gold text-gold" aria-hidden="true" /> : <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
+                  <Star className="h-4 w-4 shrink-0 fill-gold text-gold" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-label font-semibold">{title}</span>
                   </span>
@@ -219,23 +207,6 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
               {(picks ?? []).map(({ site, event, reason }) => (
                 <SiteRow key={site.id} site={site} language={language} note={event ? `${es ? 'Esta semana: ' : 'This week: '}${reason}` : undefined} onPick={onPick} />
               ))}
-              {rest.length > 0 && (
-                <div className={cn(snap === 'full' ? 'block' : 'hidden')}>
-                  <p className="type-overline px-2 pb-1 pt-3 text-muted-foreground">{es ? 'Más sitios en el mapa' : 'More sites on the map'}</p>
-                  {rest.map((site) => (
-                    <SiteRow key={site.id} site={site} language={language} onPick={onPick} />
-                  ))}
-                </div>
-              )}
-              {rest.length > 0 && snap !== 'full' && (
-                <button
-                  type="button"
-                  onClick={() => setSnap('full')}
-                  className="mt-1 w-full rounded-2xl px-3 py-2 text-center text-label font-semibold text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {es ? `Ver los ${sites.length} sitios del mapa` : `See all ${sites.length} sites on the map`}
-                </button>
-              )}
             </div>
           )}
         </div>

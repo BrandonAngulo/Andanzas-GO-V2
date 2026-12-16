@@ -717,7 +717,6 @@ const MapWrapper = (props: MapaGoogleProps) => {
             {!searching && (selected || !props.activeRoute) && (
                 <MapSheet
                     picks={visiblePicks}
-                    sites={props.sites}
                     selected={selected}
                     language={language}
                     onPick={(site) => focusSite(site, true)}
