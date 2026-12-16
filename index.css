@@ -311,3 +311,10 @@ html[data-high-contrast="true"] .text-muted-foreground { color: #ddd !important;
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Detalle acoplado (lista | detalle) en pantallas anchas: la lista se aparta y el panel queda a la derecha. */
+:root { --docked-pane-w: min(40rem, 44vw); }
+@media (min-width: 1024px) {
+  html[data-docked-pane] #main-content { padding-right: calc(var(--docked-pane-w) + 0.75rem); transition: padding-right 200ms ease; }
+}

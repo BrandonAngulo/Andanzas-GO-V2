@@ -102,7 +102,13 @@ const pushHash = (route: { type: string; id: string } | null) => {
   if (!route || !route.type || !route.id) return;
   const next = `#/${route.type}/${route.id}`;
   if (window.location.hash !== next) {
-    window.location.hash = next;
+    // Con el detalle acoplado (PC) pasar de un lugar a otro reemplaza la entrada: cerrar vuelve a la lista, no al lugar anterior.
+    const alreadyInDetail = /^#\/(site|event|route)\//.test(window.location.hash);
+    if (alreadyInDetail && window.matchMedia('(min-width: 1024px)').matches) {
+      window.location.replace(next);
+    } else {
+      window.location.hash = next;
+    }
   }
 };
 

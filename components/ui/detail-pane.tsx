@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -21,45 +21,72 @@ interface DetailPaneProps {
  * Mismo encabezado, mismo cierre (X, Escape o tocar fuera) y mismo desplazamiento en todos.
  * Las ventanas pequeñas (avisos, formularios, ayuda) usan `Dialog`; esto es solo para detalle.
  */
+const DOCK_QUERY = '(min-width: 1024px)';
+
 export const DetailPane: React.FC<DetailPaneProps> = ({ open, onClose, title, actions, children, className }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // En pantallas anchas el detalle se «acopla» a la derecha y la lista sigue visible y usable (lista | detalle).
+  const [docked, setDocked] = useState(() => typeof window !== 'undefined' && window.matchMedia(DOCK_QUERY).matches);
+  const [dockTop, setDockTop] = useState(0);
+  useEffect(() => {
+    const mq = window.matchMedia(DOCK_QUERY);
+    const on = () => setDocked(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  useEffect(() => {
+    if (!open || !docked) return;
+    const root = document.documentElement;
+    const update = () => setDockTop(Math.max(0, Math.round(document.getElementById('main-content')?.getBoundingClientRect().top ?? 0)));
+    update();
+    root.dataset.dockedPane = '1';
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      delete root.dataset.dockedPane;
+    };
+  }, [open, docked]);
 
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus({ preventScroll: true });
+    if (!docked) panelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       // Si hay una ventana (Dialog) encima, ella responde primero a Escape.
       if (e.key !== 'Escape') return;
       const all = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-      if (all[all.length - 1] === panelRef.current) onClose();
+      if (docked ? all.length === 0 : all[all.length - 1] === panelRef.current) onClose();
     };
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!docked) document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open, onClose, docked]);
 
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[1300]">
-      <div className="absolute inset-0 bg-ink/40 animate-in fade-in-0 duration-200" onClick={onClose} aria-hidden="true" />
+    <div
+      className={cn('fixed z-[1300]', docked ? 'pointer-events-none bottom-0 right-0 w-[var(--docked-pane-w)]' : 'inset-0')}
+      style={docked ? { top: dockTop } : undefined}
+    >
+      {!docked && <div className="absolute inset-0 bg-ink/40 animate-in fade-in-0 duration-200" onClick={onClose} aria-hidden="true" />}
       <div
         ref={panelRef}
         tabIndex={-1}
         role="dialog"
-        aria-modal="true"
+        aria-modal={docked ? undefined : true}
         aria-labelledby={titleId}
         className={cn(
           'absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl border bg-background text-foreground shadow-2xl outline-none',
           'animate-in slide-in-from-bottom-8 duration-200',
           'md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[min(46rem,64vw)] md:rounded-none md:border-y-0 md:border-r-0 md:slide-in-from-right-8',
+          docked && 'pointer-events-auto lg:inset-0 lg:w-auto lg:border-l lg:shadow-xl lg:slide-in-from-right-4',
           className,
         )}
       >
