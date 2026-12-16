@@ -29,6 +29,7 @@ import { TimedModeHub } from './game-modes/TimedModeHub';
 import { DuelModeHub } from './game-modes/DuelModeHub';
 import { ClassicModeHub } from './game-modes/ClassicModeHub';
 import { VocabularyModeHub } from './game-modes/VocabularyModeHub';
+import { GameProfilePane } from './PerfilPanel';
 
 interface JuegosPanelProps {
     /** Abre el diálogo para iniciar sesión o crear cuenta (invitados). */
@@ -38,6 +39,7 @@ interface JuegosPanelProps {
 
 export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestAccount }) => {
     const { isGuest } = useAuth();
+    const [showGameProfile, setShowGameProfile] = useState(false);
     const [games, setGames] = useState<Game[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeInstructionsGame, setActiveInstructionsGame] = useState<Game | null>(null);
@@ -115,7 +117,8 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
     return (
         <ScrollArea className="h-full bg-background">
             <div className="relative mx-auto max-w-[92rem] space-y-4 overflow-hidden p-3 pb-16 md:p-5 md:pb-16 lg:pb-16">
-                <PageHeader title="Jugar" subtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento." className="mb-1" />
+                <PageHeader title="Jugar" subtitle="Elige una aventura, reta lo que sabes y convierte cada respuesta en un nuevo descubrimiento." className="mb-1" actions={<Button variant="outline" className="rounded-full" onClick={() => setShowGameProfile(true)}><Trophy className="mr-2 h-4 w-4" aria-hidden="true" /> Mi perfil de juego</Button>} />
+                <GameProfilePane open={showGameProfile} onClose={() => setShowGameProfile(false)} />
 
             {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
 

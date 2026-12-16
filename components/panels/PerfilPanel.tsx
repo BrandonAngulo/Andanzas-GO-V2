@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { Heart, MessageSquare, Route as RouteIcon, Flag, Trophy, Award, LogIn, UserCircle, UserPlus, Loader2, Chrome, Settings, MapPin, Share2, Map, Star, Trash2, Camera, Edit2, Info, ImageIcon, Coins, Gem, Sparkles, Flame, Target, Gamepad2, Calendar, Gift, TrendingUp } from 'lucide-react';
+import { Heart, MessageSquare, Route as RouteIcon, Flag, Trophy, Award, LogIn, UserCircle, UserPlus, Loader2, Chrome, Settings, MapPin, Share2, Map, Star, Trash2, Camera, Edit2, Info, ImageIcon, Coins, Gem, Sparkles, Flame, Target, Gamepad2, Calendar, Gift, TrendingUp, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { BadgeCard } from '../shared/BadgeCard';
 import { BadgeDetailDialog } from '../shared/BadgeDetailDialog';
@@ -32,6 +32,7 @@ import { imagePositionStyle, normalizeImagePosition } from '../shared/ImagePosit
 import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useLiveEconomy } from '../../hooks/useLiveEconomy';
+import { DetailPane } from '../ui/detail-pane';
 
 // Hardcoded avatars for immediate rendering in UI
 const HARDCODED_AVATARS = [
@@ -213,12 +214,14 @@ type EconomyResourceKey = keyof typeof ECONOMY_HELP;
 interface EconomyResourcesProps {
     values: Record<EconomyResourceKey, string | number>;
     desktop?: boolean;
+    /** Si se indica, solo se muestran esos recursos (el perfil de la app muestra solo los puntos). */
+    only?: EconomyResourceKey[];
 }
 
-function EconomyResources({ values, desktop = false }: EconomyResourcesProps) {
+export function EconomyResources({ values, desktop = false, only }: EconomyResourcesProps) {
     const [activeKey, setActiveKey] = useState<EconomyResourceKey | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
-    const keys = Object.keys(ECONOMY_HELP) as EconomyResourceKey[];
+    const keys = (only ?? (Object.keys(ECONOMY_HELP) as EconomyResourceKey[]));
     const activeItem = activeKey ? ECONOMY_HELP[activeKey] : null;
     const activeMeta = activeKey ? ECONOMY_META[activeKey] : null;
     const ActiveIcon = activeMeta?.icon;
@@ -433,6 +436,55 @@ function CityMemoryGuide() {
     );
 }
 
+/**
+ * Perfil de JUEGO: lo que se gana y se mide jugando (monedas, gemas, vidas, partidas, precisión, rachas).
+ * El perfil de la app recoge el recorrido cultural; este se abre desde Jugar o desde una tarjeta del perfil.
+ */
+export const GameProfilePane: React.FC<{ open: boolean; onClose: () => void; onGoPlay?: () => void }> = ({ open, onClose, onGoPlay }) => {
+    const { user } = useAuth();
+    const { economy } = useLiveEconomy();
+    const [summary, setSummary] = useState({ sessions: 0, score: 0, questions: 0, correct: 0, accuracy: 0, bestStreak: 0 });
+    useEffect(() => {
+        if (!open || !user) return;
+        gamificationService.getUserGameSummary(user.id).then(setSummary).catch((error) => console.error('Error loading game summary', error));
+    }, [open, user]);
+    return (
+        <DetailPane open={open} onClose={onClose} title="Perfil de juego">
+            <div className="space-y-6 p-4 pb-8">
+                {!user ? (
+                    <p className="rounded-xl border bg-card p-4 text-label text-muted-foreground">Crea tu cuenta para guardar tu progreso de juego: monedas, gemas, vidas y tus mejores partidas.</p>
+                ) : (
+                    <>
+                        <section>
+                            <p className="type-overline mb-2 text-muted-foreground">Recursos de juego</p>
+                            <EconomyResources
+                                only={['coins', 'gems', 'lives']}
+                                values={{
+                                    points: economy?.app_points ?? 0,
+                                    coins: economy?.coins ?? 0,
+                                    gems: economy?.gems ?? 0,
+                                    lives: `${economy?.lives ?? 0}/${economy?.max_lives ?? 3}`,
+                                }}
+                            />
+                        </section>
+                        <section>
+                            <p className="type-overline mb-2 text-muted-foreground">Tu rendimiento</p>
+                            <div className="grid grid-cols-2 gap-3">
+                                <StatItem icon={Gamepad2} label="Partidas" value={summary.sessions} />
+                                <StatItem icon={Trophy} label="Puntos en juegos" value={summary.score} />
+                                <StatItem icon={Target} label="Precisión" value={`${summary.accuracy}%`} />
+                                <StatItem icon={Flame} label="Mejor racha" value={summary.bestStreak} />
+                            </div>
+                            <p className="mt-3 text-label text-muted-foreground">Has respondido {summary.questions} preguntas y acertado {summary.correct}.</p>
+                        </section>
+                        {onGoPlay && <Button className="w-full rounded-full" onClick={onGoPlay}>Ir a Jugar</Button>}
+                    </>
+                )}
+            </div>
+        </DetailPane>
+    );
+};
+
 const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate }) => {
     const { t, language } = useI18n();
     const { getHelp } = useHelpContent();
@@ -453,7 +505,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const [loading, setLoading] = useState(false);
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const { economy } = useLiveEconomy();
-    const [gameSummary, setGameSummary] = useState({ sessions: 0, score: 0, questions: 0, correct: 0, accuracy: 0, bestStreak: 0 });
+    const [showGameProfile, setShowGameProfile] = useState(false);
     const [showInterestsModal, setShowInterestsModal] = useState(false);
     const [allBadges, setAllBadges] = useState<Insignia[]>([]);
     const [earnedBadgeIds, setEarnedBadgeIds] = useState<string[]>([]);
@@ -510,7 +562,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     setEditCity(profile.city || user.user_metadata?.city || "");
                 }
             });
-            gamificationService.getUserGameSummary(user.id).then(setGameSummary).catch(error => console.error('Error loading game summary', error));
 
             // Load badges
             const loadBadges = async () => {
@@ -930,11 +981,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                     <aside className="absolute right-6 top-1/2 z-10 hidden w-64 -translate-y-1/2 rounded-3xl border border-white/60 bg-background/85 p-3.5 shadow-lg backdrop-blur-md xl:block">
                         <div className="mb-2.5">
-                            <p className="text-left text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Tus recursos</p>
-                            <p className="mt-0.5 text-[10px] text-muted-foreground">Pasa el cursor para conocer cada uno.</p>
+                            <p className="text-left text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Tus puntos</p>
+                            <p className="mt-0.5 text-[10px] text-muted-foreground">Se ganan al recorrer, aprender, participar y jugar.</p>
                         </div>
                         <EconomyResources
                             desktop
+                            only={['points']}
                             values={{
                                 points: economy?.app_points ?? userProfile?.points ?? 0,
                                 coins: economy?.coins ?? 0,
@@ -942,6 +994,10 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 lives: `${economy?.lives ?? 0}/${economy?.max_lives ?? 3}`,
                             }}
                         />
+                        <button type="button" onClick={() => setShowGameProfile(true)} className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border bg-background/80 px-3 py-2 text-left text-xs font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <span className="inline-flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /> Tu perfil de juego</span>
+                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
                     </aside>
 
                     <div className="relative z-10 flex flex-col items-center p-6 pt-12 text-center xl:min-h-[300px] xl:justify-center">
@@ -1011,10 +1067,11 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         </div>
                         <div className="mt-4 w-full max-w-md rounded-2xl border border-white/50 bg-background/55 p-3 shadow-sm backdrop-blur-sm xl:hidden">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Tus recursos</p>
+                                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Tus puntos</p>
                                 <p className="text-[10px] text-muted-foreground">Toca para saber más</p>
                             </div>
                             <EconomyResources
+                                only={['points']}
                                 values={{
                                     points: economy?.app_points ?? userProfile?.points ?? 0,
                                     coins: economy?.coins ?? 0,
@@ -1022,6 +1079,10 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     lives: `${economy?.lives ?? 0}/${economy?.max_lives ?? 3}`,
                                 }}
                             />
+                            <button type="button" onClick={() => setShowGameProfile(true)} className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border bg-background/80 px-3 py-2 text-left text-xs font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                <span className="inline-flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /> Tu perfil de juego</span>
+                                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                            </button>
                         </div>
 
                         <InfoHint
@@ -1045,7 +1106,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             <TabsTrigger value="overview" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Pasaporte</TabsTrigger>
                             <TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
                             <TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
-                            <TabsTrigger value="games" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Juegos</TabsTrigger>
                             <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
                         </TabsList>
                         <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background pointer-events-none" />
@@ -1054,7 +1114,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         {activeTab === 'overview' && 'Tu pasaporte reúne la memoria de tus recorridos y los sellos que representan territorios explorados.'}
                         {activeTab === 'rutas' && 'Consulta las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
                         {activeTab === 'badges' && 'Las insignias reconocen acciones y constancia; algunas evolucionan de bronce a plata y oro.'}
-                        {activeTab === 'games' && 'Revisa partidas, precisión, rachas y puntos obtenidos en los juegos culturales.'}
                         {activeTab === 'activity' && 'Tus aportes conservan reseñas, favoritos y otras huellas que compartís con la comunidad.'}
                     </p>
 
@@ -1234,25 +1293,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             obtenida={selectedBadge ? earnedBadgeIds.includes(String(selectedBadge.id)) : false}
                             progress={selectedBadge?.family_key ? badgeProgress[selectedBadge.family_key] : undefined}
                         />
-                    </TabsContent>
-
-                    <TabsContent value="games" className="mt-0 space-y-6">
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                            <StatItem icon={Gamepad2} label="Partidas" value={gameSummary.sessions} />
-                            <StatItem icon={Trophy} label="Puntos en juegos" value={gameSummary.score} />
-                            <StatItem icon={Target} label="Precisión" value={`${gameSummary.accuracy}%`} />
-                            <StatItem icon={Flame} label="Mejor racha" value={gameSummary.bestStreak} />
-                        </div>
-                        <Card className="border shadow-none bg-card transition-colors">
-                            <CardContent className="p-8 text-center flex flex-col items-center justify-center">
-                                <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
-                                    <Trophy className="h-8 w-8 text-primary" />
-                                </div>
-                                <p className="text-base font-bold text-primary mb-1">Mi Rendimiento en Juegos</p>
-                                <p className="text-sm text-muted-foreground mb-4 max-w-md">Has respondido {gameSummary.questions} preguntas y acertado {gameSummary.correct}. Sigue jugando para mejorar tu precisión, superar tu mejor racha y ampliar tu memoria cultural.</p>
-                                <Button variant="outline" className="rounded-full" onClick={() => onNavigate('juegos')}>Ir a Juegos</Button>
-                            </CardContent>
-                        </Card>
                     </TabsContent>
 
                     <TabsContent value="activity" className="mt-0 space-y-6">
@@ -1607,6 +1647,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                 description={unlockData.description}
                 onActionClick={() => setShowBannerGallery(true)}
             />
+        <GameProfilePane open={showGameProfile} onClose={() => setShowGameProfile(false)} onGoPlay={() => { setShowGameProfile(false); onNavigate('juegos'); }} />
         </ScrollArea>
     );
 };
