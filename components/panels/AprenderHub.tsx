@@ -53,7 +53,7 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
       <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 md:px-6">
         <div className={cn('grid gap-2 md:gap-3', dictionaryVisible ? 'grid-cols-3' : 'grid-cols-2')}>
           <AccessTile icon={BookOpen} title={es ? 'Historias' : 'Stories'} hint={stories.length ? (es ? `${stories.length} para leer` : `${stories.length} to read`) : (es ? 'Para leer' : 'To read')} onClick={() => onNavigate('paquesepas')} />
-          {dictionaryVisible && <AccessTile icon={Languages} title={es ? 'Diccionario' : 'Dictionary'} hint={es ? 'Jergas y culturas' : 'Slang & cultures'} onClick={() => onNavigate('diccionario')} />}
+          {dictionaryVisible && <AccessTile icon={Languages} title={es ? 'Diccionario caleño' : 'Cali dictionary'} hint={es ? 'Jergas y culturas' : 'Slang & cultures'} onClick={() => onNavigate('diccionario')} />}
           <AccessTile icon={Gamepad2} title="Trivia" hint={es ? 'Retos y aventura' : 'Challenges'} onClick={() => onNavigate('juegos')} />
         </div>
 

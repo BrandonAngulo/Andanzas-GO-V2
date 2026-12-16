@@ -279,7 +279,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     { id: 'agenda', icon: CalendarDays, label: es ? 'Agenda' : 'Events', panel: 'eventos' },
     { id: 'rutas', icon: RouteIcon, label: es ? 'Rutas' : 'Routes', panel: 'rutas' },
     { id: 'historias', icon: BookOpen, label: es ? 'Historias' : 'Stories', panel: 'paquesepas' },
-    ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Diccionario' : 'Dictionary', panel: 'diccionario' as ActivePanelType }] : []),
+    ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Diccionario caleño' : 'Cali dictionary', panel: 'diccionario' as ActivePanelType }] : []),
     { id: 'trivia', icon: Gamepad2, label: 'Trivia', panel: 'juegos' },
     { id: 'cuaderno', icon: NotebookPen, label: es ? 'Cuaderno' : 'Notebook', panel: 'perfil' },
   ];
@@ -312,7 +312,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
               className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border"
             >
               <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-primary"><s.icon className="h-5 w-5" aria-hidden="true" /></span>
-              <span className="w-full truncate text-caption font-semibold text-foreground">{s.label}</span>
+              <span className="w-full text-balance text-caption font-semibold leading-tight text-foreground">{s.label}</span>
             </button>
           ))}
         </div>
