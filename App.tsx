@@ -677,7 +677,7 @@ export default function App() {
       </a>
 
       {/* Header */}
-      <header className={cn("z-[1000] mx-auto w-full flex-shrink-0 pt-[env(safe-area-inset-top)] transition-all duration-300 md:max-w-[100rem] md:px-4 md:pt-3", activeGuidedRoute && "hidden")}>
+      <header className={cn("z-[1000] mx-auto w-full flex-shrink-0 pt-[env(safe-area-inset-top)] transition-all duration-300 md:max-w-[100rem] md:px-4 md:pt-3", activeGuidedRoute && "hidden", activePanel === 'mapa' && "max-md:hidden")}>
         <div
           ref={headerBarRef}
           className={cn(
@@ -825,6 +825,8 @@ export default function App() {
             <CardHeader className={cn(
               "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
+              // En celular el mapa ocupa toda la pantalla: sus controles (buscador, categorías, SOS) van sobre el mapa.
+              activePanel === 'mapa' && "max-md:hidden",
               // Estas pantallas ya traen su propio título (cabecera compacta o selector): no se repite barra.
               ['hoy', 'explorar', 'eventos', 'aprender', 'paquesepas', 'rutas'].includes(activePanel) && "hidden",
             )}>
@@ -864,6 +866,7 @@ export default function App() {
                   onAccessibilityChange={setShowAccessibilityOnly}
                   plannedRoutePoints={newRoutePoints}
                   imperdibles={imperdibles}
+                  onSOS={() => handleShowSOS(true)}
                 />
               )}
               {activePanel === 'hoy' && (
