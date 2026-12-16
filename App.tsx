@@ -12,6 +12,7 @@ import { ScrollArea } from "./components/ui/scroll-area";
 import { Site, Evento, Ruta, ActivePanelType } from './types';
 import { cn } from './lib/utils';
 import BottomNav from "./components/layout/BottomNav";
+import SideRail from "./components/layout/SideRail";
 import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs";
 
 import MapaGoogle from "./components/map/MapaGoogle";
@@ -676,6 +677,13 @@ export default function App() {
         {language === 'es' ? 'Saltar al contenido principal' : 'Skip to main content'}
       </a>
 
+      <div className="mx-auto flex min-h-0 w-full max-w-[110rem] flex-1 flex-col md:flex-row">
+      <SideRail
+        activePanel={activePanel}
+        setActivePanel={setActivePanel}
+        profileAvatar={isAuthenticated ? <UserAvatar userProfile={userProfile} className="h-6 w-6 rounded-full border-2 border-primary" /> : undefined}
+      />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Header */}
       <header className={cn("z-[1000] mx-auto w-full flex-shrink-0 pt-[env(safe-area-inset-top)] transition-all duration-300 md:max-w-[100rem] md:px-4 md:pt-3", activeGuidedRoute && "hidden", activePanel === 'mapa' && "max-md:hidden")}>
         <div
@@ -686,23 +694,10 @@ export default function App() {
             headerHidden ? "max-md:max-h-0 max-md:border-b-0 max-md:py-0 max-md:opacity-0" : "max-md:max-h-16",
           )}
         >
-          <div className="mr-1 flex shrink-0 items-center gap-2 md:mr-2"><Logo /></div>
-
-          <nav className="hidden items-center gap-1 rounded-full border bg-muted/60 p-1 md:flex" aria-label="Navegación principal">
-            {[
-              { id: 'hoy', label: 'nav.today', active: activePanel === 'hoy' },
-              { id: 'mapa', label: 'nav.map', active: activePanel === 'mapa' },
-              { id: 'explorar', label: 'nav.discover', active: DISCOVER_PANELS.includes(activePanel) },
-              { id: 'rutas', label: 'nav.routes', active: activePanel === 'rutas' },
-            ].map(item => (
-              <Button key={item.id} size="sm" className="rounded-full px-4" variant={item.active ? 'default' : 'ghost'} aria-current={item.active ? 'page' : undefined} onClick={() => setActivePanel(item.id as any)}>{t(item.label)}</Button>
-            ))}
-          </nav>
-
-          <div className="flex-1" />
+          <div className="mr-1 flex shrink-0 items-center gap-2 md:hidden"><Logo /></div>
 
           {/* Search Bar */}
-          <div className="hidden md:flex items-center gap-2 w-[300px] lg:w-[360px]" role="search">
+          <div className="hidden md:flex items-center gap-2 w-full max-w-md" role="search">
             <div className="relative w-full group">
               <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
@@ -733,6 +728,8 @@ export default function App() {
               )}
             </div>
           </div>
+
+          <div className="flex-1" />
 
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 md:gap-1.5">
             <Button
@@ -808,13 +805,6 @@ export default function App() {
               <AccessibilityMenu open={showAccessibilityMenu} onOpenChange={handleShowAccessibilityMenu} settings={accessibilitySettings} onSettingsChange={setAccessibilitySettings} onReset={() => setAccessibilitySettings(defaultAccessibilitySettings)} />
             </div>
 
-            <Button variant="ghost" size="icon" aria-label={language === 'es' ? 'Abrir perfil' : 'Open profile'} className={cn("overflow-hidden rounded-full p-0 max-md:hidden", isAuthenticated ? "border-2 border-primary" : "")} onClick={() => setActivePanel(prev => prev === 'perfil' ? lastPanelBeforeProfile : 'perfil')}>
-              {isAuthenticated ? (
-                <UserAvatar userProfile={userProfile} className="w-full h-full" />
-              ) : (
-                <User className="h-6 w-6 text-foreground" />
-              )}
-            </Button>
           </div>
         </div>
       </header>
@@ -956,6 +946,8 @@ export default function App() {
           )}
         </section>
       </main>
+      </div>
+      </div>
 
       <BottomNav activePanel={activePanel} setActivePanel={setActivePanel} />
 
