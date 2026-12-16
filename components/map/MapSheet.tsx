@@ -122,7 +122,8 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
       aria-label={selected ? getTranslated(selected, 'nombre', language) : title}
       className={cn(
         'pointer-events-none absolute inset-x-0 bottom-0 z-[11] flex flex-col transition-[height] duration-300 ease-out',
-        'md:inset-x-auto md:bottom-4 md:left-3 md:top-[8.5rem] md:h-auto md:w-80',
+        'md:inset-x-auto md:bottom-auto md:left-3 md:top-[4.75rem] md:h-auto md:w-80',
+        snap === 'full' ? 'md:max-h-[calc(100%-6rem)]' : 'md:max-h-[min(26rem,calc(100%-6rem))]',
         snap === 'peek' && 'h-[4.5rem]',
         snap === 'half' && 'h-[46%]',
         snap === 'full' && 'h-[calc(100%-8.5rem)]'
@@ -139,7 +140,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
               type="button"
               onClick={onHeaderClick}
               aria-expanded={snap !== 'peek'}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:cursor-default"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {selected && selMeta ? (
                 <>
@@ -158,7 +159,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
                     <span className="block truncate text-label font-semibold">{title}</span>
                   </span>
                   <span className="shrink-0 text-caption text-muted-foreground">{count}</span>
-                  <ChevronUp className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform md:hidden', snap !== 'peek' && 'rotate-180')} aria-hidden="true" />
+                  <ChevronUp className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', snap !== 'peek' && 'rotate-180')} aria-hidden="true" />
                 </>
               )}
             </button>
@@ -176,7 +177,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
           </div>
         </div>
 
-        <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4', snap === 'peek' && 'max-md:hidden')}>
+        <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4', snap === 'peek' && 'hidden')}>
           {selected ? (
             <div className="space-y-3 px-1">
               <div className="relative h-28 w-full overflow-hidden rounded-2xl bg-muted">
@@ -219,12 +220,21 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, sites, selected, lang
                 <SiteRow key={site.id} site={site} language={language} note={event ? `${es ? 'Esta semana: ' : 'This week: '}${reason}` : undefined} onPick={onPick} />
               ))}
               {rest.length > 0 && (
-                <div className={cn(snap === 'full' ? 'block' : 'hidden md:block')}>
+                <div className={cn(snap === 'full' ? 'block' : 'hidden')}>
                   <p className="type-overline px-2 pb-1 pt-3 text-muted-foreground">{es ? 'Más sitios en el mapa' : 'More sites on the map'}</p>
                   {rest.map((site) => (
                     <SiteRow key={site.id} site={site} language={language} onPick={onPick} />
                   ))}
                 </div>
+              )}
+              {rest.length > 0 && snap !== 'full' && (
+                <button
+                  type="button"
+                  onClick={() => setSnap('full')}
+                  className="mt-1 w-full rounded-2xl px-3 py-2 text-center text-label font-semibold text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {es ? `Ver los ${sites.length} sitios del mapa` : `See all ${sites.length} sites on the map`}
+                </button>
               )}
             </div>
           )}

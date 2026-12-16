@@ -352,7 +352,7 @@ const MapSearch = ({ sites, onPick, language, onActiveChange }: { sites: Site[];
     }, [query, sites]);
 
     return (
-        <div className="pointer-events-auto relative z-20 min-w-0 flex-1 md:max-w-sm" role="search">
+        <div className="pointer-events-auto relative z-20 min-w-0 flex-1 md:hidden" role="search">
             <Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <input
                 type="search"
@@ -623,7 +623,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 </div>
 
                 {/* Categorías: son la leyenda y el filtro a la vez */}
-                <div className="pointer-events-auto -mx-3 overflow-x-auto px-3 py-0.5 scrollbar-none" role="group" aria-label={es ? 'Categorías' : 'Categories'}>
+                <div className="pointer-events-auto -mx-3 overflow-x-auto px-3 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:absolute md:inset-x-0 md:right-[7.5rem] md:top-1 md:mx-0 md:px-0" role="group" aria-label={es ? 'Categorías' : 'Categories'}>
                     <div className="flex w-max gap-2">
                         <button
                             type="button"
@@ -665,7 +665,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
 
                     <div className="pointer-events-auto flex flex-col items-end gap-2">
                         {props.onCreateRoute && !props.activeRoute && (
-                            <Button onClick={props.onCreateRoute} className="hidden h-11 rounded-full px-4 shadow-md md:inline-flex">
+                            <Button onClick={props.onCreateRoute} variant="secondary" className="hidden h-11 rounded-full px-4 shadow-md md:inline-flex">
                                 <RouteIcon className="h-4 w-4" aria-hidden="true" />
                                 {es ? 'Crear ruta' : 'Create route'}
                             </Button>
