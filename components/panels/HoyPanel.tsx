@@ -279,7 +279,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     { id: 'agenda', icon: CalendarDays, label: es ? 'Agenda' : 'Events', panel: 'eventos' },
     { id: 'rutas', icon: RouteIcon, label: es ? 'Rutas' : 'Routes', panel: 'rutas' },
     { id: 'historias', icon: BookOpen, label: es ? 'Historias' : 'Stories', panel: 'paquesepas' },
-    ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Palabras' : 'Words', panel: 'diccionario' as ActivePanelType }] : []),
+    ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Diccionario' : 'Dictionary', panel: 'diccionario' as ActivePanelType }] : []),
     { id: 'trivia', icon: Gamepad2, label: 'Trivia', panel: 'juegos' },
     { id: 'cuaderno', icon: NotebookPen, label: es ? 'Cuaderno' : 'Notebook', panel: 'perfil' },
   ];
