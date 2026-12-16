@@ -56,7 +56,6 @@ const en = {
         sobre: "About Andanzas GO",
         soporte: "Support",
         noticias: "News & Updates",
-        paquesepas: "Did you know?",
         juegos: "Play Zone",
         diccionario: "Slang & Culture Dictionary",
         admin: "Admin Dashboard"

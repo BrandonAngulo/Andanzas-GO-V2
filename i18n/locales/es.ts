@@ -56,7 +56,6 @@ const es = {
         sobre: "Sobre Andanzas GO",
         soporte: "Soporte y Ayuda",
         noticias: "Noticias y Novedades",
-        paquesepas: "Pa' que sepás",
         juegos: "Entretenimiento",
         diccionario: "Diccionario de jergas y culturas",
         admin: "Panel de Administración"

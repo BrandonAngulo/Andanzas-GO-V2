@@ -254,7 +254,7 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
 
             <ExpandableText text={getTranslated(data, 'descripcion', language) as string} sites={sites} currentSiteId={data.id} currentSiteName={getTranslated(data, 'nombre', language) as string} />
 
-            {/* Pa que sepas link */}
+            {/* Enlace a Historias y saberes (Aprender) */}
             {onNavigateToAprende && (
                 <div 
                     className="my-6 bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center justify-between cursor-pointer hover:bg-primary/10 transition-colors"
@@ -265,8 +265,8 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
                             <BookOpen className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                            <h4 className="font-bold text-sm text-primary">Conoce más en Pa' que sepás</h4>
-                            <p className="text-xs text-muted-foreground">Historias y datos curiosos de la ciudad</p>
+                            <h4 className="font-bold text-sm text-primary">{language === 'es' ? 'Conocé más en Historias y saberes' : 'Learn more in Stories'}</h4>
+                            <p className="text-xs text-muted-foreground">{language === 'es' ? 'Historias y datos curiosos de la ciudad' : 'Stories and curious facts about the city'}</p>
                         </div>
                     </div>
                     <ArrowRight className="w-4 h-4 text-primary" />
