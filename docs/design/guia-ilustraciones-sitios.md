@@ -32,20 +32,26 @@ Estado: propuesta para aprobar (16-dic-2026). Decisión del dueño: **ilustraci�
 | Escenarios (teatro, cine) | por definir | Teatros, casas-teatro, cines |
 | Deporte y recreación | por definir | Canchas, estadios, acuaparque |
 
-## 4. Lote piloto (10 ilustraciones para aprobar el estilo)
+## 4. Lote piloto (aprobado el 16-dic-2026): 10 fichas listas
 
-Elegidos por variedad de categoría y por reconocimiento (id en la base):
+Elegidos por variedad de categoría y por reconocimiento. Los rasgos visuales salen de la descripción publicada de cada sitio; **quien produce debe confirmarlos con 2 o 3 fotos reales** antes de dibujar (no inventar detalles). Marcado con «verificar» lo que la base no precisa.
 
-1. Torre de Cali (`s40`) · histórico/monumento
-2. Cristo Rey (`s17`) · monumento
-3. Catedral de San Pedro Apóstol (`s64`) · religioso
-4. Delirio (`s97`) · música y baile
-5. Muros del Bulevar (`s105`) · arte urbano
-6. Zoológico de Cali (`s13`) · naturaleza
-7. Cerro de las Tres Cruces (`s65`) · naturaleza
-8. Panaderías Tradicionales del Centro (`s104`) · gastronomía
-9. Museo La Tertulia (`s1`) · saberes
-10. Teatro Municipal Enrique Buenaventura (`s2`) · escenarios
+| # | Sitio (id) | Tinte | Rasgos visuales (de la base) | Acompañamiento sugerido | Verificar con fotos |
+|---|---|---|---|---|---|
+| 1 | Torre de Cali (`s40`) | Histórico/monumento | Torre muy alta y esbelta, 45 pisos (≈186 m) con antena en la punta; a orillas del río Cali | Palmas reales, guacamayas | Color y acabado de la fachada |
+| 2 | Cristo Rey (`s17`) | Histórico/monumento | Estatua de Cristo con los brazos abiertos sobre un pedestal, en la cima de un cerro; detrás, la muralla verde de los Farallones | Cerro con vegetación, cóndor o aves | Color de la estatua, forma del pedestal |
+| 3 | Catedral de San Pedro Apóstol (`s64`) | Histórico/religioso | Templo frente a la Plaza de Cayzedo, estilo neoclásico, fachada de 1930 | Palmas reales de la plaza | Forma de las torres y colores |
+| 4 | Delirio (`s97`) | Música y baile | Espectáculo de salsa bajo una carpa, con circo y orquesta en vivo; acróbatas y bailarines | Siluetas de bailarines, instrumentos (trompeta, timbal), mariposas | Forma y color de la carpa |
+| 5 | Muros del Bulevar (`s105`) | Arte y calle | Muros de contención del río Cali cubiertos de murales: retratos y fauna del Valle (pato careto) | Río, hojas, aves | Qué murales representar (basta evocarlos) |
+| 6 | Zoológico de Cali (`s13`) | Naturaleza | Selva tropical con animales: jaguar, cóndor de los Andes, nutrias gigantes; el río Cali lo atraviesa | Jaguar, cóndor, nutria, vegetación densa | Entrada y símbolos (evitar logotipos) |
+| 7 | Cerro de las Tres Cruces (`s65`) | Naturaleza | Cerro con tres grandes cruces de concreto (la central ≈26 m), sendero empinado y la ciudad a los pies | Senderistas en silueta, vegetación seca de cerro | Proporción de las cruces |
+| 8 | Panaderías Tradicionales del Centro (`s104`) | Gastronomía | Estantes de madera, vitrinas, pandebono, pan de yuca, buñuelos; avena y café | Pandebono, buñuelos, taza de café | Fachada típica (si se incluye) |
+| 9 | Museo La Tertulia (`s1`) | Saberes | Edificio a orillas del río con columnas de piedra de canto rodado y techos geométricos; jardines con iguanas | Iguanas, palmas, río | Forma exacta del complejo |
+| 10 | Teatro Municipal Enrique Buenaventura (`s2`) | Escenarios (por definir) | Fachada neoclásica monumental, inaugurado en 1927; interior en herradura con frescos | Máscaras de teatro, telón, palmas | Columnas, colores de la fachada |
+
+Tinte de «Escenarios»: propongo `#EBE3F0` (lavanda suave) para el teatro y el cine; y `#DDEBF5` (azul claro) para «Deporte y recreación». Pendiente de tu visto bueno.
+
+**Cómo se revisa cada ilustración:** (1) ¿se reconoce el sitio?, (2) ¿mismos trazos, paleta y composición que las cinco existentes?, (3) ¿sin texto ni logos?, (4) ¿fondo blanco liso y 1:1?
 
 ## 5. Orden de producción del resto
 
@@ -76,6 +82,6 @@ Adjuntar siempre 2 o 3 de las ilustraciones de referencia y decir:
 
 ## 7. Qué decidir
 
-1. ¿Quién produce: ChatGPT/Codex con este paquete (recomendado, mantiene el estilo con referencias), o se intenta aquí con SVG a mano (más control, pero menos riqueza visual que las existentes)?
-2. ¿Aprobamos el lote piloto de 10 antes de seguir?
-3. ¿Aceptas los dos tintes por definir (escenarios y deporte)?
+1. ~~Lote piloto de 10~~ **Aprobado.**
+2. ¿Quién produce? Recomendado: ChatGPT/Codex con este paquete (adjuntar 2 o 3 ilustraciones de referencia de `docs/design/direcciones/assets/`).
+3. ¿Aceptas los tintes propuestos para escenarios y deporte?
