@@ -498,11 +498,11 @@ const MapWrapper = (props: MapaGoogleProps) => {
         });
         return [...groups.values()];
     }, [props.allCategories]);
-    const chipBase =
-        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-label font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     const extraFilters = (props.minRating && props.minRating > 0 ? 1 : 0) + (props.showAccessibilityOnly ? 1 : 0);
-    const filtersActive = extraFilters > 0;
+    const activeGroups = chipGroups.filter(({ cats }) => cats.some((c) => props.selectedCategories.includes(c)));
+    const activeCount = activeGroups.length + extraFilters;
+    const filtersActive = activeCount > 0;
     const iconButton = 'h-11 w-11 rounded-full border bg-card p-0 text-foreground shadow-md hover:bg-muted';
 
     return (
@@ -543,7 +543,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 <div className="flex items-start gap-2">
                     <MapSearch sites={props.sites} onPick={(site) => focusSite(site, true)} language={language} onActiveChange={setSearching} />
 
-                    <div className="pointer-events-auto relative ml-auto shrink-0">
+                    <div className="pointer-events-auto relative ml-auto shrink-0 md:order-first md:ml-0">
                         <Button
                             variant="secondary"
                             aria-label={es ? 'Filtros' : 'Filters'}
@@ -553,9 +553,9 @@ const MapWrapper = (props: MapaGoogleProps) => {
                         >
                             <Filter className="h-5 w-5 text-primary" aria-hidden="true" />
                             <span className="hidden font-semibold md:inline">{es ? 'Filtros' : 'Filters'}</span>
-                            {extraFilters > 0 && (
+                            {activeCount > 0 && (
                                 <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-bold text-primary-foreground ring-2 ring-card">
-                                    {extraFilters}
+                                    {activeCount}
                                 </span>
                             )}
                         </Button>
@@ -566,7 +566,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                                 <Card
                                     role="dialog"
                                     aria-label={es ? 'Filtros' : 'Filters'}
-                                    className="fixed inset-x-0 bottom-0 z-modal flex max-h-[78dvh] w-full flex-col overflow-hidden rounded-b-none rounded-t-3xl border bg-popover shadow-lg animate-in fade-in slide-in-from-bottom-4 md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:max-h-none md:w-72 md:rounded-2xl"
+                                    className="fixed inset-x-0 bottom-0 z-modal flex max-h-[78dvh] w-full flex-col overflow-hidden rounded-b-none rounded-t-3xl border bg-popover shadow-lg animate-in fade-in slide-in-from-bottom-4 md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:right-auto md:top-full md:mt-2 md:max-h-[calc(100dvh-11rem)] md:w-[27rem] md:rounded-2xl"
                                 >
                                     <div className="flex items-center justify-between border-b px-4 py-3">
                                         <h3 className="flex items-center gap-2 text-heading">
@@ -578,7 +578,32 @@ const MapWrapper = (props: MapaGoogleProps) => {
                                         </Button>
                                     </div>
 
-                                    <div className="space-y-3 border-t px-4 py-3 pb-5">
+                                    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain border-t px-4 py-3 pb-4 md:space-y-2">
+                                        <div>
+                                            <p className="mb-2 text-label font-semibold text-muted-foreground">{es ? 'Categorías' : 'Categories'}</p>
+                                            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                                                {chipGroups.map(({ meta, cats }) => {
+                                                    const active = cats.some((c) => props.selectedCategories.includes(c));
+                                                    const Icon = meta.icon;
+                                                    return (
+                                                        <button
+                                                            key={meta.key}
+                                                            type="button"
+                                                            aria-pressed={active}
+                                                            onClick={() => cats.forEach((c) => props.onCategoryChange(c, !active))}
+                                                            className={cn(
+                                                                'flex min-h-11 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-label font-medium transition-colors md:gap-1.5 md:px-2 md:text-caption focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                                active ? 'border-transparent text-card' : 'bg-card text-foreground hover:bg-muted'
+                                                            )}
+                                                            style={active ? { backgroundColor: meta.color } : undefined}
+                                                        >
+                                                            <Icon className="h-4 w-4 shrink-0" style={active ? undefined : { color: meta.color }} aria-hidden="true" />
+                                                            <span className="line-clamp-2 leading-tight">{es ? meta.es : meta.en}</span>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
                                         <div>
                                             <p className="mb-1 flex items-center justify-between text-label font-semibold text-muted-foreground">
                                                 {es ? 'Calificación mínima' : 'Minimum rating'}
@@ -592,7 +617,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                                                         aria-label={`${star} ${es ? 'estrellas' : 'stars'}`}
                                                         aria-pressed={star <= (props.minRating || 0)}
                                                         className={cn(
-                                                            'grid h-11 w-11 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                                            'grid h-11 w-11 place-items-center rounded-full md:h-9 md:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                                             star <= (props.minRating || 0) ? 'text-gold' : 'text-muted-foreground/40'
                                                         )}
                                                         onClick={() => props.onRatingChange?.(props.minRating === star ? 0 : star)}
@@ -611,7 +636,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                                             />
                                         </div>
                                         {filtersActive && (
-                                            <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => { props.onRatingChange?.(0); props.onAccessibilityChange?.(false); }}>
+                                            <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => { props.onRatingChange?.(0); props.onAccessibilityChange?.(false); props.onClearCategories(); }}>
                                                 {es ? 'Quitar filtros' : 'Clear filters'}
                                             </Button>
                                         )}
@@ -622,36 +647,33 @@ const MapWrapper = (props: MapaGoogleProps) => {
                     </div>
                 </div>
 
-                {/* Categorías: son la leyenda y el filtro a la vez */}
-                <div className="pointer-events-auto -mx-3 overflow-x-auto px-3 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:absolute md:inset-x-0 md:right-[7.5rem] md:top-1 md:mx-0 md:px-0" role="group" aria-label={es ? 'Categorías' : 'Categories'}>
-                    <div className="flex w-max gap-2">
-                        <button
-                            type="button"
-                            aria-pressed={props.selectedCategories.length === 0}
-                            onClick={props.onClearCategories}
-                            className={cn(chipBase, props.selectedCategories.length === 0 ? 'border-transparent bg-ink text-ink-foreground' : 'bg-card text-foreground hover:bg-muted')}
-                        >
-                            {es ? 'Todo' : 'All'}
-                        </button>
-                        {chipGroups.map(({ meta, cats }) => {
-                            const active = cats.some((c) => props.selectedCategories.includes(c));
+                {/* Filtros activos: etiquetas visibles que se pueden quitar con un toque (nada oculto tras un deslizamiento) */}
+                {activeGroups.length > 0 && (
+                    <div className="pointer-events-auto flex flex-wrap items-center gap-2 max-md:pr-14 md:absolute md:left-[7.75rem] md:right-32 md:top-1.5" role="group" aria-label={es ? 'Categorías activas' : 'Active categories'}>
+                        {activeGroups.map(({ meta, cats }) => {
                             const Icon = meta.icon;
                             return (
                                 <button
                                     key={meta.key}
                                     type="button"
-                                    aria-pressed={active}
-                                    onClick={() => cats.forEach((c) => props.onCategoryChange(c, !active))}
-                                    className={cn(chipBase, active ? 'border-transparent text-card' : 'bg-card text-foreground hover:bg-muted')}
-                                    style={active ? { backgroundColor: meta.color } : undefined}
+                                    onClick={() => cats.forEach((c) => props.onCategoryChange(c, false))}
+                                    aria-label={`${es ? 'Quitar' : 'Remove'} ${es ? meta.es : meta.en}`}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-full pl-3 pr-2.5 text-label font-medium text-card shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    style={{ backgroundColor: meta.color }}
                                 >
-                                    <Icon className="h-4 w-4" style={active ? undefined : { color: meta.color }} aria-hidden="true" />
+                                    <Icon className="h-4 w-4" aria-hidden="true" />
                                     {es ? meta.es : meta.en}
+                                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
                             );
                         })}
+                        {activeGroups.length > 1 && (
+                            <button type="button" onClick={props.onClearCategories} className="h-9 rounded-full bg-card px-3 text-label font-medium text-muted-foreground shadow-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                {es ? 'Quitar todas' : 'Clear all'}
+                            </button>
+                        )}
                     </div>
-                </div>
+                )}
 
                 <div className="flex items-start justify-between gap-2">
                     <div className="pointer-events-auto flex flex-col items-start gap-1.5">
