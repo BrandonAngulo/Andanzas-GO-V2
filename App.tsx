@@ -828,7 +828,7 @@ export default function App() {
               // El mapa ocupa toda la pantalla: sus controles (buscador, categorías, crear ruta, ayuda, SOS) van sobre el mapa.
               activePanel === 'mapa' && "hidden",
               // Estas pantallas ya traen su propio título (cabecera compacta o selector): no se repite barra.
-              ['hoy', 'explorar', 'eventos', 'aprender', 'paquesepas', 'rutas'].includes(activePanel) && "hidden",
+              ['hoy', 'explorar', 'eventos', 'aprender', 'paquesepas', 'rutas', 'noticias', 'diccionario', 'juegos', 'perfil'].includes(activePanel) && "hidden",
             )}>
               <CardTitle className="flex min-w-0 items-center gap-1.5 text-heading md:gap-2">
                 {!['mapa', 'rutas', 'hoy', 'perfil', ...DISCOVER_PANELS].includes(activePanel) && (

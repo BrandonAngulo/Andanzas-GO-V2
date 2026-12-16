@@ -8,6 +8,8 @@ import { getTranslated } from '../../lib/utils';
 import { useI18n } from '../../i18n';
 import StarRating from '../shared/StarRating';
 import { Megaphone, MessageSquare, ArrowRight, Activity, Filter, MapPin } from 'lucide-react';
+import { InfoHint } from '../shared/InfoHint';
+import { useHelpContent } from '../../hooks/useHelpContent';
 import { LazyImage } from '../ui/lazy-image';
 
 const timeSince = (date: Date, t: (key: string, options?: any) => string): string => {
@@ -32,6 +34,8 @@ interface NoticiasPanelProps {
 }
 
 const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }) => {
+    const { getHelp } = useHelpContent();
+    const help = getHelp('noticias');
     const { t, language } = useI18n();
     const [filter, setFilter] = useState<'all' | 'anuncio' | 'publicacion_sitio' | 'reseña_usuario'>('all');
 
@@ -150,6 +154,7 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                         <h2 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
                             <Activity className="h-8 w-8 text-primary" />
                             El Pulso de la Ciudad
+                            <InfoHint size="sm" title={help.title} label={help.title} body={help.body} />
                         </h2>
                         <p className="text-muted-foreground max-w-2xl text-lg">
                             Descubrí lo último en cultura, anuncios oficiales y lo que otros usuarios están viviendo ahora mismo en Cali.

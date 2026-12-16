@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, BookOpen, Loader2, Search } from 'lucide-react';
+import { InfoHint } from '../shared/InfoHint';
+import { useHelpContent } from '../../hooks/useHelpContent';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { ScrollArea } from '../ui/scroll-area';
@@ -19,6 +21,8 @@ interface DictionaryPanelProps {
 }
 
 export function DictionaryPanel({ initialEntryId, onInitialConsumed }: DictionaryPanelProps): JSX.Element {
+  const { getHelp } = useHelpContent();
+  const help = getHelp('diccionario');
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [letter, setLetter] = useState('');
@@ -99,6 +103,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"><BookOpen className="h-6 w-6" aria-hidden="true" /></span>
           <h1 className="text-balance text-title sm:text-display">Diccionario de jergas y culturas</h1>
+          <InfoHint size="sm" title={help.title} label={help.title} body={help.body} />
         </div>
         <p className="mt-3 max-w-2xl text-body text-muted-foreground">Palabras que cuentan cómo hablamos, vivimos y recordamos. Un capítulo por territorio.</p>
       </header>
