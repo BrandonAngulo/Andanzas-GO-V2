@@ -842,7 +842,7 @@ export default function App() {
                   onNavigate={setActivePanel}
                 />
               )}
-              {activePanel === 'aprender' && <AprenderHub learnEntries={learnEntries} dictionaryVisible={dictionaryVisible} onNavigate={setActivePanel} />}
+              {activePanel === 'aprender' && <AprenderHub learnEntries={learnEntries} dictionaryVisible={dictionaryVisible} onNavigate={setActivePanel} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} />}
               {activePanel === 'explorar' && <ExplorarPanel sites={sites} query={query} onOpenSite={openSite} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
               {activePanel === 'eventos' && <EventosPanel eventos={eventos} query={query} sites={sites} onOpenEvent={openEvent} />}
               {activePanel === 'tendencias' && <TendenciasPanel items={tendencias} query={query} onOpenSite={openSite} />}

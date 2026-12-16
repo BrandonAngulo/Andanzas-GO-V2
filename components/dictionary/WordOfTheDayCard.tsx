@@ -94,7 +94,7 @@ export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element
   return (
     <div className="relative overflow-hidden rounded-2xl bg-ink p-6 text-ink-foreground">
       <div className="pointer-events-none absolute -right-6 -top-16 font-serif text-[14rem] font-bold leading-none text-white/5" aria-hidden="true">{entry.term.charAt(0)}</div>
-      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="relative flex flex-col gap-4">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="type-overline inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-ink-foreground">
@@ -114,7 +114,7 @@ export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element
             <p className="mt-3 line-clamp-2 max-w-xl text-label text-ink-foreground/85">{entry.short_definition}</p>
           )}
         </div>
-        <Button onClick={() => void discover()} disabled={busy} variant="secondary" className="shrink-0 rounded-full">
+        <Button onClick={() => void discover()} disabled={busy} variant="secondary" className="shrink-0 self-start rounded-full">
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {!busy && <BookOpen className="mr-2 h-4 w-4" />}
           {claimedToday ? 'Explorar la palabra' : 'Descubrir la palabra'}

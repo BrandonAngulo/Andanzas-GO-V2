@@ -208,54 +208,10 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
         <ScrollArea className="h-full">
             {detailPane}
             <div className="mx-auto max-w-[92rem] p-4 md:p-5">
-                <PanelBanner
-                    compact
-                    panelKey="paquesepas"
-                    defaultImage="/images/banners/unified/aprende-v2.webp"
-                    defaultTitle={language === 'es' ? "Pa' que sepás" : 'Did you know?'}
-                    defaultSubtitle={language === 'es' ? 'Aprende sobre la cultura, la historia y los secretos mejor guardados de la ciudad. El por qué importa lo que ves.' : 'Learn about the culture, history and best-kept secrets of the city. Why what you see matters.'}
-                    andiTitle="Mirá la ciudad con otros ojos"
-                    andiMessage="Cada historia puede cambiar la forma de recorrer un lugar. Elegí la que más te intrigue y, cuando salgas, buscá sus huellas en la ciudad."
-                    andiActionLabel="Explorar historias"
-                />
-                {showDaily && <DailyQuestion onClose={() => setShowDaily(false)} />}
-
-                <section className="mb-6">
-                    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                        <div>
-                            <p className="type-overline text-muted-foreground">Herramientas para aprender</p>
-                            <h2 className="text-title">Explorá la ciudad desde distintas voces</h2>
-                        </div>
-                        <Button type="button" variant="secondary" size="lg" onClick={() => setShowDaily(true)} className="shrink-0 gap-3 rounded-2xl">
-                            <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
-                            <span className="text-left">
-                                <span className="block text-label font-semibold leading-tight">Pregunta del día</span>
-                                <span className="block text-caption font-normal text-muted-foreground">Sumá a tu racha</span>
-                            </span>
-                            <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                        </Button>
-                    </div>
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <ToolCard
-                            icon={BookOpen}
-                            image="/images/learn/historias-saberes-card-v2.webp"
-                            title="Historias y saberes"
-                            description="Relatos, personajes y claves para entender lo que ves mientras andás."
-                            cta="Explorar historias"
-                            onClick={() => storiesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                        />
-                        {dictionaryVisible && (
-                            <ToolCard
-                                icon={Library}
-                                image="/images/learn/diccionario-jergas-card-v2.webp"
-                                title="Diccionario de jergas y culturas"
-                                description="Palabras, expresiones, usos y contextos. Empezamos por la caleñidad."
-                                cta="Abrir diccionario"
-                                onClick={() => onOpenDictionary?.()}
-                            />
-                        )}
-                    </div>
-                </section>
+                <div className="mb-5">
+                    <h2 className="text-display">{language === 'es' ? 'Historias y saberes' : 'Stories'}</h2>
+                    <p className="mt-1 text-label text-muted-foreground">{language === 'es' ? 'Relatos, personajes y claves para entender lo que ves mientras andás.' : 'Stories, people and keys to understand what you see as you walk.'}</p>
+                </div>
 
                 <div ref={storiesRef} className="grid scroll-mt-6 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                     {entries.map(entry => (
