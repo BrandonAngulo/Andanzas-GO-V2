@@ -16,7 +16,7 @@ import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib
 // --- Reusable Card Components for the Feed ---
 
 /** Tarjeta compacta para la cuadrícula de 2 columnas: foto, nombre, categoría y valoración. Toda la tarjeta es el botón. */
-const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; featured?: boolean }> = ({ site, onOpenSite, featured }) => {
+const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; featured?: boolean; selected?: boolean }> = ({ site, onOpenSite, featured, selected }) => {
   const { language } = useI18n();
   const es = language === 'es';
   const meta = getCategoryMeta(site.tipo);
@@ -25,7 +25,8 @@ const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; feature
     <button
       type="button"
       onClick={() => onOpenSite(site)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border"
+      aria-current={selected ? 'true' : undefined}
+      className={cn('group flex h-full flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border', selected && 'ring-2 ring-primary')}
     >
       <span className="relative block aspect-[3/2] w-full overflow-hidden bg-muted">
         <LazyImage
@@ -81,6 +82,8 @@ interface ExplorarPanelProps {
   imperdibles?: Imperdible[];
   query: string;
   onOpenSite: (site: Site) => void;
+  /** Sitio abierto en el panel de detalle (PC: lista | detalle): se marca en la lista. */
+  selectedId?: string;
   onNavigateToRoutes?: () => void;
   onOpenRoute?: (route: Ruta) => void;
   onNavigateToAprende?: () => void;
@@ -89,7 +92,7 @@ interface ExplorarPanelProps {
   onNavigateToTab?: (tab: string, itemId?: string) => void;
 }
 
-const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab }) => {
+const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, selectedId, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab }) => {
   const { language } = useI18n();
   const { markMatchingAsConsulted } = useUserData();
 
@@ -281,10 +284,10 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
           </section>
         )}
 
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5 [html[data-docked-pane]_&]:lg:grid-cols-3 [html[data-docked-pane]_&]:2xl:grid-cols-4">
           {orderedItems.length > 0 ? (
             orderedItems.map((item) => (
-              <SiteCard key={`site-${item.id}`} site={item.data} onOpenSite={onOpenSite} featured={!filtering && featuredIds.has(item.id)} />
+              <SiteCard key={`site-${item.id}`} site={item.data} onOpenSite={onOpenSite} selected={selectedId === item.id} featured={!filtering && featuredIds.has(item.id)} />
             ))
           ) : (
             <div className="col-span-full py-10 text-center text-muted-foreground">

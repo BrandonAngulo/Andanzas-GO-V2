@@ -16,6 +16,8 @@ interface EventosPanelProps {
   query: string;
   sites: Site[];
   onOpenEvent: (event: Evento) => void;
+  /** Evento abierto en el panel de detalle (PC: lista | detalle): se marca en la lista. */
+  selectedId?: string;
   onQueryChange?: (q: string) => void;
 }
 
@@ -38,7 +40,7 @@ const startOfDay = (d: Date) => {
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 /** Una actividad en una fila compacta: hora, título, lugar, precio y miniatura. El día lo da el encabezado del grupo. */
-const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Evento) => void }> = ({ event, sites, onOpenEvent }) => {
+const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Evento) => void; selected?: boolean }> = ({ event, sites, onOpenEvent, selected }) => {
   const { language } = useI18n();
   const es = language === 'es';
   const dateObj = new Date(event.fecha);
@@ -57,9 +59,11 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
     <button
       type="button"
       onClick={() => onOpenEvent(event)}
+      aria-current={selected ? 'true' : undefined}
       className={cn(
         'group flex w-full items-center gap-3 rounded-2xl p-2.5 text-left shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border',
         'bg-card',
+        selected && 'ring-2 ring-primary',
         isPast && 'opacity-70'
       )}
     >
@@ -98,7 +102,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
   );
 };
 
-const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent }) => {
+const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, selectedId }) => {
   const { language } = useI18n();
   const es = language === 'es';
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
@@ -299,9 +303,9 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
         {andanzasEvents.length > 0 && (
           <section className="mt-4 rounded-2xl bg-accent p-3" aria-label="Actividades de Andanzas Centro Cultural">
             <h3 className="mb-2 px-1 text-heading">{es ? 'De Andanzas Centro Cultural' : 'From Andanzas Centro Cultural'}</h3>
-            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3 [html[data-docked-pane]_&]:grid-cols-1">
               {andanzasEvents.map(event => (
-                <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} />
+                <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} selected={selectedId === event.id} />
               ))}
             </div>
           </section>
@@ -311,9 +315,9 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
           groups.map(group => (
             <section key={group.key} className="mt-5" aria-label={group.label}>
               <h3 className="mb-2 px-1 font-heading text-heading font-semibold">{group.label}</h3>
-              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3 [html[data-docked-pane]_&]:grid-cols-1">
                 {group.events.map(event => (
-                  <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} />
+                  <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} selected={selectedId === event.id} />
                 ))}
               </div>
             </section>
