@@ -147,6 +147,6 @@ Con A y B ya se ve el cambio: la persona que lee y aprende sube de nivel y llena
 - **Complejidad:** son muchos frentes; por eso las fases A–E, con la A y la B como mínimo viable.
 
 ## 10. Pendiente de decidir
-1. **Nombre de la metáfora:** Cuaderno de Andanzas (recomendado), Álbum de Cali, o conservar Pasaporte.
+1. ~~Nombre de la metáfora~~ **Decidido: Cuaderno de Andanzas** (16-dic-2026).
 2. **«Carta» semanal:** ¿reemplaza la meta semanal actual?
 3. Antes de la fase B: qué lugares aliados y rutas llevarán QR primero (logística de impresión).
