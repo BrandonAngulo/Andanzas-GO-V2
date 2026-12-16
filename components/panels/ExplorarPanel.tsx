@@ -14,6 +14,8 @@ import { Badge } from '../ui/badge';
 import { CategoryCarousel } from '../shared/CategoryCarousel';
 import { Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
+import type { Imperdible } from '../../lib/imperdibles';
+import { getCategoryMetaByKey } from '../../lib/categories';
 
 // --- Reusable Card Components for the Feed ---
 
@@ -86,6 +88,7 @@ const PROMOTED_BANNER_FALLBACK: Partial<Record<NonNullable<PromotedBanner['targe
 
 interface ExplorarPanelProps {
   sites: Site[];
+  imperdibles?: Imperdible[];
   query: string;
   onOpenSite: (site: Site) => void;
   onNavigateToRoutes?: () => void;
@@ -96,7 +99,7 @@ interface ExplorarPanelProps {
   onNavigateToTab?: (tab: string, itemId?: string) => void;
 }
 
-const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab }) => {
+const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab }) => {
   const { language } = useI18n();
   const { markMatchingAsConsulted } = useUserData();
 
@@ -194,18 +197,11 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
   return (
     <ScrollArea className="h-full">
       {!query && (
-        <PanelBanner
-          panelKey="explorar"
-          defaultImage="/images/banners/unified/explorar-v2.webp"
-          marginClass="mx-4 md:mx-6"
-          defaultTitle={language === 'es' ? '¿Qué querés vivir hoy en Cali?' : 'What do you want to experience today?'}
-          defaultSubtitle={
-            language === 'es'
-              ? 'No somos solo un mapa. Elegí una experiencia y dejá que te guiemos paso a paso por lo mejor de la ciudad.'
-              : 'We are not just a map. Choose an experience and let us guide you step by step through the best of the city.'
-          }
-          compact
-        >
+        <div className="px-4 pb-4 pt-5 md:px-6">
+          <h2 className="text-display">{language === 'es' ? 'Lugares para vivir Cali' : 'Places to experience Cali'}</h2>
+          <p className="mt-1 text-label text-muted-foreground">
+            {language === 'es' ? 'Elige una categoría o mira lo imperdible de esta semana.' : 'Pick a category or see this week’s must-sees.'}
+          </p>
           <CategoryCarousel
             categories={CATEGORY_TAGS.map(tag => ({
               id: tag.filter,
@@ -214,9 +210,49 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
             }))}
             activeCategoryId={categoryFilter || ''}
             onSelectCategory={(id) => setCategoryFilter(categoryFilter === id ? null : id)}
-            className="mb-0"
+            className="mb-0 mt-4"
           />
-        </PanelBanner>
+        </div>
+      )}
+
+      {/* Imperdibles de la semana: los mismos lugares que se destacan en el mapa */}
+      {!query && !categoryFilter && imperdibles.length > 0 && (
+        <div className="mb-6 px-4 md:px-6">
+          <h3 className="mb-1 flex items-center gap-2 text-title">
+            <Star className="h-5 w-5 fill-gold text-gold" aria-hidden="true" />
+            {language === 'es' ? 'Imperdibles de la semana' : 'This week’s must-sees'}
+          </h3>
+          <p className="mb-4 text-caption text-muted-foreground">{language === 'es' ? 'Cambian cada lunes. También los ves marcados en el mapa.' : 'They change every Monday. You also see them marked on the map.'}</p>
+          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+            {imperdibles.map(({ site, categoryKey, event, reason }) => {
+              const meta = getCategoryMetaByKey(categoryKey);
+              return (
+                <button
+                  type="button"
+                  key={site.id}
+                  onClick={() => onOpenSite(site)}
+                  className="group relative h-44 w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto sm:shrink"
+                >
+                  <LazyImage
+                    src={site.logoUrl}
+                    alt={getTranslated(site, 'nombre', language) as string}
+                    textFallback={site.nombre}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    style={imagePositionStyle(site.image_position)}
+                  />
+                  <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/30 to-transparent p-4">
+                    <Badge className="mb-1.5 w-fit border-none bg-primary text-primary-foreground">
+                      {event ? <CalendarDays className="mr-1 inline h-3 w-3" /> : <meta.icon className="mr-1 inline h-3 w-3" />}
+                      {event ? (language === 'es' ? 'Esta semana' : 'This week') : (language === 'es' ? meta.es : meta.en)}
+                    </Badge>
+                    <h4 className="text-heading text-ink-foreground">{getTranslated(site, 'nombre', language)}</h4>
+                    {reason && <p className="line-clamp-2 text-caption text-ink-foreground/80">{reason}</p>}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* Imperdibles Banners — dynamic, grid layout */}
@@ -225,7 +261,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, query, onOpenSite,
           <div className="flex items-center justify-between mb-4">
             <h3 className="flex items-center gap-2 text-title">
               <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
-              {language === 'es' ? 'Imperdibles' : 'Must See'}
+              {language === 'es' ? 'Para empezar' : 'Start here'}
             </h3>
           </div>
           {/* Grid uniforme: todas las tarjetas del mismo tamaño y alineadas. */}

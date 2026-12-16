@@ -17,6 +17,7 @@ import BottomNav from "./components/layout/BottomNav";
 import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs";
 
 import MapaGoogle from "./components/map/MapaGoogle";
+import { weeklyPicks } from "./lib/imperdibles";
 import ExplorarPanel from "./components/panels/ExplorarPanel";
 import HoyPanel from "./components/panels/HoyPanel";
 import EventosPanel from "./components/panels/EventosPanel";
@@ -144,6 +145,8 @@ export default function App() {
 
   // --- Global State via Contexts ---
   const { sites, eventos, rutasTematicas, feed, allInsignias, learnEntries, isLoading } = useAppData();
+  // Imperdibles de la semana: cambian cada lunes; los usan el mapa y «Lugares».
+  const imperdibles = useMemo(() => weeklyPicks(sites, eventos, new Date(), language === 'en' ? 'en' : 'es'), [sites, eventos, language]);
   const {
     favIds,
     reviews,
@@ -823,6 +826,7 @@ export default function App() {
                   showAccessibilityOnly={showAccessibilityOnly}
                   onAccessibilityChange={setShowAccessibilityOnly}
                   plannedRoutePoints={newRoutePoints}
+                  imperdibles={imperdibles}
                 />
               )}
               {activePanel === 'hoy' && (
@@ -843,7 +847,7 @@ export default function App() {
                 />
               )}
               {activePanel === 'aprender' && <AprenderHub learnEntries={learnEntries} dictionaryVisible={dictionaryVisible} onNavigate={setActivePanel} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} />}
-              {activePanel === 'explorar' && <ExplorarPanel sites={sites} query={query} onOpenSite={openSite} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
+              {activePanel === 'explorar' && <ExplorarPanel sites={sites} imperdibles={imperdibles} query={query} onOpenSite={openSite} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
               {activePanel === 'eventos' && <EventosPanel eventos={eventos} query={query} sites={sites} onOpenEvent={openEvent} />}
               {activePanel === 'tendencias' && <TendenciasPanel items={tendencias} query={query} onOpenSite={openSite} />}
               {activePanel === 'favoritos' && <FavoritosPanel ids={favIds} query={query} onOpen={(id) => openSite(getSiteById(id)!)} onToggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} sites={sites} />}

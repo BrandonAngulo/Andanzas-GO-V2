@@ -15,6 +15,8 @@ import { CATEGORIES, getCategoryMeta } from '../../lib/categories';
 import { LazyImage } from '../ui/lazy-image';
 import { Switch } from '../ui/switch';
 import { getSiteImage } from '../../lib/route-media';
+import type { Imperdible } from '../../lib/imperdibles';
+import { ImperdiblesStrip } from './ImperdiblesStrip';
 
 interface MapaGoogleProps {
     sites: Site[];
@@ -33,6 +35,8 @@ interface MapaGoogleProps {
     onAccessibilityChange?: (val: boolean) => void;
     plannedRoutePoints?: Site[];
     activeRouteStep?: number;
+    /** Imperdibles de la semana (ya calculados con todos los sitios). */
+    imperdibles?: Imperdible[];
 }
 
 const DEFAULT_CENTER = { lat: 3.4516, lng: -76.532 };
@@ -87,7 +91,7 @@ function fitToSites(map: google.maps.Map, sites: Site[], showAll = false) {
 }
 
 /** Pin de marca: gota con el ícono de la categoría; el color sale de los tokens `--cat-*`. */
-const Pin = ({ color, Icon, number, active = false }: { color: string; Icon: LucideIcon; number?: number; active?: boolean }) => (
+const Pin = ({ color, Icon, number, active = false, featured = false }: { color: string; Icon: LucideIcon; number?: number; active?: boolean; featured?: boolean }) => (
     <div
         className={cn(
             'relative h-[47px] w-[38px] origin-bottom cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105',
@@ -106,7 +110,8 @@ const Pin = ({ color, Icon, number, active = false }: { color: string; Icon: Luc
         <span
             className={cn(
                 'absolute left-1/2 top-[6px] grid h-[26px] w-[26px] -translate-x-1/2 place-items-center rounded-full bg-card',
-                active && 'ring-2 ring-warm'
+                active && 'ring-2 ring-warm',
+                featured && 'ring-2 ring-gold'
             )}
         >
             {number ? (
@@ -115,6 +120,11 @@ const Pin = ({ color, Icon, number, active = false }: { color: string; Icon: Luc
                 <Icon className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
             )}
         </span>
+        {featured && (
+            <span className="absolute -right-1.5 -top-1.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-card bg-gold text-ink">
+                <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+            </span>
+        )}
     </div>
 );
 
@@ -130,18 +140,18 @@ const clusterElement = (count: number) => {
 };
 
 /** Marcadores agrupados: a escala ciudad se ven burbujas con el conteo; al acercar aparecen los pines. */
-const ClusteredMarkers = ({ sites, language, onPick }: { sites: Site[]; language: 'es' | 'en'; onPick: (site: Site) => void }) => {
+const ClusteredMarkers = ({ sites, language, onPick, featuredIds }: { sites: Site[]; language: 'es' | 'en'; onPick: (site: Site) => void; featuredIds?: Set<string> }) => {
     const map = useMap();
     const markerLib = useMapsLibrary('marker');
     const onPickRef = useRef(onPick);
     onPickRef.current = onPick;
 
-    const sitesKey = sites.map((s) => s.id).join('|');
+    const sitesKey = sites.map((s) => s.id).join('|') + '#' + (featuredIds ? [...featuredIds].join(',') : '');
 
     useEffect(() => {
         if (!map || !markerLib) return;
 
-        const markers = sites.filter(hasCoords).map((site) => {
+        const markers = sites.filter((s) => hasCoords(s) && !featuredIds?.has(s.id)).map((site) => {
             const meta = getCategoryMeta(site.tipo);
             const content = document.createElement('div');
             content.innerHTML = renderToStaticMarkup(<Pin color={meta.color} Icon={meta.icon} />);
@@ -181,11 +191,11 @@ const ClusteredMarkers = ({ sites, language, onPick }: { sites: Site[]; language
     return null;
 };
 
-const MapLegend = ({ language }: { language: 'es' | 'en' }) => {
+const MapLegend = ({ language, raised = false }: { language: 'es' | 'en'; raised?: boolean }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div className="pointer-events-auto absolute bottom-4 left-3 z-[10] flex flex-col items-start gap-2">
+        <div className={cn('pointer-events-auto absolute bottom-4 left-3 z-[10] flex flex-col items-start gap-2', raised && 'max-md:bottom-[9.5rem] md:left-80')}>
             {isOpen && (
                 <Card className="w-60 border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2" role="region" aria-label={language === 'es' ? 'Leyenda del mapa' : 'Map legend'}>
                     <p className="type-overline mb-2 text-muted-foreground">{language === 'es' ? 'Categorías' : 'Categories'}</p>
@@ -263,7 +273,9 @@ const MapContent = ({
     activeRoute,
     activeRouteStep,
     plannedRoutePoints,
+    featured,
 }: {
+    featured?: Imperdible[];
     sites: Site[];
     onSelect: (s: Site) => void;
     userPos: google.maps.LatLngLiteral | null;
@@ -301,6 +313,7 @@ const MapContent = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, sitesKey, activeRoute, activeRouteStep]);
 
+    const featuredIds = useMemo(() => new Set((featured ?? []).map((f) => f.site.id)), [featured]);
     const routeColor = tokenColor('--success', '#1f8a5b');
     const plannedColor = tokenColor('--info', '#2563eb');
     const primaryColor = 'hsl(var(--primary))';
@@ -329,7 +342,17 @@ const MapContent = ({
                     );
                 })
             ) : (
-                <ClusteredMarkers sites={sites} language={language} onPick={setPreviewSite} />
+                <>
+                    <ClusteredMarkers sites={sites} language={language} onPick={setPreviewSite} featuredIds={featuredIds} />
+                    {(featured ?? []).filter((f) => hasCoords(f.site)).map((f) => {
+                        const meta = getCategoryMeta(f.site.tipo);
+                        return (
+                            <AdvancedMarker key={`f-${f.site.id}`} position={{ lat: f.site.lat, lng: f.site.lng }} onClick={() => setPreviewSite(f.site)} title={f.site.nombre} zIndex={40}>
+                                <Pin color={meta.color} Icon={meta.icon} featured />
+                            </AdvancedMarker>
+                        );
+                    })}
+                </>
             )}
 
             {userPos && <UserLocationMarker position={userPos} />}
@@ -510,6 +533,22 @@ const MapWrapper = (props: MapaGoogleProps) => {
         );
     };
 
+    // Los imperdibles respetan los filtros activos y se ocultan mientras hay una ruta en curso.
+    const visiblePicks = useMemo(() => {
+        if (props.activeRoute || !props.imperdibles?.length) return undefined;
+        const visible = new Set(props.sites.map((s) => s.id));
+        const list = props.imperdibles.filter((p) => visible.has(p.site.id));
+        return list.length ? list : undefined;
+    }, [props.imperdibles, props.sites, props.activeRoute]);
+
+    const flyTo = (site: Site) => {
+        if (map && hasCoords(site)) {
+            map.panTo({ lat: site.lat, lng: site.lng });
+            map.setZoom(16);
+        }
+        props.onSelect(site);
+    };
+
     const filtersActive = props.selectedCategories.length > 0 || (props.minRating && props.minRating > 0) || props.showAccessibilityOnly;
     const iconButton = 'h-11 w-11 rounded-full border bg-card p-0 text-foreground shadow-md hover:bg-muted';
 
@@ -541,6 +580,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                     activeRoute={props.activeRoute}
                     plannedRoutePoints={props.plannedRoutePoints}
                     activeRouteStep={props.activeRouteStep}
+                    featured={visiblePicks}
                 />
             </Map>
 
@@ -694,7 +734,8 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 </div>
             </div>
 
-            {!props.activeRoute && !searching && <MapLegend language={language} />}
+            {visiblePicks && !searching && <ImperdiblesStrip picks={visiblePicks} language={language} onPick={flyTo} />}
+            {!props.activeRoute && !searching && <MapLegend language={language} raised={!!visiblePicks} />}
         </div>
     );
 };
