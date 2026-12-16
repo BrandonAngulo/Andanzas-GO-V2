@@ -110,7 +110,7 @@ const en = {
         perfil: {
             title: "Your profile",
             body: [
-                "Your explorer passport: level, points, badges, stamps, routes and contributions.",
+                "Your Andanzas notebook: level, points, badges, stamps, routes and contributions.",
                 "Complete your profile to save routes, earn rewards and personalize your experience."
             ]
         }
