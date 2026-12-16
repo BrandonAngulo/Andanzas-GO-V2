@@ -92,7 +92,7 @@ export default function InsigniasModal({
           </Button>
         </div>
 
-        <div className="bg-muted/20">
+        <div>
           <div className="space-y-5 p-3.5 sm:p-4">
             {(Object.keys(GROUP_TITLES) as BadgeGroup[]).map((group) => {
               const badges = grouped[group];
@@ -101,7 +101,7 @@ export default function InsigniasModal({
               return (
                 <section key={group} aria-labelledby={`badge-group-${group}`}>
                   <div className="mb-3">
-                    <h2 id={`badge-group-${group}`} className="font-heading text-xl font-black">{copy.title}</h2>
+                    <h2 id={`badge-group-${group}`} className="font-heading text-xl font-semibold">{copy.title}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">{copy.description}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -119,7 +119,7 @@ export default function InsigniasModal({
             })}
 
             {Object.keys(grouped).length === 0 && (
-              <div className="rounded-2xl border border-dashed bg-card p-6 text-center">
+              <div className="rounded-xl bg-card p-6 shadow-sm text-center">
                 <Award className="mx-auto h-10 w-10 text-muted-foreground" />
                 <p className="mt-3 font-bold">Todavía no hay insignias en esta vista.</p>
               </div>
