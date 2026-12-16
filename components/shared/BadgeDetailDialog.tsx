@@ -2,7 +2,7 @@ import { CheckCircle2, Compass, LockKeyhole, Sparkles } from 'lucide-react';
 import type { Insignia } from '../../types';
 import { useI18n } from '../../i18n';
 import { getTranslated } from '../../lib/utils';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { DetailPane } from '../ui/detail-pane';
 import { AchievementEmblem } from './AchievementEmblem';
 import { getBadgeThreshold, getBadgeTierLabel, getBadgeVisual } from '../../lib/badge-system';
 
@@ -35,10 +35,9 @@ export function BadgeDetailDialog({
   const name = getTranslated(insignia, 'nombre', language);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl overflow-hidden rounded-[2rem] border-0 p-0 shadow-2xl">
+    <DetailPane open={open} onClose={() => onOpenChange(false)} title="Insignia">
         <div
-          className="relative flex min-h-[18rem] items-center justify-center overflow-hidden px-6 pb-4 pt-10 sm:min-h-[20rem]"
+          className="relative flex min-h-[18rem] items-center justify-center overflow-hidden px-6 pb-4 pt-10 md:min-h-[20rem]"
           style={{
             background: `radial-gradient(circle at 50% 45%, ${visual.glow}, rgba(255,255,255,.94) 48%, ${visual.primary}22 100%)`,
           }}
@@ -62,7 +61,7 @@ export function BadgeDetailDialog({
         </div>
 
         <div className="px-5 pb-6 pt-5 sm:px-7">
-          <DialogHeader className="mb-0 text-left">
+          <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className={obtenida
                 ? 'inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-800'
@@ -77,13 +76,13 @@ export function BadgeDetailDialog({
                 </span>
               )}
             </div>
-            <DialogTitle className="mt-3 font-heading text-2xl font-black leading-tight sm:text-3xl">
+            <h3 className="mt-3 font-heading text-2xl font-black leading-tight">
               {name}
-            </DialogTitle>
-            <DialogDescription className="mt-2 text-sm leading-relaxed sm:text-base">
+            </h3>
+            <p className="mt-2 text-label leading-relaxed text-muted-foreground">
               {getTranslated(insignia, 'descripcion', language)}
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
             <div className="rounded-2xl border bg-muted/35 p-4">
@@ -120,7 +119,6 @@ export function BadgeDetailDialog({
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </DetailPane>
   );
 }

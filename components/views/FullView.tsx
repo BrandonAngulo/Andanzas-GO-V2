@@ -10,6 +10,7 @@ import { getTranslated, getMacroCategory, getCategoryIcon, getCategoryColor, cn,
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { LazyImage } from '../ui/lazy-image';
+import { DetailPane } from '../ui/detail-pane';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 
 interface FullViewProps {
@@ -37,14 +38,6 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
     const { user } = useAuth();
     const { type, data } = view;
 
-    React.useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
-
     if (!data) return null;
 
     const viewTitle = getTranslated(data, type === 'event' ? 'titulo' : 'nombre', language);
@@ -57,38 +50,18 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
         action();
     };
 
-    return (
-        <div className="absolute inset-0 z-50 bg-background overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200" onClick={onClose}>
-            <div className="min-h-full w-full" onClick={(e) => e.stopPropagation()}>
-                <div className="sticky top-0 border-b bg-background/90 px-3 py-2 flex items-center gap-2 z-10 backdrop-blur-md">
-                    <Button variant="ghost" size="sm" onClick={onClose} aria-label="Atrás" className="flex items-center gap-1 rounded-full pr-4 text-primary hover:bg-primary/10 transition-colors shrink-0">
-                        <ChevronLeft className="w-5 h-5" />
-                        <span className="font-semibold text-sm hidden sm:inline-block">
-                            {type === 'site' && (language === 'es' ? 'Volver a explorar' : 'Back to explore')}
-                            {type === 'route' && (language === 'es' ? 'Volver a rutas' : 'Back to routes')}
-                            {type === 'event' && (language === 'es' ? 'Volver a eventos' : 'Back to events')}
-                            {type === 'challenge_lobby' && (language === 'es' ? 'Volver' : 'Back')}
-                            {type === 'challenge_verdict' && (language === 'es' ? 'Volver a historias' : 'Back to stories')}
-                        </span>
-                        <span className="font-semibold text-sm sm:hidden">
-                            {language === 'es' ? 'Atrás' : 'Back'}
-                        </span>
-                    </Button>
-                    <div className="font-bold truncate flex-1 text-center">
-                        {viewTitle}
-                    </div>
-                    {type === 'site' ? (
-                        <Button variant="ghost" size="sm" className="rounded-full px-3 shrink-0" onClick={() => handleAuthAction(() => toggleFav(data.id))}>
-                            <Heart className={cn("h-4 w-4", isFav(data.id) ? "fill-red-500 text-red-500" : "")} />
-                        </Button>
-                    ) : (
-                        <div className="w-[52px]" /> /* Spacer to keep title centered if no favorite button */
-                    )}
-                </div>
+    const favAction = type === 'site' ? (
+        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" aria-label={isFav(data.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'} onClick={() => handleAuthAction(() => toggleFav(data.id))}>
+            <Heart className={cn("h-5 w-5", isFav(data.id) ? "fill-warm text-warm" : "text-muted-foreground")} aria-hidden="true" />
+        </Button>
+    ) : undefined;
 
-                <div className="mx-auto max-w-5xl p-3 grid gap-3 pb-safe">
+    return (
+        <DetailPane open onClose={onClose} title={type === 'site' ? (language === 'es' ? 'Lugar' : 'Place') : type === 'event' ? (language === 'es' ? 'Evento' : 'Event') : (language === 'es' ? 'Ruta' : 'Route')} actions={favAction}>
+            <div>
+                <div className="grid gap-4 p-4 md:p-5">
                     {(data.img || data.logoUrl || data.image_url) && (
-                        <div className="relative w-full h-[36vh] md:h-[44vh] overflow-hidden rounded-2xl group">
+                        <div className="relative w-full h-56 md:h-72 overflow-hidden rounded-2xl group">
                             <LazyImage
                                 src={data.img || data.logoUrl || data.image_url}
                                 alt={viewTitle as string}
@@ -112,7 +85,7 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                     <div className="h-8" />
                 </div>
             </div>
-        </div>
+        </DetailPane>
     );
 };
 

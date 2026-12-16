@@ -863,14 +863,9 @@ export default function App() {
               {activePanel === 'admin' && <AdminDashboard />}
 
               {/* Full View: overlay que cubre el panel dentro del CardContent (no debajo). */}
+              {/* Detalle de sitio, evento o ruta: hoja inferior en celular, panel lateral en PC. */}
               {fullView && ["site", "event", "route"].includes(fullView.type) && (
-                <>
-                {/* Escritorio: el detalle es un panel lateral y la lista sigue visible a la izquierda. */}
-                <div className="absolute inset-0 z-10 hidden bg-ink/20 md:block" aria-hidden="true" onClick={closeFull} />
-                <div className="absolute inset-0 z-20 overflow-y-auto bg-background md:left-auto md:w-[min(46rem,64%)] md:border-l md:shadow-2xl">
                 <FullView view={fullView} onClose={closeFull} isFav={(id) => favIds.includes(id)} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} addReview={addReview} addToRoute={(site) => setNewRoutePoints(prev => (prev.find(p => p.id === site.id) ? prev : [...prev, site]))} goToPlaceInMap={goToPlaceInMap} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else { if (res === 'started') { setActivePanel('mapa'); } closeFull(); } }} onCompleteRoute={() => { }} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} onAuthRequired={() => setAuthDialogOpen(true)} onNavigateToAprende={() => setActivePanel('aprender')} />
-                </div>
-                </>
               )}
               {fullView && fullView.type === 'challenge_lobby' && <ChallengeLobby challengeId={fullView.data.id} onClose={closeFull} isAuthenticated={isAuthenticated} onAccept={(_gameId, challengeId) => {
                 if (!isAuthenticated) { setAuthDialogOpen(true); return; }

@@ -3,7 +3,7 @@ import { Copy, Check, Lock, Loader2, Unlock, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { DetailPane } from '../ui/detail-pane';
 import {
   DICTIONARY_LICENSE,
   dictionaryCitation,
@@ -81,31 +81,27 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
   };
 
   return (
-    <Dialog open={!!entry} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto overflow-x-hidden p-0">
+    <DetailPane open={!!entry} onClose={onClose} title="Diccionario">
         {shown && (
           <>
-            <DialogHeader className="relative overflow-hidden bg-ink p-7 text-ink-foreground">
-              <div className="pointer-events-none absolute -right-5 -top-16 font-serif text-[12rem] font-bold leading-none text-white/5" aria-hidden="true">
-                {shown.term.charAt(0)}
-              </div>
-              <p className="type-overline relative text-ink-foreground/75">{regionBreadcrumb(shown.regions) || 'Diccionario de jergas y culturas'}</p>
-              <DialogTitle className="relative pr-8 font-serif text-display text-ink-foreground">{shown.term}</DialogTitle>
-              <div className="relative flex flex-wrap gap-2 pt-2">
-                {shown.word_class && <Badge className="border-white/20 bg-white/15 text-ink-foreground">{shown.word_class}</Badge>}
+            <div className="space-y-2 px-6 pt-6">
+              <p className="type-overline text-muted-foreground">{regionBreadcrumb(shown.regions) || 'Diccionario de jergas y culturas'}</p>
+              <h3 className="font-serif text-display">{shown.term}</h3>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {shown.word_class && <Badge variant="secondary">{shown.word_class}</Badge>}
                 {vigenciaLabel(shown.temporal_status) && (
-                  <span className="inline-flex items-center rounded-full bg-gold/20 px-2.5 py-0.5 text-caption font-semibold text-gold">{vigenciaLabel(shown.temporal_status)}</span>
+                  <span className="inline-flex items-center rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-semibold text-warning-ink">{vigenciaLabel(shown.temporal_status)}</span>
                 )}
                 {entry?.is_open_sample && !isAuthenticated && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-caption font-semibold text-ink-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-caption font-semibold text-primary">
                     <Unlock className="h-3 w-3" aria-hidden="true" /> Ficha abierta
                   </span>
                 )}
                 {shown.tags?.map((tag) => (
-                  <Badge key={tagName(tag)} variant="outline" className="border-white/30 text-ink-foreground">{tagName(tag)}</Badge>
+                  <Badge key={tagName(tag)} variant="outline">{tagName(tag)}</Badge>
                 ))}
               </div>
-            </DialogHeader>
+            </div>
 
             <div className="space-y-4 p-6">
               <p className="text-heading leading-snug">{entry?.short_definition || shown.short_definition}</p>
@@ -188,7 +184,6 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
             </div>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+    </DetailPane>
   );
 }

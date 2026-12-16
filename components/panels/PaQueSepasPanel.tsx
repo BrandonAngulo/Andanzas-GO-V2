@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LearnEntry } from '../../types';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { ScrollArea } from '../ui/scroll-area';
+import { DetailPane } from '../ui/detail-pane';
 import { Button } from '../ui/button';
 import { BookOpen, MapPin, ChevronRight, Hash, Sparkles, Footprints, Lightbulb, Library, RefreshCw, CalendarDays, Gamepad2 } from 'lucide-react';
 import { useI18n } from '../../i18n';
@@ -65,13 +66,15 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
         }
     }, [selectedEntry]);
 
-    if (selectedEntry) {
-        return (
-            <ScrollArea className="h-full">
-                <div className="mx-auto max-w-3xl p-4 md:p-6">
-                    <Button variant="ghost" onClick={() => setSelectedEntry(null)} className="-ml-2 mb-4 text-muted-foreground">
-                        ← Volver a Saberes
-                    </Button>
+    const detailPane = (
+        <DetailPane
+            open={!!selectedEntry}
+            onClose={() => setSelectedEntry(null)}
+            title={language === 'es' ? 'Historia' : 'Story'}
+        >
+            {selectedEntry && (
+                <div className="p-4 md:p-6">
+                    
 
                     {selectedEntry.image_url && (
                         <div className="mb-6 h-48 w-full overflow-hidden rounded-2xl bg-muted md:h-64">
@@ -197,12 +200,13 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                         </section>
                     )}
                 </div>
-            </ScrollArea>
-        );
-    }
+            )}
+        </DetailPane>
+    );
 
     return (
         <ScrollArea className="h-full">
+            {detailPane}
             <div className="mx-auto max-w-[92rem] p-4 md:p-5">
                 <PanelBanner
                     compact

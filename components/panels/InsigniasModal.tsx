@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Award, CheckCircle2, Compass, LockKeyhole, Sparkles } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { DetailPane } from '../ui/detail-pane';
 import { ScrollArea } from '../ui/scroll-area';
 import { Button } from '../ui/button';
 import type { Insignia } from '../../types';
@@ -64,45 +64,21 @@ export default function InsigniasModal({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="flex max-h-[92vh] max-w-6xl flex-col overflow-hidden rounded-[2rem] border-0 p-0 shadow-2xl">
-        <DialogHeader className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#064e43] via-[#08775c] to-[#10a66a] px-5 pb-5 pt-6 text-left text-white sm:px-7">
-          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute right-20 top-4 h-32 w-32 rounded-full bg-orange-300/15 blur-3xl" />
-          <img
-            src="/brand/andi/andi-frontal-512-transparent-v2.png"
-            alt=""
-            className="pointer-events-none absolute -bottom-5 right-4 hidden h-40 object-contain sm:block"
-            aria-hidden="true"
-          />
-
-          <div className="relative max-w-3xl pr-0 sm:pr-32">
-            <p className="mb-2 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-orange-200">
-              <Sparkles className="h-4 w-4" />
-              Pasaporte de logros
-            </p>
-            <DialogTitle className="flex items-center gap-2 font-heading text-2xl font-black text-white sm:text-3xl">
-              <Award className="h-7 w-7 text-orange-300" />
-              Tus insignias cuentan por dónde has andado
-            </DialogTitle>
-            <DialogDescription className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/80">
-              Cada insignia está vinculada a una acción real. Consulta el objetivo, sigue tu avance y conserva los símbolos de las rutas que completas.
-            </DialogDescription>
-
-            <div className="mt-4 max-w-xl">
-              <div className="mb-1.5 flex justify-between text-xs font-bold text-white/80">
-                <span>Colección descubierta</span>
-                <span>{earnedCount} de {totalCount} · {percentage}%</span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-black/20">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-orange-300 to-yellow-200 transition-all duration-700"
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
+      <DetailPane open={open} onClose={() => onOpenChange(false)} title="Tus insignias">
+        <div className="shrink-0 border-b px-4 py-4 md:px-6">
+          <p className="text-label text-muted-foreground">
+            Cada insignia está vinculada a una acción real. Consulta el objetivo, sigue tu avance y conserva los símbolos de las rutas que completas.
+          </p>
+          <div className="mt-3 max-w-xl">
+            <div className="mb-1.5 flex justify-between text-caption font-semibold">
+              <span>Colección descubierta</span>
+              <span>{earnedCount} de {totalCount} · {percentage}%</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${percentage}%` }} />
             </div>
           </div>
-        </DialogHeader>
+        </div>
 
         <div className="flex shrink-0 gap-2 overflow-x-auto border-b bg-background px-4 py-3 scrollbar-none sm:px-6">
           <Button size="sm" variant={filter === 'all' ? 'default' : 'outline'} onClick={() => setFilter('all')} className="shrink-0 rounded-full">
@@ -116,7 +92,7 @@ export default function InsigniasModal({
           </Button>
         </div>
 
-        <ScrollArea className="min-h-0 flex-1 bg-muted/20">
+        <div className="bg-muted/20">
           <div className="space-y-5 p-3.5 sm:p-4">
             {(Object.keys(GROUP_TITLES) as BadgeGroup[]).map((group) => {
               const badges = grouped[group];
@@ -149,9 +125,8 @@ export default function InsigniasModal({
               </div>
             )}
           </div>
-        </ScrollArea>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </DetailPane>
 
       <BadgeDetailDialog
         insignia={selectedBadge}
