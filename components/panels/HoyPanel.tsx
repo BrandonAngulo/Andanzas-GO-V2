@@ -196,25 +196,25 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     const out: Plato[] = [];
     if (story) out.push({
       id: 'entrada',
-      course: es ? 'Entrada' : 'Starter',
+      course: es ? 'Aprender' : 'Learn',
       title: getTranslated(story, 'title', language) as string,
-      meta: es ? 'Aprender · historia de la semana' : 'Learn · story of the week',
+      meta: es ? 'Historia de la semana' : 'Story of the week',
       rewards: [],
       onOpen: () => onOpenLearnEntry(story.id),
     });
     if (route) out.push({
       id: 'fuerte',
-      course: es ? 'Plato fuerte' : 'Main course',
+      course: es ? 'Recorrer' : 'Walk',
       title: getTranslated(route.ruta, 'nombre', language) as string,
-      meta: `${es ? 'Recorrer' : 'Walk'} · ${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
+      meta: `${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
       rewards: [{ kind: 'andas', label: es ? 'Andas por parada' : 'Andas per stop' }],
       onOpen: () => onOpenRoute(route.ruta),
     });
     out.push({
       id: 'postre',
-      course: es ? 'Postre' : 'Dessert',
-      title: es ? 'La pregunta del día' : "Today's question",
-      meta: es ? 'Jugar · 1 minuto' : 'Play · 1 minute',
+      course: es ? 'Jugar' : 'Play',
+      title: es ? 'Una pregunta sobre Cali' : 'A question about Cali',
+      meta: es ? 'La pregunta del día · 1 minuto' : 'Question of the day · 1 minute',
       rewards: [{ kind: 'monedas', label: es ? 'Monedas y racha' : 'Coins and streak' }],
       onOpen: () => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos')),
     });
