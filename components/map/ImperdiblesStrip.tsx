@@ -11,14 +11,17 @@ interface ImperdiblesStripProps {
   picks: Imperdible[];
   language: 'es' | 'en';
   onPick: (site: Site) => void;
+  /** Avisa si la lista lateral está abierta (para que otros controles del mapa se aparten). */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * «Imperdibles de la semana» sobre el mapa. Celular: fila de tarjetas abajo. PC: lista en el costado izquierdo.
  * Tocar una tarjeta lleva el mapa al lugar y abre su detalle.
  */
-export const ImperdiblesStrip: React.FC<ImperdiblesStripProps> = ({ picks, language, onPick }) => {
+export const ImperdiblesStrip: React.FC<ImperdiblesStripProps> = ({ picks, language, onPick, onOpenChange }) => {
   const [open, setOpen] = useState(true);
+  React.useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   const es = language === 'es';
   if (!picks.length) return null;
   const title = es ? 'Imperdibles de la semana' : 'This week’s must-sees';

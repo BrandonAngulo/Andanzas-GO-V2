@@ -111,6 +111,10 @@ export default {
 
             // Tres niveles de elevación, tintados con la tinta de marca (no negro puro).
             // xl y 2xl se pliegan a lg para no tener sombras “flotantes” sueltas.
+            // Sin esto, `border` a secas usa el gris claro de Tailwind y se ve blanco en modo oscuro.
+            borderColor: {
+                DEFAULT: 'hsl(var(--border))',
+            },
             boxShadow: {
                 sm: '0 1px 2px hsl(var(--shadow) / 0.06), 0 6px 20px hsl(var(--shadow) / 0.05)',
                 DEFAULT: '0 1px 2px hsl(var(--shadow) / 0.06), 0 8px 24px hsl(var(--shadow) / 0.06)',

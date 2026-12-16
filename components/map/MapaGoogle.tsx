@@ -191,11 +191,11 @@ const ClusteredMarkers = ({ sites, language, onPick, featuredIds }: { sites: Sit
     return null;
 };
 
-const MapLegend = ({ language, raised = false }: { language: 'es' | 'en'; raised?: boolean }) => {
+const MapLegend = ({ language, raised = false, sideOpen = false }: { language: 'es' | 'en'; raised?: boolean; sideOpen?: boolean }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div className={cn('pointer-events-auto absolute bottom-4 left-3 z-[10] flex flex-col items-start gap-2', raised && 'max-md:bottom-[9.5rem] md:left-80')}>
+        <div className={cn('pointer-events-auto absolute bottom-4 left-3 z-[10] flex flex-col items-start gap-2', raised && 'max-md:bottom-[9.5rem]', sideOpen && 'md:left-80')}>
             {isOpen && (
                 <Card className="w-60 border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2" role="region" aria-label={language === 'es' ? 'Leyenda del mapa' : 'Map legend'}>
                     <p className="type-overline mb-2 text-muted-foreground">{language === 'es' ? 'Categorías' : 'Categories'}</p>
@@ -465,6 +465,7 @@ const MapSearch = ({ sites, onPick, language, onActiveChange }: { sites: Site[];
 const MapWrapper = (props: MapaGoogleProps) => {
     const { t, language } = useI18n();
     const map = useMap();
+    const [picksOpen, setPicksOpen] = useState(true);
     const [userPos, setUserPos] = useState<google.maps.LatLngLiteral | null>(null);
     const [locating, setLocating] = useState(false);
     const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
@@ -734,8 +735,8 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 </div>
             </div>
 
-            {visiblePicks && !searching && <ImperdiblesStrip picks={visiblePicks} language={language} onPick={flyTo} />}
-            {!props.activeRoute && !searching && <MapLegend language={language} raised={!!visiblePicks} />}
+            {visiblePicks && !searching && <ImperdiblesStrip picks={visiblePicks} language={language} onPick={flyTo} onOpenChange={setPicksOpen} />}
+            {!props.activeRoute && !searching && <MapLegend language={language} raised={!!visiblePicks} sideOpen={!!visiblePicks && picksOpen} />}
         </div>
     );
 };

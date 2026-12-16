@@ -339,7 +339,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
             aria-pressed={mood === m.id}
             className={cn(
               'min-h-[2.75rem] rounded-full border px-4 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              mood === m.id ? 'border-transparent bg-ink text-ink-foreground' : 'bg-card text-foreground hover:bg-accent',
+              mood === m.id ? 'border-transparent bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-accent',
             )}
           >
             {es ? m.es : m.en}
