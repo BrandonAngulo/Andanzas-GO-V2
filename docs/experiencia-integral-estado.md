@@ -37,7 +37,7 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 - Hoy se premia sobre todo «recorrer la ciudad». La experiencia ya incluye aprender, reservar, jugar y descubrir.
 - Reconocer cinco tipos de actividad: **recorrer, aprender, participar, jugar y compartir**; nivel general (XP) que suma de todas y sellos/insignias por cada tipo.
 - Revisar el pasaporte, los sellos y las insignias existentes para que no dependan solo de rutas, y conectar el universo narrativo de Andi con el recorrido completo.
-- Entregable: documento de propuesta (tipos de actividad, tabla de puntos, niveles, insignias nuevas, impacto en `economy_transactions`) para aprobación antes de tocar la base.
+- Entregable: [premios-niveles-universo-propuesta.md](premios-niveles-universo-propuesta.md) (hecho, pendiente de tu aprobación): cinco verbos, niveles, sendas, pasaporte con sellos, «carta» semanal, insignias nuevas y fases A–E.
 
 **Producto**
 - «Cultura a la carta»: eslogan de «Hoy» y menú de planes (entrada, plato fuerte y postre). Pendiente: consulta de marca en la SIC antes de usarla como marca.
