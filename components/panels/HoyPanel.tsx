@@ -3,10 +3,14 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  BookOpen,
   Dices,
   Gamepad2,
+  Languages,
   MapPin,
   MapPinned,
+  NotebookPen,
+  Route as RouteIcon,
   Sparkles,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -269,6 +273,17 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       : []),
   ];
 
+  /** Atajos de «Todo Andanzas». «Publicá en Andanzas» se suma cuando exista la sección. */
+  const shortcuts: Array<{ id: string; icon: LucideIcon; label: string; panel: ActivePanelType }> = [
+    { id: 'lugares', icon: MapPinned, label: es ? 'Lugares' : 'Places', panel: 'explorar' },
+    { id: 'agenda', icon: CalendarDays, label: es ? 'Agenda' : 'Events', panel: 'eventos' },
+    { id: 'rutas', icon: RouteIcon, label: es ? 'Rutas' : 'Routes', panel: 'rutas' },
+    { id: 'historias', icon: BookOpen, label: es ? 'Historias' : 'Stories', panel: 'paquesepas' },
+    ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Palabras' : 'Words', panel: 'diccionario' as ActivePanelType }] : []),
+    { id: 'trivia', icon: Gamepad2, label: 'Trivia', panel: 'juegos' },
+    { id: 'cuaderno', icon: NotebookPen, label: es ? 'Cuaderno' : 'Notebook', panel: 'perfil' },
+  ];
+
   /* ────────── Portada: una pregunta y pocas opciones ────────── */
   const home = (
     <>
@@ -284,6 +299,24 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       </header>
 
       {!isLoading && <div className="mt-5"><CartaDeHoy platos={platos} es={es} /></div>}
+
+      {/* Todo Andanzas: atajos a cada sección, cuatro por fila. */}
+      <section className="mt-6" aria-label={es ? 'Todo Andanzas' : 'All of Andanzas'}>
+        <h2 className="mb-2.5 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'Todo Andanzas' : 'All of Andanzas'}</h2>
+        <div className="grid grid-cols-4 gap-2">
+          {shortcuts.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onNavigate(s.panel)}
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-primary"><s.icon className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="w-full truncate text-caption font-semibold text-foreground">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Celular: las opciones van bajo la carta. En escritorio suben encima del panel derecho (ver `optionStrip`). */}
       <div className="md:hidden">

@@ -8,12 +8,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { DictionaryEntry } from '../../types';
 import { notifyUserProgressUpdated } from '../../lib/user-progress';
+import { cn } from '../../lib/utils';
 
 interface WordOfTheDayCardProps {
   onOpen: (entry: DictionaryEntry) => void;
+  /** Versión baja para pantallas que muestran varias cosas a la vez (Aprender). */
+  compact?: boolean;
 }
 
-export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element | null {
+export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardProps): JSX.Element | null {
   const { user } = useAuth();
   const { addNotification, registerEarnedBadge, markMatchingAsConsulted } = useUserData();
   const [entry, setEntry] = useState<DictionaryEntry | null>(null);
@@ -92,12 +95,12 @@ export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-ink p-6 text-ink-foreground">
+    <div className={cn('relative overflow-hidden rounded-2xl bg-ink text-ink-foreground', compact ? 'p-4' : 'p-6')}>
       <div className="pointer-events-none absolute -right-6 -top-16 font-serif text-[14rem] font-bold leading-none text-white/5" aria-hidden="true">{entry.term.charAt(0)}</div>
-      <div className="relative flex flex-col gap-4">
+      <div className={cn('relative flex gap-4', compact ? 'items-center justify-between' : 'flex-col')}>
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="type-overline inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-ink-foreground">
+            <span className="type-overline inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/15 px-2.5 py-1 text-ink-foreground">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Palabra del día
             </span>
             {streak > 0 && (
@@ -106,22 +109,22 @@ export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element
               </span>
             )}
           </div>
-          <h2 className="truncate font-serif text-display text-ink-foreground">{entry.term}</h2>
+          <h2 className={cn('truncate font-serif text-ink-foreground', compact ? 'text-title' : 'text-display')}>{entry.term}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {entry.word_class && <Badge className="border-white/20 bg-white/10 text-ink-foreground hover:bg-white/15">{entry.word_class}</Badge>}
           </div>
-          {claimedToday && entry.short_definition && (
+          {claimedToday && !compact && entry.short_definition && (
             <p className="mt-3 line-clamp-2 max-w-xl text-label text-ink-foreground/85">{entry.short_definition}</p>
           )}
         </div>
-        <Button onClick={() => void discover()} disabled={busy} variant="secondary" className="shrink-0 self-start rounded-full">
+        <Button onClick={() => void discover()} disabled={busy} variant="secondary" className={cn('shrink-0 rounded-full', compact ? 'h-10 px-4' : 'self-start')}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {!busy && <BookOpen className="mr-2 h-4 w-4" />}
-          {claimedToday ? 'Explorar la palabra' : 'Descubrir la palabra'}
+          {!busy && !compact && <BookOpen className="mr-2 h-4 w-4" />}
+          {compact ? (claimedToday ? 'Explorar' : 'Descubrir') : (claimedToday ? 'Explorar la palabra' : 'Descubrir la palabra')}
           <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
-      {!user && (
+      {!user && !compact && (
         <p className="relative mt-3 text-caption text-ink-foreground/75">La palabra es pública. Iniciá sesión para ganar puntos y mantener tu racha.</p>
       )}
     </div>

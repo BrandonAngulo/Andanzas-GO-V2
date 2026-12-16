@@ -19,8 +19,6 @@ import { RequestCustomRouteModal } from './RequestCustomRouteModal';
 import { toast } from 'sonner';
 import { RouteDiscoveryCard } from '../routes/RouteDiscoveryCard';
 import { RoutesEmptyState } from '../routes/RoutesEmptyState';
-import { PageHeader } from '../layout/PageHeader';
-import { UserRouteCard } from '../routes/UserRouteCard';
 
 interface RutasPanelProps {
     rutas: Ruta[];
@@ -41,6 +39,22 @@ interface RutasPanelProps {
     routesCompleted: string[];
     onReorderPoints?: (points: Site[]) => void;
 }
+
+/** Solicitud de ruta exclusiva: una sola fila, igual en «Descubrir» y «Mis rutas». */
+const CustomRouteRow: React.FC<{ es: boolean; onClick: () => void; className?: string }> = ({ es, onClick, className }) => (
+    <button
+        type="button"
+        onClick={onClick}
+        className={cn('group flex w-full items-center gap-3 rounded-2xl bg-accent p-3 text-left transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+    >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card text-primary"><Sparkles className="h-5 w-5" aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+            <span className="line-clamp-1 font-heading text-label font-semibold text-foreground">{es ? '¿Necesitás una ruta exclusiva?' : 'Need a private route?'}</span>
+            <span className="line-clamp-1 text-caption text-muted-foreground">{es ? 'La diseñamos según tu grupo, tiempo e intereses.' : 'We design it around your group, time and interests.'}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
+    </button>
+);
 
 const ROUTE_EMOJIS = ["🗺️", "🧭", "👣", "🚶", "🥾", "🚲", "🛴", "🚗", "🚌", "🚆", "⛵", "🏞️", "🌿", "🌳", "🌻", "🌊", "⛰️", "🏛️", "🏘️", "🌉", "⛪", "🎨", "🧱", "🎭", "🎵", "💃", "📚", "✍️", "🍲", "🍔", "☕", "🥭", "📸", "🛍️", "⚽", "🌆", "🌃", "🎡", "✨", "💡", "❤️", "⭐"];
 
@@ -221,22 +235,19 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
     return (
         <div className="h-full overflow-y-auto overscroll-contain">
             <div className="mx-auto max-w-[92rem] px-3 pb-28 pt-3 sm:px-5 sm:pb-8">
-                <PageHeader title={language === 'es' ? 'Recorré la ciudad' : 'Walk the city'} subtitle={language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`} className="mb-5" />
+                <p className="mb-3 text-label text-muted-foreground">{language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`}</p>
 
                 {currentRoute && (
-                    <button
-                        type="button"
-                        onClick={() => openRoutePresentation(currentRoute)}
-                        className="group mb-4 flex w-full items-center gap-4 rounded-2xl border-2 border-primary bg-accent p-4 text-left transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><Compass className="h-6 w-6" aria-hidden="true" /></span>
-                        <span className="min-w-0 flex-1">
-                            <span className="type-overline block text-primary">{language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}</span>
-                            <span className="mt-0.5 block truncate text-heading text-foreground">{currentRoute.nombre}</span>
-                            <span className="mt-0.5 block text-label text-muted-foreground">{language === 'es' ? 'Seguí donde la dejaste' : 'Pick up where you left off'}</span>
-                        </span>
-                        <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </button>
+                    <section className="mb-4" aria-label={language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}>
+                        <p className="type-overline mb-1.5 text-primary">{language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}</p>
+                        <RouteDiscoveryCard
+                            route={currentRoute}
+                            language={language}
+                            inProgress
+                            highlight
+                            onOpen={() => openRoutePresentation(currentRoute)}
+                        />
+                    </section>
                 )}
 
                 <nav id="route-discovery" aria-label={language === 'es' ? 'Secciones de Rutas' : 'Route sections'} className="relative z-10 mb-5 scroll-mt-2">
@@ -265,71 +276,46 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
 
                 <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="sugeridas" className="w-full">
                     <TabsContent value="sugeridas" className="mt-0 animate-in fade-in duration-300">
-                        <div className="mb-4">
-                            <p className="type-overline text-primary">
-                                {language === 'es' ? 'Encuentra tu próxima andanza' : 'Find your next journey'}
-                            </p>
-                            <div className="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-                                {([
-                                    { id: 'all', label: language === 'es' ? 'Todas' : 'All', icon: Compass },
-                                    { id: 'short', label: language === 'es' ? 'Hasta 90 min' : 'Up to 90 min', icon: Clock3 },
-                                    { id: 'challenges', label: language === 'es' ? 'Con retos' : 'With challenges', icon: Gamepad2 },
-                                ] as const).map(filter => {
-                                    const FilterIcon = filter.icon;
-                                    return (
-                                        <button
-                                            key={filter.id}
-                                            type="button"
-                                            onClick={() => setRouteFilter(filter.id)}
-                                            className={cn(
-                                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors',
-                                                routeFilter === filter.id
-                                                    ? 'border-primary bg-primary text-primary-foreground'
-                                                    : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
-                                            )}
-                                        >
-                                            <FilterIcon className="h-3.5 w-3.5" />
-                                            {filter.label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                        <div className="mb-3 flex gap-2" role="group" aria-label={language === 'es' ? 'Filtrar rutas' : 'Filter routes'}>
+                            {([
+                                { id: 'short', label: language === 'es' ? 'Hasta 90 min' : 'Up to 90 min', icon: Clock3 },
+                                { id: 'challenges', label: language === 'es' ? 'Con retos' : 'With challenges', icon: Gamepad2 },
+                            ] as const).map(filter => {
+                                const FilterIcon = filter.icon;
+                                const active = routeFilter === filter.id;
+                                return (
+                                    <button
+                                        key={filter.id}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => setRouteFilter(active ? 'all' : filter.id)}
+                                        className={cn(
+                                            'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-muted',
+                                        )}
+                                    >
+                                        <FilterIcon className="h-4 w-4" aria-hidden="true" />
+                                        {filter.label}
+                                    </button>
+                                );
+                            })}
                         </div>
 
-                        {enableCustomRouteRequest && (
-                            <button
-                                type="button"
-                                onClick={() => setShowRequestModal(true)}
-                                className="group mb-4 flex w-full items-center gap-4 overflow-hidden rounded-2xl border bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md"
-                            >
-                                <div className="relative shrink-0 rounded-2xl bg-accent p-3 text-primary">
-                                    <Sparkles className="h-5 w-5" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="type-overline text-primary">A tu medida</p>
-                                    <h3 className="mt-0.5 text-heading text-foreground">{language === 'es' ? '¿Necesitás una ruta exclusiva?' : 'Need a private route?'}</h3>
-                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{language === 'es' ? 'La diseñamos según tu grupo, tiempo e intereses. Solicítala aquí.' : 'We design it around your group, time and interests. Request it here.'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
-                            </button>
-                        )}
+                        {enableCustomRouteRequest && <CustomRouteRow es={language === 'es'} onClick={() => setShowRequestModal(true)} className="mb-3" />}
 
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {discoveryRoutes.map((route, index) => (
-                                <div key={route.id} className={cn(index === 0 && discoveryRoutes.length > 1 ? 'md:col-span-2 lg:col-span-2' : '')}>
-                                    <RouteDiscoveryCard
-                                        route={route}
-                                        sites={allSites}
-                                        language={language}
-                                        saved={savedRouteIds.includes(route.id)}
-                                        completed={routesCompleted.includes(route.id)}
-                                        inProgress={routesInProgress.includes(route.id)}
-                                        featured={index === 0 && discoveryRoutes.length > 1}
-                                        saving={savingRoute}
-                                        onOpen={() => openRoutePresentation(route)}
-                                        onToggleSave={() => void handleToggleSaveRoute(route.id)}
-                                    />
-                                </div>
+                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+                            {discoveryRoutes.map((route) => (
+                                <RouteDiscoveryCard
+                                    key={route.id}
+                                    route={route}
+                                    language={language}
+                                    saved={savedRouteIds.includes(route.id)}
+                                    completed={routesCompleted.includes(route.id)}
+                                    inProgress={routesInProgress.includes(route.id)}
+                                    saving={savingRoute}
+                                    onOpen={() => openRoutePresentation(route)}
+                                    onToggleSave={() => void handleToggleSaveRoute(route.id)}
+                                />
                             ))}
                         </div>
                         {discoveryRoutes.length === 0 && (
@@ -342,16 +328,11 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                     </TabsContent>
 
                     <TabsContent value="por-andar" className="mt-0 animate-in fade-in duration-300">
-                        <div className="mb-4">
-                            <h3 className="font-bold flex items-center gap-2"><Bookmark className="w-5 h-5 text-primary" /> Rutas Guardadas</h3>
-                            <p className="text-sm text-muted-foreground">Tus rutas pendientes para explorar Cali a tu propio ritmo. Elegí una, revisá sus paradas y convertí ese guardado en tu próxima salida.</p>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
                             {savedSuggestedRoutes.map((route) => (
                                 <RouteDiscoveryCard
                                     key={route.id}
                                     route={route}
-                                    sites={allSites}
                                     language={language}
                                     saved
                                     completed={routesCompleted.includes(route.id)}
@@ -365,53 +346,40 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                         {savedSuggestedRoutes.length === 0 && (
                             <div>
                                 <RoutesEmptyState language={language} mode="saved" />
-                                <Button variant="outline" className="mx-auto mt-4 flex rounded-full" onClick={() => setActiveTab("sugeridas")}>Explorar Rutas</Button>
+                                <Button variant="outline" className="mx-auto mt-4 flex rounded-full" onClick={() => setActiveTab("sugeridas")}>{language === 'es' ? 'Explorar rutas' : 'Explore routes'}</Button>
                             </div>
                         )}
                     </TabsContent>
 
                     <TabsContent value="mis-rutas" className="mt-0 animate-in fade-in duration-300">
-                        {enableCustomRouteRequest && (
-                            <div className="mb-6 relative overflow-hidden p-6 rounded-3xl bg-ink text-ink-foreground shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                                <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-                                <div className="relative max-w-xl">
-                                    <p className="type-overline text-ink-foreground/75 mb-1">Experiencia acompañada y a la medida</p>
-                                    <h3 className="text-title">¿Necesitás una ruta exclusiva?</h3>
-                                    <p className="text-label text-ink-foreground/80 mt-2">Diseñamos el recorrido según tu grupo, edades, tiempo, dificultad, movilidad e intereses.</p>
-                                    <div className="flex flex-wrap gap-2 mt-3 text-xs"><span className="rounded-full bg-white/15 px-3 py-1">Solicitud mínima: 7 días antes</span><span className="rounded-full bg-white/15 px-3 py-1">Sujeta a disponibilidad y cotización</span></div>
-                                </div>
-                                <Button className="relative shrink-0 rounded-full !bg-paper !text-ink hover:!bg-paper/90" onClick={() => setShowRequestModal(true)}>
-                                    <Compass className="w-4 h-4 mr-2" /> Solicitar ruta guiada
-                                </Button>
-                            </div>
-                        )}
+                        {enableCustomRouteRequest && <CustomRouteRow es={language === 'es'} onClick={() => setShowRequestModal(true)} className="mb-3" />}
 
-                        <div className="mb-4 flex justify-between items-center">
-                            <h3 className="font-bold">Mis Creaciones</h3>
-                            <Button size="sm" variant="outline" className="border-emerald-500 text-emerald-700 hover:bg-emerald-500/10" onClick={() => setActiveTab("crear")}>
-                                <Plus className="w-4 h-4 mr-2" /> Crear mi propia ruta
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <h3 className="text-heading">{language === 'es' ? 'Mis creaciones' : 'My creations'}</h3>
+                            <Button size="sm" variant="secondary" className="h-10 rounded-full px-4" onClick={() => setActiveTab("crear")}>
+                                <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" /> {language === 'es' ? 'Crear mi propia ruta' : 'Create my own route'}
                             </Button>
                         </div>
-                        <div className="grid gap-4">
-                            {misRutas.length === 0 ? (
-                                <div className="text-center py-12 border-2 border-dashed rounded-xl">
-                                    <PenTool className="w-10 h-10 mx-auto mb-3 text-muted-foreground/30" />
-                                    <p className="text-muted-foreground">No has creado rutas propias.</p>
-                                </div>
-                            ) : (
-                                misRutas.map(route => (
-                                    <UserRouteCard
+                        {misRutas.length === 0 ? (
+                            <div className="rounded-2xl border-2 border-dashed py-12 text-center">
+                                <PenTool className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" aria-hidden="true" />
+                                <p className="text-muted-foreground">{language === 'es' ? 'Todavía no creaste rutas propias.' : 'You have not created routes yet.'}</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+                                {misRutas.map(route => (
+                                    <RouteDiscoveryCard
                                         key={route.id}
                                         route={route}
                                         language={language}
+                                        completed={routesCompleted.includes(route.id)}
+                                        inProgress={routesInProgress.includes(route.id)}
                                         onOpen={() => onOpenDetail(route)}
-                                        onStart={() => onStartRoute(route)}
-                                        onEdit={() => setEditingRoute(route)}
-                                        onDelete={() => setRouteToDelete(route)}
+                                        mine={{ onStart: () => onStartRoute(route), onEdit: () => setEditingRoute(route), onDelete: () => setRouteToDelete(route) }}
                                     />
-                                ))
-                            )}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                     </TabsContent>
 
                     <TabsContent value="crear" className="mt-0">
