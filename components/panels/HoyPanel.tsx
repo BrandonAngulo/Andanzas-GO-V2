@@ -79,7 +79,7 @@ const Row: React.FC<{
   >
     <LazyImage src={image ?? ''} alt="" tint={tint} className="h-14 w-14 shrink-0 rounded-xl bg-muted object-cover" />
     <span className="min-w-0 flex-1">
-      <span className="line-clamp-2 block text-label font-semibold text-foreground">{title}</span>
+      <span className="line-clamp-2 text-label font-semibold text-foreground">{title}</span>
       <span className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
         {icon}
         <span className="truncate">{subtitle}</span>

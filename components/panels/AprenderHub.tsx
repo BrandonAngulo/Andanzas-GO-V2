@@ -96,7 +96,7 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
                         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-accent text-primary"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 block text-label font-semibold">{getTranslated(s, 'title', language)}</span>
+                        <span className="line-clamp-2 text-label font-semibold">{getTranslated(s, 'title', language)}</span>
                         {s.city && <span className="mt-0.5 flex items-center gap-1 text-caption text-muted-foreground"><MapPin className="h-3 w-3" aria-hidden="true" />{s.city}</span>}
                       </span>
                     </button>

@@ -2,17 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { Evento, Site } from '../../types';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { Button } from '../ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useI18n } from '../../i18n';
 import { getTranslated, cn, getMacroCategory } from '../../lib/utils';
 import { getCategoryMeta } from '../../lib/categories';
-import { Calendar, MapPin, Clock, Search, Filter, ArrowRight, Music, Ticket } from 'lucide-react';
-import { Input } from '../ui/input';
+import { formatEventPrice } from '../../lib/event-price';
+import { Calendar, MapPin } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
-import { CategoryCarousel } from '../shared/CategoryCarousel';
-import { PageHeader } from '../layout/PageHeader';
+import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 
 interface EventosPanelProps {
   eventos: Evento[];
@@ -22,6 +19,8 @@ interface EventosPanelProps {
   onQueryChange?: (q: string) => void;
 }
 
+const ALL_TYPES = 'Todos los tipos';
+
 const getEventCategory = (event: Evento, sites: Site[], language: 'es' | 'en'): string => {
   let site = sites.find(s => s.id === event.siteId);
   if (!site && event.lugar) {
@@ -30,133 +29,103 @@ const getEventCategory = (event: Evento, sites: Site[], language: 'es' | 'en'): 
   return site ? getMacroCategory(getTranslated(site, 'tipo', language) as string, language) : (language === 'es' ? 'Evento' : 'Event');
 };
 
-const EventCard: React.FC<{ event: Evento; onOpenEvent: (event: Evento) => void; sites: Site[]; onCategoryClick?: (cat: string) => void }> = ({ event, onOpenEvent, sites, onCategoryClick }) => {
-  const { t, language } = useI18n();
+const startOfDay = (d: Date) => {
+  const copy = new Date(d);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+};
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+/** Una actividad en una fila compacta: hora, título, lugar, precio y miniatura. El día lo da el encabezado del grupo. */
+const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Evento) => void }> = ({ event, sites, onOpenEvent }) => {
+  const { language } = useI18n();
+  const es = language === 'es';
   const dateObj = new Date(event.fecha);
-
-  const dayStr = dateObj.toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', { day: '2-digit' });
-  const monthStr = dateObj.toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', { month: 'short' }).toUpperCase();
-  const timeStr = dateObj.toLocaleTimeString(language === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' });
-
+  const locale = es ? 'es-CO' : 'en-US';
+  const [time, period] = dateObj
+    .toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true })
+    .replace(/\s?([ap])\.?\s?m\.?/i, ' $1m')
+    .split(' ');
   const category = getEventCategory(event, sites, language);
-  const isPast = dateObj.getTime() < new Date().getTime();
+  const meta = getCategoryMeta(category);
+  const price = formatEventPrice(event, language);
+  const isPast = startOfDay(dateObj).getTime() < startOfDay(new Date()).getTime();
+  const fromAndanzas = event.organizer === 'Andanzas Centro Cultural';
 
   return (
-    <Card
-      className={cn(
-        // Móvil: fila horizontal compacta (imagen + contenido). sm+: tarjeta vertical.
-        "group flex cursor-pointer flex-row overflow-hidden rounded-xl bg-card shadow-sm dark:border transition-all duration-300 hover:shadow-md sm:flex-col",
-        isPast ? "opacity-75 grayscale-[0.3]" : ""
-      )}
+    <button
+      type="button"
       onClick={() => onOpenEvent(event)}
+      className={cn(
+        'group flex w-full items-center gap-3 rounded-2xl p-2.5 text-left shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border',
+        'bg-card',
+        isPast && 'opacity-70'
+      )}
     >
-      <div className="relative w-28 shrink-0 self-stretch overflow-hidden bg-muted sm:h-48 sm:w-full sm:self-auto">
+      <span className="flex w-12 shrink-0 flex-col items-center leading-tight" aria-label={dateObj.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}>
+        <span className="text-heading font-bold tabular-nums">{time}</span>
+        <span className="text-caption font-medium uppercase text-muted-foreground">{period}</span>
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-caption font-semibold" style={{ color: meta.color }}>
+          <meta.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{category}</span>
+          {fromAndanzas && <span className="shrink-0 rounded-full bg-gold/25 px-2 py-0.5 text-foreground">Centro Cultural</span>}
+          {isPast && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{es ? 'Pasado' : 'Past'}</span>}
+        </span>
+        <span className="line-clamp-2 font-heading text-label font-semibold leading-snug group-hover:text-primary">{getTranslated(event, 'titulo', language)}</span>
+        <span className="mt-0.5 flex items-center gap-x-2 text-caption text-muted-foreground">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" aria-hidden="true" />
+          <span className="line-clamp-1">{getTranslated(event, 'lugar', language)}</span>
+          {price && (
+            <span className={cn('shrink-0 font-semibold', event.is_free ? 'text-success' : 'text-foreground')}>· {price}</span>
+          )}
+        </span>
+      </span>
+
+      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted">
         {event.img ? (
-          <LazyImage src={event.img} alt={event.titulo} className="h-full w-full transition-transform duration-500 group-hover:scale-105" style={imagePositionStyle(event.image_position)} />
+          <LazyImage src={event.img} alt="" className="h-full w-full object-cover" style={imagePositionStyle(event.image_position)} />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary/40">
-            <Calendar className="w-10 h-10 sm:w-12 sm:h-12" />
-          </div>
-        )}
-        <div className="absolute top-2 left-2 bg-background/95 backdrop-blur-md px-2 py-1 rounded-lg shadow-sm flex flex-col items-center justify-center border leading-none sm:top-3 sm:left-3 sm:py-1.5">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase">{monthStr}</span>
-          <span className="text-base font-extrabold">{dayStr}</span>
-        </div>
-      </div>
-
-      <CardContent className="p-3 flex-grow flex flex-col sm:p-4">
-        <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-          <span 
-            className="text-caption font-semibold px-2 py-0.5 rounded-full bg-accent text-primary"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onCategoryClick) onCategoryClick(category);
-            }}
-          >
-            {category}
+          <span className="grid h-full w-full place-items-center bg-primary/10 text-primary/40">
+            <Calendar className="h-6 w-6" aria-hidden="true" />
           </span>
-          {event.organizer === 'Andanzas Centro Cultural' && (
-            <span className="text-caption font-semibold px-2 py-0.5 rounded-full bg-gold/25 text-foreground">
-              Centro Cultural
-            </span>
-          )}
-          {isPast && (
-            <span className="text-caption font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
-              Evento Pasado
-            </span>
-          )}
-        </div>
-
-        <CardTitle className="text-base leading-tight line-clamp-2 mb-2 group-hover:text-primary transition-colors">
-          {getTranslated(event, 'titulo', language)}
-        </CardTitle>
-
-        <div className="space-y-1.5 mt-auto">
-          <div className="flex items-center text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5 mr-1.5 text-primary/70" />
-            {timeStr}
-          </div>
-          <div className="flex items-start text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5 mr-1.5 text-primary/70 shrink-0 mt-0.5" />
-            <span className="line-clamp-1">{getTranslated(event, 'lugar', language)}</span>
-          </div>
-        </div>
-      </CardContent>
-
-      <CardFooter className="hidden p-4 pt-0 sm:flex">
-        <Button variant="outline" className="w-full rounded-xl group-hover:bg-primary group-hover:text-primary-foreground transition-colors border-primary/20 bg-primary/5">
-          {t('seeMore')} <ArrowRight className="w-4 h-4 ml-2" />
-        </Button>
-      </CardFooter>
-    </Card>
+        )}
+      </span>
+    </button>
   );
 };
 
-const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, onQueryChange }) => {
-  const { t, language } = useI18n();
+const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent }) => {
+  const { language } = useI18n();
+  const es = language === 'es';
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('Todos los tipos');
+  const [categoryFilter, setCategoryFilter] = useState<string>(ALL_TYPES);
   const [specificDate, setSpecificDate] = useState<string>('');
-  const [showFilters, setShowFilters] = useState(false); // colapsado por defecto en móvil
+  const [showFilters, setShowFilters] = useState(false);
   const [showPast, setShowPast] = useState(false); // los eventos vencidos no se muestran salvo que se pida
-  const activeFilterCount = (specificDate ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0) + (categoryFilter !== 'Todos los tipos' ? 1 : 0);
+  const activeFilterCount = (specificDate ? 1 : 0) + (categoryFilter !== ALL_TYPES ? 1 : 0);
 
   // Un evento vence al terminar su día: los de hoy siguen visibles hasta medianoche.
-  const isExpired = (e: Evento) => {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    return new Date(e.fecha).getTime() < startOfToday.getTime();
-  };
+  const isExpired = (e: Evento) => new Date(e.fecha).getTime() < startOfDay(new Date()).getTime();
   const expiredCount = useMemo(() => eventos.filter(isExpired).length, [eventos]);
   const hasUpcoming = useMemo(() => eventos.some(e => !isExpired(e)), [eventos]);
 
-  // --- 1. Extract Categories Safely ---
   const eventCategories = useMemo(() => {
     const categories = new Set<string>();
-    eventos.forEach(event => {
-      categories.add(getEventCategory(event, sites, language));
-    });
-    return ['Todos los tipos', ...Array.from(categories).sort()];
+    eventos.forEach(event => categories.add(getEventCategory(event, sites, language)));
+    return Array.from(categories).sort();
   }, [eventos, sites, language]);
 
-  // --- 2. Filter Logic ---
   const filteredEvents = useMemo(() => {
     let result = [...eventos];
-
-    // Helper to get start of day for comparisons
-    const getStartOfDay = (d: Date) => {
-      const copy = new Date(d);
-      copy.setHours(0, 0, 0, 0);
-      return copy;
-    };
-
     const now = new Date();
-    const todayStart = getStartOfDay(now);
-
+    const todayStart = startOfDay(now);
     const nextWeek = new Date(todayStart);
     nextWeek.setDate(nextWeek.getDate() + 7);
 
-    // A. Filter by Query
     if (query && query.trim() !== '') {
       const q = query.toLowerCase().trim();
       result = result.filter(e =>
@@ -166,27 +135,18 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       );
     }
 
-    // B. Los eventos vencidos se ocultan por defecto (la agenda vieja hace más daño que no tener agenda).
-    //    Se pueden ver con «Ver eventos pasados» o al buscar una fecha concreta.
-    if (!showPast && !specificDate) {
-      result = result.filter(e => !isExpired(e));
-    }
+    // Los eventos vencidos se ocultan por defecto (la agenda vieja hace más daño que no tener agenda).
+    // Se pueden ver con «Ver eventos pasados» o al buscar una fecha concreta.
+    if (!showPast && !specificDate) result = result.filter(e => !isExpired(e));
 
-    // C. Apply Time Filters
     if (specificDate) {
-      const specDateParts = specificDate.split('-');
-      if (specDateParts.length === 3) {
-        const specD = new Date(parseInt(specDateParts[0]), parseInt(specDateParts[1]) - 1, parseInt(specDateParts[2]));
-        result = result.filter(e => {
-          const eDate = new Date(e.fecha);
-          return getStartOfDay(eDate).getTime() === specD.getTime();
-        });
+      const parts = specificDate.split('-');
+      if (parts.length === 3) {
+        const specD = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        result = result.filter(e => startOfDay(new Date(e.fecha)).getTime() === specD.getTime());
       }
     } else if (dateFilter === 'today') {
-      result = result.filter(e => {
-        const eDate = new Date(e.fecha);
-        return getStartOfDay(eDate).getTime() === todayStart.getTime();
-      });
+      result = result.filter(e => startOfDay(new Date(e.fecha)).getTime() === todayStart.getTime());
     } else if (dateFilter === 'week') {
       result = result.filter(e => {
         const eDate = new Date(e.fecha);
@@ -194,39 +154,25 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       });
     }
 
-    // D. Apply Category Filter
-    if (categoryFilter !== 'Todos los tipos') {
-      result = result.filter(e => {
-        return getEventCategory(e, sites, language) === categoryFilter;
-      });
+    if (categoryFilter !== ALL_TYPES) {
+      result = result.filter(e => getEventCategory(e, sites, language) === categoryFilter);
     }
 
-    // E. Sort by Date: Upcoming first, then Past at the end.
+    // Próximos primero (el más cercano arriba); los pasados al final (el más reciente primero).
     result.sort((a, b) => {
       const dateA = new Date(a.fecha).getTime();
       const dateB = new Date(b.fecha).getTime();
-      const nowTime = now.getTime();
-
-      const isAPast = dateA < nowTime;
-      const isBPast = dateB < nowTime;
-
-      if (isAPast && !isBPast) return 1; // A past, B future -> B first
-      if (!isAPast && isBPast) return -1; // A future, B past -> A first
-      
-      // Both future: closest to now first
-      if (!isAPast && !isBPast) {
-        return dateA - dateB;
-      }
-      
-      // Both past: most recently past first
-      return dateB - dateA;
+      const aPast = dateA < startOfDay(now).getTime();
+      const bPast = dateB < startOfDay(now).getTime();
+      if (aPast && !bPast) return 1;
+      if (!aPast && bPast) return -1;
+      return aPast ? dateB - dateA : dateA - dateB;
     });
-
     return result;
   }, [eventos, query, dateFilter, categoryFilter, specificDate, language, sites, showPast]);
 
   // Vitrina: las próximas actividades de Andanzas Centro Cultural van primero cuando no hay filtros.
-  const noFilters = !query.trim() && dateFilter === 'all' && categoryFilter === 'Todos los tipos' && !specificDate && !showPast;
+  const noFilters = !query.trim() && dateFilter === 'all' && categoryFilter === ALL_TYPES && !specificDate && !showPast;
   const andanzasEvents = useMemo(
     () => (noFilters ? filteredEvents.filter(e => e.organizer === 'Andanzas Centro Cultural').slice(0, 3) : []),
     [filteredEvents, noFilters],
@@ -236,162 +182,177 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     [filteredEvents, andanzasEvents],
   );
 
+  // Agrupa por día: «Hoy», «Mañana» o «jueves 18 de diciembre». Los vencidos van en un solo grupo al final.
+  const groups = useMemo(() => {
+    const today = startOfDay(new Date());
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const locale = es ? 'es-CO' : 'en-US';
+    const out: { key: string; label: string; events: Evento[] }[] = [];
+    listEvents.forEach(e => {
+      const d = new Date(e.fecha);
+      const past = startOfDay(d).getTime() < today.getTime();
+      const key = past ? 'past' : dayKey(d);
+      let g = out.find(x => x.key === key);
+      if (!g) {
+        let label: string;
+        if (past) label = es ? 'Eventos pasados' : 'Past events';
+        else if (dayKey(d) === dayKey(today)) label = es ? 'Hoy' : 'Today';
+        else if (dayKey(d) === dayKey(tomorrow)) label = es ? 'Mañana' : 'Tomorrow';
+        else {
+          label = d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+          label = label.charAt(0).toUpperCase() + label.slice(1);
+        }
+        g = { key, label, events: [] };
+        out.push(g);
+      }
+      g.events.push(e);
+    });
+    return out;
+  }, [listEvents, es]);
+
+  const tags: FilterTag[] = [];
+  if (categoryFilter !== ALL_TYPES) tags.push({ key: 'cat', label: categoryFilter, color: getCategoryMeta(categoryFilter).color, onRemove: () => setCategoryFilter(ALL_TYPES) });
+  if (specificDate) {
+    const [y, m, d] = specificDate.split('-').map(Number);
+    tags.push({ key: 'date', label: new Date(y, m - 1, d).toLocaleDateString(es ? 'es-CO' : 'en-US', { day: 'numeric', month: 'short' }), onRemove: () => setSpecificDate('') });
+  }
+  const clearAll = () => { setCategoryFilter(ALL_TYPES); setSpecificDate(''); };
+
+  const rangeOptions: { id: 'all' | 'today' | 'week'; label: string }[] = [
+    { id: 'all', label: es ? 'Todos' : 'All' },
+    { id: 'today', label: es ? 'Hoy' : 'Today' },
+    { id: 'week', label: es ? 'Semana' : 'Week' },
+  ];
+
   return (
-    <ScrollArea className="h-full bg-muted/10">
-      <div className="mx-auto max-w-[92rem] p-4 md:p-5">
-        
-        {/* Header Hero */}
-        <PageHeader title={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'} subtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explorá lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'} className="mb-5" />
+    <ScrollArea className="h-full">
+      <div className="mx-auto max-w-[92rem] px-4 pb-10 pt-2 md:px-6">
+        {/* Barra única: rango de fechas + filtros. Nada de portada ni barra lateral. */}
+        <div className="flex items-center gap-2">
+          <div role="group" aria-label={es ? 'Cuándo' : 'When'} className="flex min-w-0 flex-1 gap-1 rounded-full bg-muted p-1 md:max-w-md">
+            {rangeOptions.map(opt => {
+              const active = dateFilter === opt.id && !specificDate;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => { setDateFilter(opt.id); setSpecificDate(''); }}
+                  className={cn(
+                    'h-9 min-w-0 flex-1 whitespace-nowrap rounded-full px-2 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <FilterButton label={es ? 'Filtros' : 'Filters'} count={activeFilterCount} open={showFilters} onClick={() => setShowFilters(v => !v)} />
+        </div>
 
-        <div className="flex flex-col gap-5 lg:flex-row">
-          
-          {/* Left Sidebar - Filters (colapsable en móvil) */}
-          <div className="w-full shrink-0 space-y-3 lg:w-64 lg:space-y-4">
-            <button
-              type="button"
-              onClick={() => setShowFilters(v => !v)}
-              className="flex w-full items-center justify-between rounded-xl bg-card px-4 py-3 text-left shadow-sm dark:border lg:hidden"
-            >
-              <span className="flex items-center gap-2 font-semibold">
-                <Filter className="h-5 w-5 text-primary" /> Filtros
-                {activeFilterCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{activeFilterCount}</span>
-                )}
-              </span>
-              <span className="text-xs text-muted-foreground">{filteredEvents.length} eventos · {showFilters ? 'Ocultar' : 'Ver'}</span>
-            </button>
-            <div className={cn("rounded-xl bg-card p-5 shadow-sm dark:border", showFilters ? "block" : "hidden lg:block")}>
-              <h3 className="mb-4 flex items-center gap-2 font-heading text-[1.0625rem] font-semibold">
-                <Filter className="w-5 h-5 text-primary" /> Filtrado por:
-              </h3>
-              
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-muted-foreground">Buscar evento:</label>
-                  <Input 
-                    type="text"
-                    placeholder="Ej. Concierto, Salsa..."
-                    value={query}
-                    onChange={(e) => {
-                      if (e.target.value) {
-                         // Fallback to internal if prop not passed
-                         // We just use query prop via parent, but EventosPanel doesn't update query itself
-                         // so it relies on the top-level search bar. Let's make this read-only or pass onQueryChange
-                         if (onQueryChange) onQueryChange(e.target.value);
-                      }
-                    }}
-                    className="bg-muted/50 rounded-xl"
-                  />
-                  <div className="text-xs text-muted-foreground text-right">{filteredEvents.length} eventos</div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-muted-foreground">Fecha específica:</label>
-                  <input 
-                    type="date" 
-                    value={specificDate}
-                    onChange={(e) => { setSpecificDate(e.target.value); setDateFilter('all'); }}
-                    className="flex h-10 w-full rounded-xl border border-input bg-muted/50 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-muted-foreground">Rango de fechas:</label>
-                  <div className="flex flex-col gap-2">
-                    <Button variant={dateFilter === 'all' && !specificDate ? 'default' : 'outline'} className="rounded-xl justify-start" onClick={() => { setDateFilter('all'); setSpecificDate(''); }}>Todos</Button>
-                    <Button variant={dateFilter === 'today' && !specificDate ? 'default' : 'outline'} className="rounded-xl justify-start" onClick={() => { setDateFilter('today'); setSpecificDate(''); }}>Eventos de Hoy</Button>
-                    <Button variant={dateFilter === 'week' && !specificDate ? 'default' : 'outline'} className="rounded-xl justify-start" onClick={() => { setDateFilter('week'); setSpecificDate(''); }}>Esta Semana</Button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-muted-foreground">Tipo de evento:</label>
-                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                    <SelectTrigger className="w-full bg-muted/50 rounded-xl">
-                      <SelectValue placeholder="Seleccione un tipo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {eventCategories.map(cat => (
-                        <SelectItem key={cat} value={cat}>
-                          {cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+        {showFilters && (
+          <div className="mt-3 rounded-2xl border bg-card p-4 shadow-sm">
+            <p className="mb-2 text-label font-semibold text-muted-foreground">{es ? 'Tipo de evento' : 'Event type'}</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {eventCategories.map(cat => {
+                const active = categoryFilter === cat;
+                const meta = getCategoryMeta(cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCategoryFilter(active ? ALL_TYPES : cat)}
+                    className={cn(
+                      'flex min-h-11 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      active ? 'border-transparent text-card' : 'bg-card hover:bg-muted'
+                    )}
+                    style={active ? { backgroundColor: meta.color } : undefined}
+                  >
+                    <meta.icon className="h-4 w-4 shrink-0" style={active ? undefined : { color: meta.color }} aria-hidden="true" />
+                    <span className="line-clamp-2 leading-tight">{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <label htmlFor="agenda-fecha" className="text-label font-semibold text-muted-foreground">{es ? 'Un día en particular' : 'A specific day'}</label>
+              <input
+                id="agenda-fecha"
+                type="date"
+                value={specificDate}
+                onChange={(e) => { setSpecificDate(e.target.value); setDateFilter('all'); }}
+                className="h-11 rounded-xl border border-input bg-muted/50 px-3 text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
             </div>
           </div>
+        )}
 
-          {/* Right Content - Event Grid */}
-          <div className="flex-1">
-            {/* Quick Pills */}
-            <CategoryCarousel 
-              categories={eventCategories.filter(c => c !== 'Todos los tipos').map(cat => ({
-                id: cat,
-                label: cat,
-                icon: (() => { const CatIcon = getCategoryMeta(cat).icon; return <CatIcon className="h-4 w-4" />; })()
-              }))}
-              activeCategoryId={categoryFilter}
-              onSelectCategory={(id) => setCategoryFilter(categoryFilter === id ? 'Todos los tipos' : id)}
-              className="mb-6"
-            />
+        {tags.length > 0 && (
+          <div className="mt-3">
+            <ActiveFilterTags tags={tags} clearLabel={es ? 'Quitar filtros' : 'Clear filters'} removeLabel={es ? 'Quitar' : 'Remove'} onClear={clearAll} />
+          </div>
+        )}
 
-            {andanzasEvents.length > 0 && (
-              <section className="mb-6 rounded-xl bg-accent p-4" aria-label="Actividades de Andanzas Centro Cultural">
-                <h3 className="mb-3 text-title">De Andanzas Centro Cultural</h3>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                  {andanzasEvents.map(event => (
-                    <EventCard key={event.id} event={event} onOpenEvent={onOpenEvent} sites={sites} onCategoryClick={setCategoryFilter} />
-                  ))}
-                </div>
-              </section>
-            )}
+        {andanzasEvents.length > 0 && (
+          <section className="mt-4 rounded-2xl bg-accent p-3" aria-label="Actividades de Andanzas Centro Cultural">
+            <h3 className="mb-2 px-1 text-heading">{es ? 'De Andanzas Centro Cultural' : 'From Andanzas Centro Cultural'}</h3>
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+              {andanzasEvents.map(event => (
+                <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} />
+              ))}
+            </div>
+          </section>
+        )}
 
-            {listEvents.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {listEvents.map(event => (
-                  <EventCard key={event.id} event={event} onOpenEvent={onOpenEvent} sites={sites} onCategoryClick={setCategoryFilter} />
+        {groups.length > 0 ? (
+          groups.map(group => (
+            <section key={group.key} className="mt-5" aria-label={group.label}>
+              <h3 className="mb-2 px-1 font-heading text-heading font-semibold">{group.label}</h3>
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 2xl:grid-cols-3">
+                {group.events.map(event => (
+                  <EventRow key={event.id} event={event} sites={sites} onOpenEvent={onOpenEvent} />
                 ))}
               </div>
-            ) : andanzasEvents.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground space-y-4 bg-card rounded-xl shadow-sm dark:border">
-                <Calendar className="h-16 w-16 text-muted-foreground/30" />
-                <div className="space-y-1 px-4">
-                  {noFilters && !hasUpcoming ? (
-                    <>
-                      <p className="font-semibold text-lg text-foreground">La agenda de esta semana se está preparando</p>
-                      <p className="text-sm">Mientras tanto, explorá los sitios del mapa, las rutas y las historias de Aprender: nunca se vencen.</p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="font-semibold text-lg text-foreground">No hay eventos para esta selección</p>
-                      <p className="text-sm">Intentá cambiando las fechas o categorías para descubrir más planes.</p>
-                    </>
-                  )}
-                </div>
-                {!(noFilters && !hasUpcoming) && (
-                  <Button variant="default" className="mt-4 rounded-xl" onClick={() => { setDateFilter('all'); setCategoryFilter('Todos los tipos'); setSpecificDate(''); }}>
-                    Limpiar todos los filtros
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {expiredCount > 0 && (
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowPast(v => !v)}
-                  className="text-label font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  {showPast ? 'Ocultar eventos pasados' : `Ver eventos pasados (${expiredCount})`}
-                </button>
-              </div>
+            </section>
+          ))
+        ) : andanzasEvents.length === 0 && (
+          <div className="mt-6 flex flex-col items-center justify-center space-y-4 rounded-2xl bg-card py-16 text-center text-muted-foreground shadow-sm dark:border">
+            <Calendar className="h-14 w-14 text-muted-foreground/30" aria-hidden="true" />
+            <div className="space-y-1 px-4">
+              {noFilters && !hasUpcoming ? (
+                <>
+                  <p className="text-lg font-semibold text-foreground">La agenda de esta semana se está preparando</p>
+                  <p className="text-label">Mientras tanto, explorá los sitios del mapa, las rutas y las historias de Aprender: nunca se vencen.</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-semibold text-foreground">No hay eventos para esta selección</p>
+                  <p className="text-label">Intentá cambiando las fechas o categorías para descubrir más planes.</p>
+                </>
+              )}
+            </div>
+            {!(noFilters && !hasUpcoming) && (
+              <Button variant="default" className="rounded-xl" onClick={() => { setDateFilter('all'); setCategoryFilter(ALL_TYPES); setSpecificDate(''); }}>
+                Limpiar todos los filtros
+              </Button>
             )}
           </div>
+        )}
 
-        </div>
+        {expiredCount > 0 && (
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => setShowPast(v => !v)}
+              className="text-label font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              {showPast ? 'Ocultar eventos pasados' : `Ver eventos pasados (${expiredCount})`}
+            </button>
+          </div>
+        )}
       </div>
     </ScrollArea>
   );

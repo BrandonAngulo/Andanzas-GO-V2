@@ -33,7 +33,7 @@ export const OptionTile: React.FC<OptionTileProps> = ({ icon: Icon, title, hint,
     </span>
     <span className="mt-4 block">
       <span className="block font-heading text-[1.0625rem] font-semibold leading-tight">{title}</span>
-      <span className={cn('mt-1 line-clamp-2 block text-caption', tone === 'ink' ? 'text-ink-foreground/75' : 'text-muted-foreground')}>{hint}</span>
+      <span className={cn('mt-1 line-clamp-2 text-caption', tone === 'ink' ? 'text-ink-foreground/75' : 'text-muted-foreground')}>{hint}</span>
     </span>
   </button>
 );

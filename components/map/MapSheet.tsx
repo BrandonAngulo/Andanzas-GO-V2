@@ -45,7 +45,7 @@ const SiteRow: React.FC<{ site: Site; language: 'es' | 'en'; note?: string; onPi
           <meta.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{es ? meta.es : meta.en}</span>
         </span>
-        <span className="line-clamp-1 block text-label font-semibold">{getTranslated(site, 'nombre', language)}</span>
+        <span className="line-clamp-1 text-label font-semibold">{getTranslated(site, 'nombre', language)}</span>
         {note && (
           <span className="flex items-center gap-1 text-caption text-primary">
             <CalendarDays className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -136,7 +136,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, selected, language, o
                     <selMeta.icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="line-clamp-1 block text-label font-semibold">{getTranslated(selected, 'nombre', language)}</span>
+                    <span className="line-clamp-1 text-label font-semibold">{getTranslated(selected, 'nombre', language)}</span>
                     <span className="block text-caption text-muted-foreground">{es ? selMeta.es : selMeta.en}</span>
                   </span>
                 </>

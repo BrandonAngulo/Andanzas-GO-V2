@@ -2,74 +2,64 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Site, Evento, CuriousFact, Ruta } from '../../types';
 import { curiositiesService } from '../../services/curiosities.service';
 import { promotedBannerService, PromotedBanner } from '../../services/banner.service';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
 import { useI18n } from '../../i18n';
-import { getTranslated, getMacroCategory } from '../../lib/utils';
-import { PanelBanner } from './shared/PanelBanner';
+import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
 import { imagePositionStyle } from '../shared/ImagePositioner';
-import { Badge } from '../ui/badge';
-import { CategoryCarousel } from '../shared/CategoryCarousel';
+import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import { Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
-import { getCategoryMetaByKey, getCategoryKey } from '../../lib/categories';
+import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
 
 // --- Reusable Card Components for the Feed ---
 
-const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void }> = ({ site, onOpenSite }) => {
-  const { t, language } = useI18n();
+/** Tarjeta compacta para la cuadrícula de 2 columnas: foto, nombre, categoría y valoración. Toda la tarjeta es el botón. */
+const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; featured?: boolean }> = ({ site, onOpenSite, featured }) => {
+  const { language } = useI18n();
+  const es = language === 'es';
+  const meta = getCategoryMeta(site.tipo);
   const features = site.accessibility_features ?? [];
   return (
-    <Card interactive className="group flex h-full min-h-0 flex-col overflow-hidden rounded-2xl sm:min-h-[14rem]">
-      <LazyImage
-        src={site.logoUrl} tint={getCategoryKey(site.tipo)}
-        alt={getTranslated(site, 'nombre', language) as string}
-        textFallback={getTranslated(site, 'nombre', language) as string}
-        className="h-32 w-full bg-muted object-cover"
-        style={imagePositionStyle(site.image_position)}
-      />
-      <CardHeader className="px-4 pb-1.5 pt-3">
-        <CardTitle className="truncate text-heading">{getTranslated(site, 'nombre', language)}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex-grow space-y-1.5 px-4 text-label text-muted-foreground">
-        <div className="flex items-center gap-1.5">
-          <span>{getMacroCategory(getTranslated(site, 'tipo', language) as string, language)}</span>
-          {!!site.rating && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-current text-gold" aria-hidden="true" /> {site.rating}
-              </span>
-            </>
-          )}
-        </div>
-        {features.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {features.includes('wheelchair') && (
-              <Badge variant="secondary" className="px-1.5 py-0.5" title={language === 'es' ? 'Acceso para silla de ruedas' : 'Wheelchair access'}>
-                <Accessibility className="h-3.5 w-3.5 text-primary" aria-label={language === 'es' ? 'Acceso para silla de ruedas' : 'Wheelchair access'} />
-              </Badge>
-            )}
-            {features.includes('audio_guide') && (
-              <Badge variant="secondary" className="px-1.5 py-0.5" title={language === 'es' ? 'Audioguía disponible' : 'Audio guide available'}>
-                <Ear className="h-3.5 w-3.5 text-primary" aria-label={language === 'es' ? 'Audioguía disponible' : 'Audio guide available'} />
-              </Badge>
-            )}
-            {features.includes('braille') && (
-              <Badge variant="secondary" className="px-1.5 py-0.5" title={language === 'es' ? 'Señalización en Braille' : 'Braille signage'}>
-                <Eye className="h-3.5 w-3.5 text-primary" aria-label={language === 'es' ? 'Señalización en Braille' : 'Braille signage'} />
-              </Badge>
-            )}
-          </div>
+    <button
+      type="button"
+      onClick={() => onOpenSite(site)}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border"
+    >
+      <span className="relative block aspect-[3/2] w-full overflow-hidden bg-muted">
+        <LazyImage
+          src={site.logoUrl} tint={getCategoryKey(site.tipo)}
+          alt=""
+          textFallback={getTranslated(site, 'nombre', language) as string}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          style={imagePositionStyle(site.image_position)}
+        />
+        {featured && (
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-caption font-semibold text-ink-foreground">
+            <Star className="h-3 w-3 fill-current text-gold" aria-hidden="true" />
+            {es ? 'Imperdible' : 'Must-see'}
+          </span>
         )}
-      </CardContent>
-      <CardFooter className="mt-auto px-4 pb-3 pt-2">
-        <Button size="sm" variant="outline" onClick={() => onOpenSite(site)}>{t('seeMore')}</Button>
-      </CardFooter>
-    </Card>
+      </span>
+      <span className="flex flex-1 flex-col gap-0.5 p-2.5 sm:p-3">
+        <span className="flex items-center gap-1.5 text-caption font-semibold" style={{ color: meta.color }}>
+          <meta.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{es ? meta.es : meta.en}</span>
+        </span>
+        <span className="line-clamp-2 font-heading text-label font-semibold leading-snug">{getTranslated(site, 'nombre', language)}</span>
+        <span className="mt-auto flex items-center gap-2 pt-1 text-caption text-muted-foreground">
+          {!!site.rating && (
+            <span className="inline-flex items-center gap-1">
+              <Star className="h-3.5 w-3.5 fill-current text-gold" aria-hidden="true" /> {site.rating}
+            </span>
+          )}
+          {features.includes('wheelchair') && <Accessibility className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Acceso para silla de ruedas' : 'Wheelchair access'} />}
+          {features.includes('audio_guide') && <Ear className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Audioguía disponible' : 'Audio guide available'} />}
+          {features.includes('braille') && <Eye className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Señalización en Braille' : 'Braille signage'} />}
+        </span>
+      </span>
+    </button>
   );
 };
 
@@ -118,6 +108,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
   };
 
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const [randomFact, setRandomFact] = useState<CuriousFact | null>(null);
   const [promotedBanners, setPromotedBanners] = useState<PromotedBanner[]>([]);
   const [bannersLoaded, setBannersLoaded] = useState(false);
@@ -194,144 +185,112 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
     return combined;
   }, [sites, query, language, categoryFilter]);
 
+  const es = language === 'es';
+  const featuredIds = useMemo(() => new Set(imperdibles.map(i => i.site.id)), [imperdibles]);
+  const activeFilterCount = categoryFilter ? 1 : 0;
+  const filtering = !!query || !!categoryFilter;
+  const activeTag = CATEGORY_TAGS.find(tag => tag.filter === categoryFilter);
+  const tags: FilterTag[] = activeTag
+    ? [{ key: 'cat', label: activeTag.label, color: getCategoryMetaByKey(getCategoryKey(activeTag.filter)).color, onRemove: () => setCategoryFilter(null) }]
+    : [];
+
+  // Sin filtros, los imperdibles de la semana abren la lista (marcados) y el resto sigue mezclado.
+  const orderedItems = useMemo(() => {
+    if (filtering) return feedItems;
+    const featured = imperdibles.map(i => feedItems.find(f => f.id === i.site.id)).filter(Boolean) as typeof feedItems;
+    return [...featured, ...feedItems.filter(f => !featuredIds.has(f.id))];
+  }, [feedItems, imperdibles, featuredIds, filtering]);
+
   return (
     <ScrollArea className="h-full">
-      {!query && (
-        <div className="px-4 pb-4 pt-5 md:px-6">
-          <h2 className="font-heading text-[1.875rem] font-semibold leading-[1.1] tracking-tight">{language === 'es' ? 'Lugares para vivir Cali' : 'Places to experience Cali'}</h2>
-          <p className="mt-1 text-label text-muted-foreground">
-            {language === 'es' ? 'Elegí una categoría o mirá lo imperdible de esta semana.' : 'Pick a category or see this week’s must-sees.'}
+      <div className="mx-auto max-w-[92rem] px-4 pb-12 pt-2 md:px-6">
+        {/* Barra única: conteo y filtros. Las categorías se ven completas en el panel, sin deslizar. */}
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-label text-muted-foreground">
+            {orderedItems.length} {es ? 'lugares' : 'places'}
           </p>
-          <CategoryCarousel
-            categories={CATEGORY_TAGS.map(tag => ({
-              id: tag.filter,
-              label: tag.label,
-              icon: <tag.icon className="w-4 h-4" />
-            }))}
-            activeCategoryId={categoryFilter || ''}
-            onSelectCategory={(id) => setCategoryFilter(categoryFilter === id ? null : id)}
-            className="mb-0 mt-4"
-          />
+          <FilterButton label={es ? 'Categorías' : 'Categories'} count={activeFilterCount} open={showFilters} onClick={() => setShowFilters(v => !v)} />
         </div>
-      )}
 
-      {/* Imperdibles de la semana: los mismos lugares que se destacan en el mapa */}
-      {!query && !categoryFilter && imperdibles.length > 0 && (
-        <div className="mb-6 px-4 md:px-6">
-          <h3 className="mb-1 font-heading text-[1.25rem] font-semibold">
-            {language === 'es' ? 'Imperdibles de la semana' : 'This week’s must-sees'}
-          </h3>
-          <p className="mb-4 text-caption text-muted-foreground">{language === 'es' ? 'Cambian cada lunes. También los ves marcados en el mapa.' : 'They change every Monday. You also see them marked on the map.'}</p>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-            {imperdibles.map(({ site, categoryKey, event, reason }) => {
-              const meta = getCategoryMetaByKey(categoryKey);
-              return (
-                <button
-                  type="button"
-                  key={site.id}
-                  onClick={() => onOpenSite(site)}
-                  className="group w-[78%] shrink-0 snap-start overflow-hidden rounded-xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border sm:w-auto sm:shrink"
-                >
-                  <LazyImage
-                    src={site.logoUrl} tint={getCategoryKey(site.tipo)}
-                    alt={getTranslated(site, 'nombre', language) as string}
-                    textFallback={site.nombre}
-                    className="h-32 w-full object-cover"
-                    style={imagePositionStyle(site.image_position)}
-                  />
-                  <div className="p-3.5">
-                    <p className="flex items-center gap-1.5 text-caption font-semibold text-primary">
-                      {event ? <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> : <meta.icon className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {event ? (language === 'es' ? 'Esta semana' : 'This week') : (language === 'es' ? meta.es : meta.en)}
-                    </p>
-                    <h4 className="mt-0.5 font-heading text-[1.0625rem] font-semibold leading-snug text-foreground">{getTranslated(site, 'nombre', language)}</h4>
-                    {reason && <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">{reason}</p>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Imperdibles Banners — dynamic, grid layout */}
-      {!query && !categoryFilter && (
-        <div className="px-4 md:px-6 mb-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading text-[1.25rem] font-semibold">
-              {language === 'es' ? 'Para empezar' : 'Start here'}
-            </h3>
-          </div>
-          {/* Grid uniforme: todas las tarjetas del mismo tamaño y alineadas. */}
-          {/* Móvil: carrusel horizontal con snap; escritorio: grid uniforme. */}
-          {promotedBanners.length === 0 && !bannersLoaded ? (
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-              {[1,2,3].map(i => (
-                <div key={i} className="h-52 w-[78%] shrink-0 snap-start rounded-xl bg-muted animate-pulse sm:w-auto sm:shrink" />
-              ))}
-            </div>
-          ) : promotedBanners.length === 0 ? null : (
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-              {promotedBanners.map(banner => {
-                const Icon = banner.target_type ? TARGET_TYPE_ICON[banner.target_type] : null;
+        {showFilters && (
+          <div className="mt-3 rounded-2xl border bg-card p-4 shadow-sm">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              {CATEGORY_TAGS.map(tag => {
+                const active = categoryFilter === tag.filter;
+                const meta = getCategoryMetaByKey(getCategoryKey(tag.filter));
                 return (
                   <button
+                    key={tag.id}
                     type="button"
-                    key={banner.id}
-                    className="group w-[78%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-xl bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border sm:w-auto sm:shrink"
-                    onClick={() => handleBannerClick(banner)}
+                    aria-pressed={active}
+                    onClick={() => { setCategoryFilter(active ? null : tag.filter); setShowFilters(false); }}
+                    className={cn(
+                      'flex min-h-11 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      active ? 'border-transparent text-card' : 'bg-card hover:bg-muted'
+                    )}
+                    style={active ? { backgroundColor: meta.color } : undefined}
                   >
-                    <LazyImage
-                      src={banner.image_url}
-                      alt={banner.title}
-                      fallbackSrc={banner.target_type ? PROMOTED_BANNER_FALLBACK[banner.target_type] : undefined}
-                      textFallback={banner.title}
-                      className="h-32 w-full object-cover"
-                      style={imagePositionStyle(banner.image_position)}
-                    />
-                    <div className="p-3.5">
-                      {banner.tag && (
-                        <p className="flex items-center gap-1.5 text-caption font-semibold text-primary">
-                          {Icon && React.createElement(Icon, { className: 'h-3.5 w-3.5', 'aria-hidden': true })}
-                          {banner.tag}
-                        </p>
-                      )}
-                      <h4 className="mt-0.5 font-heading text-[1.0625rem] font-semibold leading-snug text-foreground">{banner.title}</h4>
-                      {banner.subtitle && <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">{banner.subtitle}</p>}
-                    </div>
+                    <tag.icon className="h-4 w-4 shrink-0" style={active ? undefined : { color: meta.color }} aria-hidden="true" />
+                    <span className="line-clamp-2 leading-tight">{tag.label}</span>
                   </button>
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
-      <div className="px-4 pb-12 md:px-6 md:pb-12">
-        {(query || categoryFilter) && (
-          <div className="flex items-center justify-between mb-3 ml-1">
-            <h3 className="text-heading text-muted-foreground">Resultados de búsqueda</h3>
-            {categoryFilter && (
-               <Button variant="ghost" size="sm" onClick={() => setCategoryFilter(null)} className="text-muted-foreground">Limpiar filtro</Button>
-            )}
+        {tags.length > 0 && (
+          <div className="mt-3">
+            <ActiveFilterTags tags={tags} clearLabel={es ? 'Quitar filtros' : 'Clear filters'} removeLabel={es ? 'Quitar' : 'Remove'} />
           </div>
         )}
-        {!query && !categoryFilter && (
-          <h3 className="mb-3 ml-1 font-heading text-[1.25rem] font-semibold">{language === 'es' ? 'Lugares' : 'Places'}</h3>
+
+        {/* Para empezar: contenidos destacados por el equipo, en filas compactas (sin carruseles). */}
+        {!filtering && promotedBanners.length > 0 && (
+          <section className="mt-4 space-y-2" aria-label={es ? 'Para empezar' : 'Start here'}>
+            {promotedBanners.slice(0, 2).map(banner => {
+              const Icon = banner.target_type ? TARGET_TYPE_ICON[banner.target_type] : null;
+              return (
+                <button
+                  type="button"
+                  key={banner.id}
+                  onClick={() => handleBannerClick(banner)}
+                  className="flex w-full items-center gap-3 rounded-2xl bg-accent p-2.5 text-left transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LazyImage
+                    src={banner.image_url}
+                    alt=""
+                    fallbackSrc={banner.target_type ? PROMOTED_BANNER_FALLBACK[banner.target_type] : undefined}
+                    textFallback={banner.title}
+                    className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                    style={imagePositionStyle(banner.image_position)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    {banner.tag && (
+                      <span className="flex items-center gap-1.5 text-caption font-semibold text-primary">
+                        {Icon && React.createElement(Icon, { className: 'h-3.5 w-3.5', 'aria-hidden': true })}
+                        {banner.tag}
+                      </span>
+                    )}
+                    <span className="line-clamp-1 font-heading text-label font-semibold">{banner.title}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </section>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
-        {feedItems.length > 0 ? (
-          feedItems.map((item) => {
-            if (item.type === 'site') {
-              return <SiteCard key={`site-${item.id}`} site={item.data} onOpenSite={onOpenSite} />;
-            }
-            return null;
-          })
-        ) : (
-          <div className="col-span-full text-center py-10 text-muted-foreground">
-            No se encontraron resultados para "{query}"
-          </div>
-        )}
+
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5">
+          {orderedItems.length > 0 ? (
+            orderedItems.map((item) => (
+              <SiteCard key={`site-${item.id}`} site={item.data} onOpenSite={onOpenSite} featured={!filtering && featuredIds.has(item.id)} />
+            ))
+          ) : (
+            <div className="col-span-full py-10 text-center text-muted-foreground">
+              {query ? `No se encontraron resultados para "${query}"` : 'No hay lugares en esta categoría'}
+            </div>
+          )}
         </div>
       </div>
     </ScrollArea>
