@@ -136,10 +136,10 @@ const ECONOMY_HELP = {
 
 // Metadatos visuales por recurso: icono, color y micro-animación (keyframes en index.css).
 const ECONOMY_META = {
-    points: { icon: Sparkles, color: 'text-emerald-500', ring: 'bg-emerald-500/10', hoverAnim: 'group-hover:animate-[sparkle_1.6s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[sparkle_2.4s_ease-in-out_infinite] motion-reduce:animate-none' },
-    coins: { icon: Coins, color: 'text-yellow-500', ring: 'bg-yellow-500/10', hoverAnim: 'group-hover:animate-[coinBob_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[coinBob_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
-    gems: { icon: Gem, color: 'text-emerald-500', ring: 'bg-emerald-500/10', hoverAnim: 'group-hover:animate-[floaty_2.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[floaty_3s_ease-in-out_infinite] motion-reduce:animate-none' },
-    lives: { icon: Heart, color: 'text-red-500', ring: 'bg-red-500/10', hoverAnim: 'group-hover:animate-[heartbeat_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[heartbeat_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
+    points: { icon: Sparkles, color: 'text-primary', ring: 'bg-primary/10', hoverAnim: 'group-hover:animate-[sparkle_1.6s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[sparkle_2.4s_ease-in-out_infinite] motion-reduce:animate-none' },
+    coins: { icon: Coins, color: 'text-gold', ring: 'bg-gold/15', hoverAnim: 'group-hover:animate-[coinBob_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[coinBob_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
+    gems: { icon: Gem, color: 'text-primary', ring: 'bg-primary/10', hoverAnim: 'group-hover:animate-[floaty_2.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[floaty_3s_ease-in-out_infinite] motion-reduce:animate-none' },
+    lives: { icon: Heart, color: 'text-destructive', ring: 'bg-destructive/10', hoverAnim: 'group-hover:animate-[heartbeat_1.4s_ease-in-out_infinite] motion-reduce:animate-none', anim: 'animate-[heartbeat_1.8s_ease-in-out_infinite] motion-reduce:animate-none' },
 } as const;
 
 const LEVEL_TIERS = [
@@ -282,7 +282,7 @@ export function EconomyResources({ values, desktop = false, only }: EconomyResou
 
             {!desktop && (
                 <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogContent className="max-w-[calc(100vw-2rem)] rounded-3xl sm:max-w-sm">
+                    <DialogContent className="max-w-[calc(100vw-2rem)] rounded-2xl sm:max-w-sm">
                         {activeItem && activeMeta && ActiveIcon && (
                             <>
                                 <DialogHeader>
@@ -312,7 +312,7 @@ function EconomyResourceCards() {
                 const item = ECONOMY_HELP[key];
                 const Icon = meta.icon;
                 return (
-                    <div key={key} className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+                    <div key={key} className="group relative overflow-hidden rounded-xl bg-card shadow-sm dark:border p-4 shadow-sm transition-shadow hover:shadow-md">
                         <div className={cn('absolute inset-x-0 top-0 h-1', meta.ring)} />
                         <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-2xl', meta.ring)}>
                             <Icon className={cn('h-5 w-5', meta.color, meta.anim)} />
@@ -340,24 +340,22 @@ const EARN_WAYS = [
 function EconomyGuide() {
     return (
         <div className="space-y-4">
-            <div className="relative min-h-44 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-primary p-5 text-white shadow-lg sm:min-h-48 sm:p-6">
-                <div className="absolute -left-10 -top-12 h-36 w-36 rounded-full border border-white/10" />
-                <div className="absolute left-20 top-8 h-24 w-24 rounded-full border border-white/10" />
-                <div className="relative z-10 max-w-[68%]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">Andi te acompaña</p>
-                    <h4 className="mt-2 text-xl font-extrabold leading-tight sm:text-2xl">Cada experiencia impulsa tu recorrido</h4>
-                    <p className="mt-2 text-xs leading-relaxed text-white/80 sm:text-sm">
+            <div className="relative flex items-center gap-3 overflow-hidden rounded-xl bg-accent p-5">
+                <div className="min-w-0 flex-1">
+                    <p className="type-overline text-primary">Andi te acompaña</p>
+                    <h4 className="mt-1.5 font-heading text-xl font-semibold leading-tight">Cada experiencia impulsa tu recorrido</h4>
+                    <p className="mt-1.5 text-label text-muted-foreground">
                         Explorar, aprender, jugar y aportar te da XP y recursos distintos. Cada uno cumple una función en tu aventura.
                     </p>
                 </div>
                 <img
                     src="/brand/andi/andi-frontal-512-transparent-v2.png"
                     alt="Andi presenta los recursos del perfil"
-                    className="absolute -bottom-5 -right-3 h-44 w-auto object-contain drop-shadow-2xl sm:-right-1 sm:h-52"
+                    className="h-28 w-auto shrink-0 object-contain"
                 />
             </div>
 
-            <div className="flex gap-3 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4">
+            <div className="flex gap-3 rounded-xl bg-card p-4 shadow-sm dark:border">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"><TrendingUp className="h-5 w-5" /></span>
                 <div className="min-w-0">
                     <h4 className="font-semibold text-foreground">Nivel y experiencia (XP)</h4>
@@ -400,11 +398,11 @@ function EconomyGuide() {
 
 // Qué guarda el perfil: contenido del diálogo "Tu memoria de ciudad".
 const CITY_MEMORY_ITEMS = [
-    { icon: MapPin, tone: 'text-primary bg-primary/10', title: 'Pasaporte y sellos', text: 'Los territorios que vas explorando quedan marcados, sello a sello.' },
-    { icon: RouteIcon, tone: 'text-emerald-500 bg-emerald-500/10', title: 'Rutas y andanzas', text: 'Lo que ya caminaste, lo que está en progreso y lo que te espera.' },
+    { icon: MapPin, tone: 'text-primary bg-primary/10', title: 'Cuaderno y sellos', text: 'Los territorios que vas explorando quedan marcados, sello a sello.' },
+    { icon: RouteIcon, tone: 'text-primary bg-primary/10', title: 'Rutas y andanzas', text: 'Lo que ya caminaste, lo que está en progreso y lo que te espera.' },
     { icon: Award, tone: 'text-yellow-600 bg-yellow-500/10', title: 'Insignias y nivel', text: 'Reconocen tu curiosidad y tu constancia como explorador.' },
     { icon: Heart, tone: 'text-red-500 bg-red-500/10', title: 'Tus aportes', text: 'Reseñas, fotos y hallazgos que dejás para toda la comunidad.' },
-    { icon: Sparkles, tone: 'text-emerald-500 bg-emerald-500/10', title: 'Tu avatar', text: 'Le pone rostro y personalidad a toda esta experiencia.' },
+    { icon: Sparkles, tone: 'text-primary bg-primary/10', title: 'Tu avatar', text: 'Le pone rostro y personalidad a toda esta experiencia.' },
 ] as const;
 
 function CityMemoryGuide() {
@@ -924,7 +922,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <Button 
                             variant="default" 
                             size="sm" 
-                            className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white shrink-0 shadow-sm"
+                            className="w-full sm:w-auto shrink-0"
                             onClick={() => setShowSettingsModal(true)}
                         >
                             Completar Perfil
@@ -933,7 +931,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                 )}
 
                 {/* Header Profile Section */}
-                <div className="relative rounded-3xl overflow-hidden bg-muted/30 border border-border/50">
+                <div className="relative rounded-2xl overflow-hidden bg-muted/30 border border-border/50">
                     {activeBannerUrl ? (
                         <div className="absolute inset-0">
                             <img src={activeBannerUrl} alt="" className="absolute inset-0 h-full w-full" style={imagePositionStyle(bannerPosition)} />
@@ -979,7 +977,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <CityMemoryGuide />
                     </InfoHint>
 
-                    <aside className="absolute right-6 top-1/2 z-10 hidden w-64 -translate-y-1/2 rounded-3xl border border-white/60 bg-background/85 p-3.5 shadow-lg backdrop-blur-md xl:block">
+                    <aside className="absolute right-6 top-1/2 z-10 hidden w-64 -translate-y-1/2 rounded-2xl border border-white/60 bg-background/85 p-3.5 shadow-lg backdrop-blur-md xl:block">
                         <div className="mb-2.5">
                             <p className="text-left text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Tus puntos</p>
                             <p className="mt-0.5 text-[10px] text-muted-foreground">Se ganan al recorrer, aprender, participar y jugar.</p>
@@ -1103,7 +1101,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                 <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <ScrollArea className="relative w-full whitespace-nowrap mb-6">
                         <TabsList className="inline-flex h-12 w-full justify-start rounded-xl bg-muted/50 p-1">
-                            <TabsTrigger value="overview" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Pasaporte</TabsTrigger>
+                            <TabsTrigger value="overview" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Cuaderno</TabsTrigger>
                             <TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
                             <TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
                             <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
@@ -1111,7 +1109,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background pointer-events-none" />
                     </ScrollArea>
                     <p className="-mt-4 mb-6 px-2 text-sm text-muted-foreground">
-                        {activeTab === 'overview' && 'Tu pasaporte reúne la memoria de tus recorridos y los sellos que representan territorios explorados.'}
+                        {activeTab === 'overview' && 'Tu cuaderno reúne la memoria de tus recorridos y los sellos que representan territorios explorados.'}
                         {activeTab === 'rutas' && 'Consulta las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
                         {activeTab === 'badges' && 'Las insignias reconocen acciones y constancia; algunas evolucionan de bronce a plata y oro.'}
                         {activeTab === 'activity' && 'Tus aportes conservan reseñas, favoritos y otras huellas que compartís con la comunidad.'}
@@ -1122,21 +1120,21 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <div className="grid grid-cols-2 gap-3">
                             <Card className="overflow-hidden bg-card border shadow-sm">
                                 <CardContent className="p-4 flex flex-col gap-2">
-                                    <Map className="h-5 w-5 text-emerald-500" />
+                                    <Map className="h-5 w-5 text-primary" />
                                     <span className="text-2xl font-bold">{routesCompletedCount}</span>
                                     <span className="text-xs opacity-70">Rutas Completadas</span>
                                 </CardContent>
                             </Card>
-                            <Card className="overflow-hidden bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border-none shadow-sm cursor-pointer hover:bg-yellow-500/20 transition-colors" onClick={() => setActiveTab('badges')}>
+                            <Card className="overflow-hidden bg-card border-none shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab('badges')}>
                                 <CardContent className="p-4 flex flex-col gap-2">
-                                    <Award className="h-5 w-5 text-yellow-600" />
+                                    <Award className="h-5 w-5 text-gold" />
                                     <span className="text-2xl font-bold">{insigniasCount}</span>
                                     <span className="text-xs opacity-70">Insignias Ganadas</span>
                                 </CardContent>
                             </Card>
                         </div>
 
-                        {/* Sellos: viven dentro del Pasaporte para mantener la coherencia del concepto */}
+                        {/* Sellos: viven dentro del Cuaderno para mantener la coherencia del concepto */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
                                 <h3 className="font-semibold text-sm flex items-center gap-2">
@@ -1377,12 +1375,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     ))}
                                 </div>
                             ) : (
-                                <Card className="border-dashed border-2 border-emerald-500/20 shadow-none bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors cursor-pointer">
+                                <Card className="border-none shadow-sm bg-card hover:shadow-md transition-colors cursor-pointer">
                                     <CardContent className="p-6 text-center flex flex-col items-center">
-                                        <div className="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-full mb-3">
-                                            <Heart className="h-8 w-8 text-emerald-500" />
+                                        <div className="p-3 bg-accent rounded-full mb-3">
+                                            <Heart className="h-8 w-8 text-primary" />
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-1">Aún no tienes favoritos</p>
+                                        <p className="text-sm font-semibold text-foreground mb-1">Aún no tienes favoritos</p>
                                         <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Guarda los sitios que más te gusten tocando el corazón. Así armarás tu propia ruta personal.</p>
                                         <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Encontrar favoritos</Button>
                                     </CardContent>
@@ -1393,7 +1391,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         {/* Reviews Section */}
                         <div className="space-y-3">
                             <h3 className="font-semibold text-sm flex items-center gap-2">
-                                <MessageSquare className="h-4 w-4 text-orange-500" /> {t('profile.reviews')} ({myReviews.length})
+                                <MessageSquare className="h-4 w-4 text-primary" /> {t('profile.reviews')} ({myReviews.length})
                             </h3>
                             {myReviews.length > 0 ? (
                                 <div className="grid gap-2">
@@ -1439,12 +1437,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     })}
                                 </div>
                             ) : (
-                                <Card className="border-dashed border-2 border-orange-500/20 shadow-none bg-orange-500/5 hover:bg-orange-500/10 transition-colors cursor-pointer">
+                                <Card className="border-none shadow-sm bg-card hover:shadow-md transition-colors cursor-pointer">
                                     <CardContent className="p-6 text-center flex flex-col items-center">
-                                        <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full mb-3">
-                                            <MessageSquare className="h-8 w-8 text-orange-500" />
+                                        <div className="p-3 bg-accent rounded-full mb-3">
+                                            <MessageSquare className="h-8 w-8 text-primary" />
                                         </div>
-                                        <p className="text-sm font-bold text-orange-600 dark:text-orange-400 mb-1">Sin reseñas</p>
+                                        <p className="text-sm font-semibold text-foreground mb-1">Sin reseñas</p>
                                         <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Tus aportes ayudan a que la comunidad crezca. Deja tu opinión en los sitios que visites.</p>
                                         <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Escribir una reseña</Button>
                                     </CardContent>
@@ -1456,7 +1454,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                 {/* Avatar Selection Modal */}
                 <Dialog open={showAvatarModal} onOpenChange={setShowAvatarModal}>
-                    <DialogContent className="max-w-xs sm:max-w-sm rounded-3xl p-6 max-h-[85vh] overflow-y-auto">
+                    <DialogContent className="max-w-xs sm:max-w-sm rounded-2xl p-6 max-h-[85vh] overflow-y-auto">
                         <DialogHeader>
                             <DialogTitle className="text-center font-bold text-xl">Elige tu Avatar</DialogTitle>
                         </DialogHeader>
@@ -1501,8 +1499,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                 {/* Settings Modal */}
                 <Dialog open={showSettingsModal} onOpenChange={setShowSettingsModal}>
-                    <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto rounded-3xl border-primary/10 p-0">
-                        <DialogHeader className="relative overflow-hidden border-b border-primary/10 bg-gradient-to-br from-primary/12 via-primary/5 to-transparent p-6 pb-5">
+                    <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto rounded-2xl border-primary/10 p-0">
+                        <DialogHeader className="relative overflow-hidden border-b bg-accent p-6 pb-5">
                             <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl" />
                             <DialogTitle className="relative flex items-center gap-3 text-xl font-bold">
                                 <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/15">
@@ -1517,7 +1515,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         
                         <div className="space-y-3 p-5">
                             {isEditingProfile ? (
-                                <div className="space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                                <div className="space-y-3 rounded-xl bg-accent p-4">
                                     <div className="space-y-1">
                                         <label className="text-xs font-medium">Alias o Seudónimo</label>
                                         <Input value={editName} onChange={e => setEditName(e.target.value)} className="h-9" placeholder="Tu alias" />
@@ -1542,7 +1540,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-3 rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/8 to-transparent p-4">
+                                <div className="flex items-center gap-3 rounded-xl bg-accent p-4">
                                     <UserAvatar userProfile={userProfile} className="h-12 w-12 shrink-0 border-2 border-background shadow-sm" />
                                     <div className="min-w-0 flex-1">
                                         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Datos del explorador</p>
@@ -1558,7 +1556,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 </div>
                             )}
 
-                            <div className="flex items-center justify-between rounded-2xl border border-border/70 bg-card p-3.5">
+                            <div className="flex items-center justify-between rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <div>
                                     <h4 className="text-sm font-semibold">{language === 'es' ? 'Preferencias de Viaje' : 'Travel Preferences'}</h4>
                                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -1573,7 +1571,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 </Button>
                             </div>
                             
-                            <div className="flex items-center justify-between rounded-2xl border border-border/70 bg-card p-3.5">
+                            <div className="flex items-center justify-between rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <div>
                                     <h4 className="text-sm font-semibold">{t('profile.enableNotifications')}</h4>
                                     <p className="text-xs text-muted-foreground mt-0.5">Alertas de rutas y logros</p>
@@ -1581,7 +1579,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 <Switch defaultChecked id="notifications-switch" />
                             </div>
                             
-                            <div className="flex items-center justify-between rounded-2xl border border-border/70 bg-card p-3.5">
+                            <div className="flex items-center justify-between rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <div>
                                     <h4 className="text-sm font-semibold">Perfil Accesible</h4>
                                     <p className="text-xs text-muted-foreground mt-0.5">Guardar preferencias de accesibilidad en tu cuenta</p>
@@ -1601,7 +1599,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 />
                             </div>
 
-                            <div className="flex flex-col gap-2 rounded-2xl border border-border/70 bg-card p-3.5">
+                            <div className="flex flex-col gap-2 rounded-xl bg-card shadow-sm dark:border p-3.5">
                                 <h4 className="text-sm font-semibold">Privacidad y documentos</h4>
                                 <div className="flex gap-4 mt-1">
                                     <a href="/terms" className="text-xs text-primary hover:underline">Términos de Servicio</a>

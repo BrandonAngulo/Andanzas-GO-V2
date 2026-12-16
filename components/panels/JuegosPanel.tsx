@@ -123,7 +123,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
             {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
 
             <Tabs defaultValue="juegos" className="relative z-10 w-full">
-                <div className="mb-4 grid items-center gap-3 rounded-2xl border bg-card p-2.5 lg:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="mb-4 grid items-center gap-3 rounded-xl bg-card p-2.5 shadow-sm dark:border lg:grid-cols-[minmax(0,1fr)_auto]">
                     <ScrollArea className="w-full">
                         <TabsList className="inline-flex h-auto w-max items-center gap-1 rounded-xl bg-muted p-1">
                             <TabsTrigger value="juegos" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
@@ -146,7 +146,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                 
                 <TabsContent value="juegos" className="mt-0">
                     {activeModifier && (
-                        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+                        <div className="mb-4 flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-sm dark:border">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Zap className="h-5 w-5" /></span>
                             <div className="min-w-0 flex-1">
                                 <div className="type-overline text-primary">Regla especial de la semana</div>
@@ -183,7 +183,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                     const overCover = !!game.cover_image_url || illustratedCover; // título en blanco sobre arte
                     const titleStyle = (!overCover && game.theme_accent) ? { color: game.theme_accent } : undefined;
                     return (
-                    <Card key={game.id} className="flex h-full max-w-[23rem] flex-col overflow-hidden rounded-[1.45rem] border bg-card/95 backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl">
+                    <Card key={game.id} className="flex h-full max-w-[23rem] flex-col overflow-hidden rounded-xl bg-card shadow-sm transition-shadow hover:shadow-md dark:border">
                         <div className={`${overCover ? 'h-28' : 'min-h-[7.5rem] h-auto'} relative flex flex-col items-center justify-center p-3.5 overflow-hidden ${bgTheme}`} style={headerStyle}>
                             {game.cover_image_url && (
                                 <>
@@ -266,7 +266,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <button
                                 type="button"
                                 onClick={() => setShowDaily(true)}
-                                className="group flex min-h-[5rem] items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+                                className="group flex min-h-[5rem] items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                             >
                                 <div className="relative rounded-xl bg-accent p-2.5 text-primary">
                                     <CalendarDays className="h-5 w-5" />
@@ -283,13 +283,13 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             {/* Metas semanales flexibles: progreso real, reclamo de monedas. */}
                             <div className="sm:col-span-2 lg:col-span-1"><WeeklyGoals /></div>
 
-                            <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) setAdventureGame(g); }} className="group relative min-h-[5rem] overflow-hidden rounded-2xl border border-border bg-ink p-3 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                            <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) setAdventureGame(g); }} className="group relative min-h-[5rem] overflow-hidden rounded-xl bg-primary p-3 text-left text-primary-foreground shadow-sm transition-shadow hover:shadow-md">
                                 <Sparkles className="absolute -right-2 -top-4 h-16 w-16 text-white/10" />
                                 <p className="type-overline text-primary">Modo principal</p>
                                 <div className="mt-0.5 flex items-center justify-between gap-3"><div><h3 className="font-bold">Continuar Aventura</h3><p className="mt-0.5 text-[11px] text-white/70">Vuelve al mapa de Sabores de Cali.</p></div><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-1"><ChevronRight className="h-5 w-5" /></span></div>
                             </button>
 
-                            <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) openPlaceHub(g); }} className="group flex min-h-[5rem] items-center gap-3 rounded-2xl border border-border bg-emerald-500/5 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-500/40 sm:col-span-2 lg:col-span-1">
+                            <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) openPlaceHub(g); }} className="group flex min-h-[5rem] items-center gap-3 rounded-xl bg-accent p-3 text-left shadow-sm transition-shadow hover:shadow-md sm:col-span-2 lg:col-span-1">
                                 <div className="rounded-xl bg-accent p-2 text-primary"><MapPinned className="h-5 w-5" /></div>
                                 <div className="min-w-0 flex-1">
                                     <p className="type-overline text-primary">El mundo también se juega</p>
@@ -354,7 +354,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                     key={theme.key}
                                     type="button"
                                     onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) onPlayGame(g.id, 'levels', theme.key, 'lugar'); }}
-                                    className="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors hover:border-primary hover:bg-accent0/5"
+                                    className="flex w-full items-center gap-3 rounded-xl bg-muted p-3 text-left transition-colors hover:bg-accent"
                                 >
                                     <div className="rounded-xl bg-accent p-2.5 text-primary"><MapPinned className="h-5 w-5" /></div>
                                     <div className="flex-1">
@@ -370,7 +370,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setAdventureGame(g); }}
-                            className="group relative flex min-h-[8.5rem] w-full items-center overflow-hidden rounded-[1.4rem] border bg-card text-left text-[#073c43] shadow-[0_10px_28px_rgba(7,60,67,0.16)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_15px_34px_rgba(7,60,67,0.23)]"
+                            className="group relative flex min-h-[8.5rem] w-full items-center overflow-hidden rounded-xl bg-card text-left text-foreground shadow-sm transition-shadow hover:shadow-md dark:border"
                         >
                             <div className="relative ml-3 h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-white shadow-lg ring-2 ring-primary/30 sm:h-28 sm:w-28">
                                 <img src="/images/games/trivia-go/aventura-sabores-cali-game-map-v4.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[center_28%] transition duration-700 group-hover:scale-110" />
@@ -380,14 +380,14 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <div className="relative z-10 min-w-0 flex-1 p-3.5 pl-3">
                                 <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 type-overline text-primary"><Sparkles className="h-3 w-3" /> Modo principal</span>
                                 <div className="mt-1.5 text-xl font-bold leading-none">Aventura</div>
-                                <div className="mt-1 text-xs font-medium leading-relaxed text-slate-600">10 niveles, una categoría por dominar y nuevos amigos por descubrir.</div>
-                                <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#08705d]">Entrar al mapa <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+                                <div className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">10 niveles, una categoría por dominar y nuevos amigos por descubrir.</div>
+                                <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-primary">Entrar al mapa <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                             </div>
                         </button>
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setClassicHubGame(g); }}
-                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                         >
                             <Globe2 className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Globe2 className="h-5 w-5" /></div>
@@ -401,21 +401,21 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setTimedHubGame(g); }}
-                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-emerald-200 bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md"
+                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                         >
-                            <Timer className="absolute -right-2 -top-3 h-20 w-20 text-emerald-600/[0.07]" />
-                            <div className="relative rounded-xl bg-emerald-500 p-2.5 text-white shadow"><Timer className="h-5 w-5" /></div>
+                            <Timer className="absolute -right-2 -top-3 h-20 w-20 text-primary/10" />
+                            <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Timer className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-emerald-700">Piensa rápido</div>
+                                <div className="type-overline text-primary">Piensa rápido</div>
                                 <div className="font-bold">Contrarreloj</div>
                                 <div className="text-xs text-muted-foreground">2 minutos, 15 preguntas y un solo error: piensa rápido y llega al final.</div>
                             </div>
-                            <ChevronRight className="relative h-5 w-5 text-emerald-600 transition-transform group-hover:translate-x-1" />
+                            <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                         </button>
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setDuelHubGame(g); }}
-                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                         >
                             <Swords className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Swords className="h-5 w-5" /></div>
@@ -429,7 +429,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         <button
                             type="button"
                             onClick={() => { const g = modeChoiceGame; if (g) openPlaceHub(g); }}
-                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                         >
                             <MapPinned className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-warm p-2.5 text-warm-foreground"><MapPinned className="h-5 w-5" /></div>
@@ -445,7 +445,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 key={theme.key}
                                 type="button"
                                 onClick={() => { const g = modeChoiceGame; setModeChoiceGame(null); if (g) setVocabularyHubGame(g); }}
-                                className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                                className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md dark:border"
                             >
                                 <Languages className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                                 <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Languages className="h-5 w-5" /></div>

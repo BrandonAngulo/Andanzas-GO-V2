@@ -6,7 +6,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription }
 import { ScrollArea } from '../ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useI18n } from '../../i18n';
-import { getTranslated, cn, getCategoryIcon, getMacroCategory } from '../../lib/utils';
+import { getTranslated, cn, getMacroCategory } from '../../lib/utils';
+import { getCategoryMeta } from '../../lib/categories';
 import { Calendar, MapPin, Clock, Search, Filter, ArrowRight, Music, Ticket } from 'lucide-react';
 import { Input } from '../ui/input';
 import { LazyImage } from '../ui/lazy-image';
@@ -44,7 +45,7 @@ const EventCard: React.FC<{ event: Evento; onOpenEvent: (event: Evento) => void;
     <Card
       className={cn(
         // Móvil: fila horizontal compacta (imagen + contenido). sm+: tarjeta vertical.
-        "group flex cursor-pointer flex-row overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:shadow-md sm:flex-col",
+        "group flex cursor-pointer flex-row overflow-hidden rounded-xl bg-card shadow-sm dark:border transition-all duration-300 hover:shadow-md sm:flex-col",
         isPast ? "opacity-75 grayscale-[0.3]" : ""
       )}
       onClick={() => onOpenEvent(event)}
@@ -66,7 +67,7 @@ const EventCard: React.FC<{ event: Evento; onOpenEvent: (event: Evento) => void;
       <CardContent className="p-3 flex-grow flex flex-col sm:p-4">
         <div className="flex items-center gap-1.5 mb-2 flex-wrap">
           <span 
-            className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider bg-primary/10 text-primary border border-primary/20"
+            className="text-caption font-semibold px-2 py-0.5 rounded-full bg-accent text-primary"
             onClick={(e) => {
               e.stopPropagation();
               if (onCategoryClick) onCategoryClick(category);
@@ -75,12 +76,12 @@ const EventCard: React.FC<{ event: Evento; onOpenEvent: (event: Evento) => void;
             {category}
           </span>
           {event.organizer === 'Andanzas Centro Cultural' && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-400">
+            <span className="text-caption font-semibold px-2 py-0.5 rounded-full bg-gold/25 text-foreground">
               Centro Cultural
             </span>
           )}
           {isPast && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider bg-destructive/10 text-destructive border border-destructive/20">
+            <span className="text-caption font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
               Evento Pasado
             </span>
           )}
@@ -249,7 +250,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
             <button
               type="button"
               onClick={() => setShowFilters(v => !v)}
-              className="flex w-full items-center justify-between rounded-2xl border bg-card px-4 py-3 text-left shadow-sm lg:hidden"
+              className="flex w-full items-center justify-between rounded-xl bg-card px-4 py-3 text-left shadow-sm dark:border lg:hidden"
             >
               <span className="flex items-center gap-2 font-semibold">
                 <Filter className="h-5 w-5 text-primary" /> Filtros
@@ -259,8 +260,8 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
               </span>
               <span className="text-xs text-muted-foreground">{filteredEvents.length} eventos · {showFilters ? 'Ocultar' : 'Ver'}</span>
             </button>
-            <div className={cn("bg-card p-5 rounded-2xl border shadow-sm", showFilters ? "block" : "hidden lg:block")}>
-              <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+            <div className={cn("rounded-xl bg-card p-5 shadow-sm dark:border", showFilters ? "block" : "hidden lg:block")}>
+              <h3 className="mb-4 flex items-center gap-2 font-heading text-[1.0625rem] font-semibold">
                 <Filter className="w-5 h-5 text-primary" /> Filtrado por:
               </h3>
               
@@ -329,7 +330,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
               categories={eventCategories.filter(c => c !== 'Todos los tipos').map(cat => ({
                 id: cat,
                 label: cat,
-                icon: getCategoryIcon(cat)
+                icon: (() => { const CatIcon = getCategoryMeta(cat).icon; return <CatIcon className="h-4 w-4" />; })()
               }))}
               activeCategoryId={categoryFilter}
               onSelectCategory={(id) => setCategoryFilter(categoryFilter === id ? 'Todos los tipos' : id)}
@@ -337,7 +338,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
             />
 
             {andanzasEvents.length > 0 && (
-              <section className="mb-6 rounded-2xl border bg-accent/60 p-4" aria-label="Actividades de Andanzas Centro Cultural">
+              <section className="mb-6 rounded-xl bg-accent p-4" aria-label="Actividades de Andanzas Centro Cultural">
                 <h3 className="mb-3 text-title">De Andanzas Centro Cultural</h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {andanzasEvents.map(event => (
@@ -354,7 +355,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
                 ))}
               </div>
             ) : andanzasEvents.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground space-y-4 bg-card rounded-2xl border shadow-sm">
+              <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground space-y-4 bg-card rounded-xl shadow-sm dark:border">
                 <Calendar className="h-16 w-16 text-muted-foreground/30" />
                 <div className="space-y-1 px-4">
                   {noFilters && !hasUpcoming ? (

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Gamepad2, Trophy, Save, UserRound } from 'lucide-react';
+import { Trophy, Save, UserRound } from 'lucide-react';
+import { AndiMark } from '../layout/AndiMark';
 import { Button } from '../ui/button';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAuthErrorMessage } from '../../services/auth.service';
@@ -29,11 +30,9 @@ export const GuestPlayGate: React.FC<{ onRequestAccount: () => void }> = ({ onRe
 
     return (
         <div className="grid h-full place-items-center overflow-y-auto p-4">
-            <div className="w-full max-w-md rounded-2xl border bg-card p-6 text-center shadow-sm">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-ink-foreground">
-                    <Gamepad2 className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <h2 className="mt-4 text-title">Juega sin crear cuenta</h2>
+            <div className="w-full max-w-md rounded-xl bg-card p-6 text-center shadow-sm dark:border">
+                <AndiMark size={84} className="mx-auto" />
+                <h2 className="mt-3 font-heading text-[1.375rem] font-semibold">Juega sin crear cuenta</h2>
                 <p className="mt-2 text-body text-muted-foreground">
                     Entra y prueba las trivias ahora mismo. No te pedimos ningún dato para empezar.
                 </p>
@@ -67,7 +66,7 @@ export const GuestPlayGate: React.FC<{ onRequestAccount: () => void }> = ({ onRe
 
 /** Aviso sobrio dentro de Juegos mientras la persona juega como invitada. */
 export const GuestPlayBanner: React.FC<{ onRequestAccount: () => void }> = ({ onRequestAccount }) => (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-sm dark:border sm:flex-row sm:items-center">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
             <UserRound className="h-5 w-5" aria-hidden="true" />
         </span>

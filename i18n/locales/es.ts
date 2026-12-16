@@ -110,7 +110,7 @@ const es = {
         perfil: {
             title: "Tu perfil",
             body: [
-                "Tu pasaporte de explorador: nivel, puntos, insignias, sellos, rutas y aportes.",
+                "Tu cuaderno de andanzas: nivel, puntos, insignias, sellos, rutas y aportes.",
                 "Completa tu perfil para guardar rutas, ganar recompensas y personalizar tu experiencia."
             ]
         }
