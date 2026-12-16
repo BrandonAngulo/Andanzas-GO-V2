@@ -56,7 +56,7 @@ const AccessibilityMenu: React.FC<AccessibilityMenuProps> = ({ open, onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent pane className="max-w-md">
         <DialogHeading icon={Accessibility} title={t('accessibilityOptions')} description={language === 'es' ? 'Ajusta la app a tu comodidad.' : 'Adjust the app to your comfort.'} />
         <div className="divide-y">
           <div className={row}>

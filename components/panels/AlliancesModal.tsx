@@ -61,7 +61,7 @@ export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="max-w-lg">
+            <DialogContent pane className="max-w-lg">
                 <DialogHeading icon={Handshake} title="Alianzas Andanzas GO" description="Construyamos ciudad juntos." />
 
                 {done ? (

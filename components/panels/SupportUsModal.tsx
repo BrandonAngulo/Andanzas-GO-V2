@@ -97,7 +97,7 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-md">
+            <DialogContent pane className="max-w-md">
                 <DialogHeading icon={Heart} title="Apoya a Andanzas GO" description="Andanzas GO crece con la gente. Hay varias formas de sumar; elige la que va contigo." />
 
                 <div className="space-y-6">

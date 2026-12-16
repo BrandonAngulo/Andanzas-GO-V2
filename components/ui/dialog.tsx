@@ -54,7 +54,7 @@ const DialogTrigger: React.FC<React.PropsWithChildren<{ asChild?: boolean }>> = 
   return <div onClick={() => onOpenChange(true)}>{children}</div>;
 };
 
-const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; showCloseButton?: boolean }>> = ({ children, className, showCloseButton = true }) => {
+const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; showCloseButton?: boolean; pane?: boolean }>> = ({ children, className, showCloseButton = true, pane = false }) => {
   const { open, onOpenChange, titleId } = useDialog();
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -109,7 +109,7 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
   if (!open || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[1400] flex items-end justify-center sm:items-center sm:p-4">
+    <div className={cn('fixed inset-0 z-[1400] flex items-end justify-center sm:items-center sm:p-4', pane && 'md:items-stretch md:justify-end md:p-0')}>
       <div
         className="fixed inset-0 bg-ink/60 backdrop-blur-[2px] animate-in fade-in-0 duration-200"
         onClick={() => onOpenChange(false)}
@@ -124,6 +124,8 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
         className={cn(
           'relative z-10 max-h-[96dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border bg-popover p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-lg outline-none',
           'animate-in fade-in-0 slide-in-from-bottom-6 duration-200 sm:max-h-[90dvh] sm:rounded-2xl sm:slide-in-from-bottom-0 sm:zoom-in-95',
+          // Variante «panel»: en PC se acopla a la derecha, igual que el detalle de un sitio o evento.
+          pane && 'md:h-dvh md:max-h-none md:max-w-none md:w-[min(34rem,48vw)] md:rounded-none md:border-y-0 md:border-r-0 md:slide-in-from-right-8 md:zoom-in-100 md:p-6',
           className
         )}
       >

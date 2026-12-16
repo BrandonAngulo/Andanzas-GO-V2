@@ -16,6 +16,8 @@ interface SidebarProps {
   onOpenAlliances?: () => void;
   onShare?: () => void;
   onOpenAccessibility?: () => void;
+  /** Ajustes, ayuda y «Sobre» se abren como panel (igual que Alianzas y Apóyanos), sin cambiar la pantalla de fondo. */
+  onOpenPane?: (pane: 'configuracion' | 'soporte' | 'sobre') => void;
   showDictionary?: boolean;
 }
 
@@ -27,7 +29,7 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
  * Menú lateral. Los cinco destinos principales (Mapa, Descubrir, Rutas, Jugar, Perfil) viven en la
  * navegación; aquí solo hay lo que no cabe allí, en tres grupos: tu espacio, ayuda y ajustes, y Andanzas.
  */
-const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onOpenSupport, onOpenAlliances, onShare, onOpenAccessibility, showDictionary = false }) => {
+const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onOpenSupport, onOpenAlliances, onShare, onOpenAccessibility, onOpenPane, showDictionary = false }) => {
   const { t, language } = useI18n();
   const es = language === 'es';
   const { logout, isAuthenticated } = useAuth();
@@ -79,13 +81,13 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose, activePanel, onO
           <Item id="perfil" icon={User} label={t('panelTitles.perfil')} />
 
           <GroupLabel>{es ? 'Ayuda y ajustes' : 'Help & settings'}</GroupLabel>
-          <Item id="configuracion" icon={Settings} label={t('panelTitles.configuracion')} />
+          <Action icon={Settings} label={t('panelTitles.configuracion')} onClick={() => onOpenPane?.('configuracion')} />
           {onOpenAccessibility && <Action icon={Accessibility} label={es ? 'Accesibilidad e idioma' : 'Accessibility & language'} onClick={onOpenAccessibility} />}
-          <Item id="soporte" icon={HelpCircle} label={t('panelTitles.soporte')} />
+          <Action icon={HelpCircle} label={t('panelTitles.soporte')} onClick={() => onOpenPane?.('soporte')} />
           {onShare && <Action icon={Share2} label={es ? 'Compartir Andanzas GO' : 'Share Andanzas GO'} onClick={onShare} />}
 
           <GroupLabel>Andanzas</GroupLabel>
-          <Item id="sobre" icon={Info} label={t('panelTitles.sobre') || 'Sobre Andanzas GO'} />
+          <Action icon={Info} label={t('panelTitles.sobre') || 'Sobre Andanzas GO'} onClick={() => onOpenPane?.('sobre')} />
           {onOpenAlliances && <Action icon={Handshake} label={es ? 'Alianzas' : 'Partners'} onClick={onOpenAlliances} />}
           {onOpenSupport && <Action icon={Heart} label={es ? 'Apóyanos' : 'Support us'} onClick={onOpenSupport} />}
 

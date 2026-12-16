@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Toaster, toast } from "sonner";
 import AuthRequiredDialog from "./components/shared/AuthRequiredDialog";
 import { GuestPlayGate } from "./components/shared/GuestPlay";
-import { Menu, Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maximize2, Minimize2, Share2, Star, Phone, Map, X, Settings2, Award, ArrowLeft } from "lucide-react";
+import { Menu, Search, Route, User, Bell, Sparkles, Shield, AlertTriangle, Maximize2, Minimize2, Share2, Star, Phone, Map, X, Settings2, Award, ArrowLeft, Settings, HelpCircle, Info } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 import { Input } from "./components/ui/input";
@@ -29,6 +29,7 @@ import PerfilPanel from "./components/panels/PerfilPanel";
 import { UserAvatar } from "./components/shared/UserAvatar";
 import SobrePanel from "./components/panels/SobrePanel";
 import { SupportUsModal } from "./components/panels/SupportUsModal";
+import { MenuPane } from "./components/layout/MenuPane";
 import { AlliancesModal } from "./components/panels/AlliancesModal";
 import SoportePanel from "./components/panels/SoportePanel";
 import RightRail from "./components/layout/RightRail";
@@ -287,6 +288,7 @@ export default function App() {
   // Accessibility & Settings
   const [accessibilitySettings, setAccessibilitySettings] = useState(defaultAccessibilitySettings);
   const [showAccessibilityMenu, setShowAccessibilityMenu] = useState(false);
+  const [menuPane, setMenuPane] = useState<null | 'configuracion' | 'soporte' | 'sobre'>(null);
   const accessibilityMenuRef = useRef<HTMLDivElement>(null);
 
   // UI Layout Refs
@@ -946,7 +948,7 @@ export default function App() {
       {/* Menus / Modals */}
       <Sheet open={openMenu} onOpenChange={setOpenMenu} side="left">
         <SheetContent className="w-[18rem] p-0 sm:w-[19rem]" showCloseButton={false}>
-          <Sidebar onNavigate={(k) => { setActivePanel(k as any); setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} />
+          <Sidebar onNavigate={(k) => { setActivePanel(k as any); setOpenMenu(false); }} onClose={() => setOpenMenu(false)} activePanel={activePanel} showDictionary={dictionaryVisible} onOpenSupport={() => { setShowSupportModal(true); setOpenMenu(false); }} onOpenAlliances={() => { setShowAlliancesModal(true); setOpenMenu(false); }} onShare={handleShare} onOpenAccessibility={() => handleShowAccessibilityMenu(true)} onOpenPane={(k) => setMenuPane(k)} />
         </SheetContent>
       </Sheet>
 
@@ -955,6 +957,16 @@ export default function App() {
         onClose={() => setShowSupportModal(false)}
         onOpenAlliances={() => { setShowSupportModal(false); setTimeout(() => setShowAlliancesModal(true), 150); }}
       />
+
+      <MenuPane open={menuPane === 'configuracion'} onClose={() => setMenuPane(null)} title={language === 'es' ? 'Configuración' : 'Settings'} icon={Settings}>
+        <ConfiguracionPanel theme={theme} setTheme={setTheme} />
+      </MenuPane>
+      <MenuPane open={menuPane === 'soporte'} onClose={() => setMenuPane(null)} title={language === 'es' ? 'Ayuda' : 'Help'} icon={HelpCircle}>
+        <SoportePanel />
+      </MenuPane>
+      <MenuPane open={menuPane === 'sobre'} onClose={() => setMenuPane(null)} title={language === 'es' ? 'Sobre Andanzas GO' : 'About Andanzas GO'} icon={Info}>
+        <SobrePanel />
+      </MenuPane>
 
       <AlliancesModal isOpen={showAlliancesModal} onClose={() => setShowAlliancesModal(false)} />
 
