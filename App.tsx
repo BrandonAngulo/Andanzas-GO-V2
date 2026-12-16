@@ -792,7 +792,7 @@ export default function App() {
 
       <main ref={mainRef} id="main-content" tabIndex={-1} className={cn("mx-auto w-full max-w-[100rem] flex-1 min-h-0 px-0 pb-[calc(4.6rem+env(safe-area-inset-bottom))] pt-1.5 focus:outline-none md:px-4 md:pb-3 md:pt-3", "gap-2 md:gap-4")}>
         <section className="relative h-full flex flex-col min-h-0 w-full">
-          <Card className="flex h-full flex-col overflow-hidden rounded-none border-0 shadow-none md:rounded-2xl md:border md:shadow-sm">
+          <Card className="flex h-full flex-col overflow-hidden rounded-none border-0 bg-background shadow-none md:rounded-2xl">
             <CardHeader className={cn(
               "flex min-h-[3rem] flex-row items-center justify-between space-y-0 border-b bg-card px-3 py-1.5 md:min-h-0 md:px-4 md:py-2",
               panelOwnsDesktopHeader && "md:hidden",
