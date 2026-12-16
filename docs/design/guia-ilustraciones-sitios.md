@@ -29,8 +29,8 @@ Estado: propuesta para aprobar (16-dic-2026). Decisión del dueño: **ilustraci�
 | Naturaleza | `#E1F0E5` | Parques, ríos, cerros, jardín botánico |
 | Gastronomía | `#FBE6D6` | Mercados, panaderías, barrios gastronómicos |
 | Saberes | `#DCEBEA` | Museos, bibliotecas, archivos, universidades |
-| Escenarios (teatro, cine) | por definir | Teatros, casas-teatro, cines |
-| Deporte y recreación | por definir | Canchas, estadios, acuaparque |
+| Escenarios (teatro, cine) | `#EBE3F0` (aprobado 16-dic-2026) | Teatros, casas-teatro, cines |
+| Deporte y recreación | `#DDEBF5` (aprobado 16-dic-2026) | Canchas, estadios, acuaparque |
 
 ## 4. Lote piloto (aprobado el 16-dic-2026): 10 fichas listas
 
@@ -47,9 +47,9 @@ Elegidos por variedad de categoría y por reconocimiento. Los rasgos visuales sa
 | 7 | Cerro de las Tres Cruces (`s65`) | Naturaleza | Cerro con tres grandes cruces de concreto (la central ≈26 m), sendero empinado y la ciudad a los pies | Senderistas en silueta, vegetación seca de cerro | Proporción de las cruces |
 | 8 | Panaderías Tradicionales del Centro (`s104`) | Gastronomía | Estantes de madera, vitrinas, pandebono, pan de yuca, buñuelos; avena y café | Pandebono, buñuelos, taza de café | Fachada típica (si se incluye) |
 | 9 | Museo La Tertulia (`s1`) | Saberes | Edificio a orillas del río con columnas de piedra de canto rodado y techos geométricos; jardines con iguanas | Iguanas, palmas, río | Forma exacta del complejo |
-| 10 | Teatro Municipal Enrique Buenaventura (`s2`) | Escenarios (por definir) | Fachada neoclásica monumental, inaugurado en 1927; interior en herradura con frescos | Máscaras de teatro, telón, palmas | Columnas, colores de la fachada |
+| 10 | Teatro Municipal Enrique Buenaventura (`s2`) | Escenarios (`#EBE3F0`) | Fachada neoclásica monumental, inaugurado en 1927; interior en herradura con frescos | Máscaras de teatro, telón, palmas | Columnas, colores de la fachada |
 
-Tinte de «Escenarios»: propongo `#EBE3F0` (lavanda suave) para el teatro y el cine; y `#DDEBF5` (azul claro) para «Deporte y recreación». Pendiente de tu visto bueno.
+Tintes aprobados el 16-dic-2026: «Escenarios» `#EBE3F0` (lavanda suave) y «Deporte y recreación» `#DDEBF5` (azul claro).
 
 **Cómo se revisa cada ilustración:** (1) ¿se reconoce el sitio?, (2) ¿mismos trazos, paleta y composición que las cinco existentes?, (3) ¿sin texto ni logos?, (4) ¿fondo blanco liso y 1:1?
 
@@ -97,4 +97,4 @@ Acordado el 16-dic-2026: ChatGPT genera las ilustraciones y las deja **listas en
 5. **Aviso de lote:** al terminar cada lote, ChatGPT deja la lista de ids subidos y, por cada uno, qué fotos reales usó como referencia, para que el dueño revise con esa información.
 6. **Lote 1:** los 10 sitios de la sección 4, en ese orden.
 
-Pendiente de visto bueno del dueño: tinte de «Escenarios» (`#EBE3F0`) y de «Deporte y recreación» (`#DDEBF5`).
+Tintes de «Escenarios» (`#EBE3F0`) y «Deporte y recreación» (`#DDEBF5`): aprobados el 16-dic-2026.
