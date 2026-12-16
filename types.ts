@@ -213,7 +213,8 @@ export interface Evento {
   curiosidades_en?: string;
   como_participar?: string;
   como_participar_en?: string;
-  organizer?: 'Andanzas GO' | 'Andanzas Centro Cultural';
+  /** Marca de Andanzas: solo para actividades desarrolladas por Andanzas. Vacío en eventos de la agenda o de aliados. */
+  organizer?: 'Andanzas Centro Cultural' | null;
   // Contrato de eventos (todos opcionales: null = "no informado")
   ends_at?: string | null;
   modality?: 'presencial' | 'virtual' | 'hibrido' | null;

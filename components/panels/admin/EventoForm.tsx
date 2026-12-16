@@ -50,7 +50,7 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
         curiosidades: '',
         como_participar: '',
         siteId: '',
-        organizer: 'Andanzas GO'
+        organizer: null
     });
 
     useEffect(() => {
@@ -253,16 +253,16 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold">Organizador del Evento</label>
-                            <select 
-                                name="organizer" 
-                                value={formData.organizer || 'Andanzas GO'} 
-                                onChange={handleChange}
+                            <label className="text-sm font-semibold">Marca de Andanzas</label>
+                            <select
+                                value={formData.organizer || ''}
+                                onChange={(e) => setFormData(prev => ({ ...prev, organizer: e.target.value === 'Andanzas Centro Cultural' ? 'Andanzas Centro Cultural' : null }))}
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none"
                             >
-                                <option value="Andanzas GO">Andanzas GO (Predeterminado)</option>
-                                <option value="Andanzas Centro Cultural">Andanzas Centro Cultural</option>
+                                <option value="">Ninguna (evento de la agenda o de un aliado)</option>
+                                <option value="Andanzas Centro Cultural">Andanzas Centro Cultural (actividad desarrollada por Andanzas)</option>
                             </select>
+                            <p className="text-xs text-muted-foreground">Quién organiza la actividad se escribe en «¿Quiénes lideran?», pestaña Detalles.</p>
                         </div>
                     </div>
                 </TabsContent>

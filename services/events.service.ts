@@ -84,6 +84,8 @@ export const eventsService = {
     }
 };
 
+const nzOrganizer = (v: unknown) => (v === 'Andanzas Centro Cultural' ? v : null);
+
 function unmapEvent(evento: Partial<Evento>): any {
     const unmapped: any = {};
     // events table uses BIGINT for id, so skip it for insert unless needed
@@ -102,7 +104,7 @@ function unmapEvent(evento: Partial<Evento>): any {
     if (evento.lat !== undefined) unmapped.lat = evento.lat;
     if (evento.lng !== undefined) unmapped.lng = evento.lng;
     if (evento.status !== undefined) unmapped.status = evento.status;
-    if (evento.organizer !== undefined) unmapped.organizer = evento.organizer;
+    if (evento.organizer !== undefined) unmapped.organizer = nzOrganizer(evento.organizer);
 
     // Campos editoriales y de contrato: el texto vacío se guarda como NULL (las restricciones lo exigen)
     const nz = (v: unknown) => (v === '' || v === undefined ? null : v);
@@ -146,7 +148,7 @@ function mapEvent(dbEvent: any): Evento {
         lat: dbEvent.lat,
         lng: dbEvent.lng,
         status: dbEvent.status || (dbEvent.is_published ? 'published' : 'draft'),
-        organizer: dbEvent.organizer,
+        organizer: dbEvent.organizer === 'Andanzas Centro Cultural' ? 'Andanzas Centro Cultural' : null,
         quienes_lideran: dbEvent.quienes_lideran ?? undefined,
         quienes_lideran_en: dbEvent.quienes_lideran_en ?? undefined,
         que_permiten: dbEvent.que_permiten ?? undefined,
