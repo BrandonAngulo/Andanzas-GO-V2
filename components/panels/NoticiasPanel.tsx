@@ -152,7 +152,7 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                             El Pulso de la Ciudad
                         </h2>
                         <p className="text-muted-foreground max-w-2xl text-lg">
-                            Descubre lo último en cultura, anuncios oficiales y lo que otros usuarios están viviendo ahora mismo en Cali.
+                            Descubrí lo último en cultura, anuncios oficiales y lo que otros usuarios están viviendo ahora mismo en Cali.
                         </p>
                     </div>
 
@@ -178,7 +178,7 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                     <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground bg-card rounded-2xl border shadow-sm">
                         <Filter className="h-16 w-16 text-muted-foreground/30 mb-4" />
                         <p className="font-semibold text-xl text-foreground mb-1">No hay publicaciones</p>
-                        <p className="text-sm">Intenta seleccionar otra categoría de filtro.</p>
+                        <p className="text-sm">Intentá seleccionar otra categoría de filtro.</p>
                     </div>
                 ) : (
                     <div className="columns-1 gap-4 space-y-4 md:columns-2 lg:columns-3 2xl:columns-4">

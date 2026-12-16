@@ -120,7 +120,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ open, onOpenCha
           <TabsContent value="noticias" className="m-0 flex flex-col items-center gap-3 rounded-xl bg-muted p-6 text-center">
             <Activity className="h-10 w-10 text-primary" aria-hidden="true" />
             <h4 className="text-heading">El Pulso de la Ciudad</h4>
-            <p className="text-label text-muted-foreground">Descubre reseñas de usuarios, anuncios oficiales y novedades en tiempo real.</p>
+            <p className="text-label text-muted-foreground">Descubrí reseñas de usuarios, anuncios oficiales y novedades en tiempo real.</p>
             <Button className="w-full" onClick={onOpenNews}>
               Ver todas las noticias <ChevronRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Button>

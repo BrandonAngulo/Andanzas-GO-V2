@@ -31,9 +31,9 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
     const [authError, setAuthError] = useState('');
     const [authNotice, setAuthNotice] = useState('');
 
-    const defaultTitle = language === 'es' ? 'Descubre más' : 'Discover more';
+    const defaultTitle = language === 'es' ? 'Descubrí más' : 'Discover more';
     const defaultDesc = language === 'es'
-        ? 'Inicia sesión para guardar tus rutas favoritas, dejar reseñas y acceder a funciones exclusivas. ¡Es gratis!'
+        ? 'Iniciá sesión para guardar tus rutas favoritas, dejar reseñas y acceder a funciones exclusivas. ¡Es gratis!'
         : 'Log in to save your favorite routes, leave reviews, and access exclusive features. It\'s free!';
 
     const handleSubmit = async () => {
@@ -45,7 +45,7 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
         try {
             const result = await onLogin(email, password, isSignUp) as { session?: unknown } | undefined;
             if (isSignUp && !result?.session) {
-                setAuthNotice('Cuenta creada. Revisa tu correo y confirma el enlace para entrar a Andanzas GO.');
+                setAuthNotice('Cuenta creada. Revisá tu correo y confirmá el enlace para entrar a Andanzas GO.');
             }
         } catch (error: unknown) {
             setAuthError(getAuthErrorMessage(error));
@@ -108,7 +108,7 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold">{language === 'es' ? 'Registro claro y seguro' : 'Clear and secure registration'}</p>
-                                        <p className="text-xs text-muted-foreground">{language === 'es' ? 'Revisa y confirma antes de continuar.' : 'Review and confirm before continuing.'}</p>
+                                        <p className="text-xs text-muted-foreground">{language === 'es' ? 'Revisá y confirmá antes de continuar.' : 'Review and confirm before continuing.'}</p>
                                     </div>
                                 </div>
                                 <label className="flex cursor-pointer items-start gap-3 px-4 py-3 text-sm">
@@ -185,7 +185,7 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
                             }}
                             className="w-full h-8 text-sm text-primary hover:text-primary/80"
                         >
-                            {isSignUp ? '¿Ya tienes cuenta? Inicia Sesión' : '¿No tienes cuenta? Regístrate'}
+                            {isSignUp ? '¿Ya tenés cuenta? Iniciá Sesión' : '¿No tenés cuenta? Registrate'}
                         </Button>
                         <Button
                             variant="ghost"

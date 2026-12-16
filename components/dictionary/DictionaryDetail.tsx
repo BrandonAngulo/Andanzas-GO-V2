@@ -57,9 +57,9 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
       .then((value) => { if (active) setFull(value); })
       .catch((error) => {
         if (!active) return;
-        if (isDictionaryRateLimit(error)) setFullError('Has consultado muchas fichas en poco tiempo. Vuelve a intentarlo en un rato.');
-        else if (isRegistrationRequired(error)) setFullError('Inicia sesión para ver la ficha completa.');
-        else setFullError('No pudimos cargar la ficha completa. Inténtalo de nuevo.');
+        if (isDictionaryRateLimit(error)) setFullError('Has consultado muchas fichas en poco tiempo. Volvé a intentarlo en un rato.');
+        else if (isRegistrationRequired(error)) setFullError('Iniciá sesión para ver la ficha completa.');
+        else setFullError('No pudimos cargar la ficha completa. Intentalo de nuevo.');
       })
       .finally(() => { if (active) setLoadingFull(false); });
     return () => { active = false; };

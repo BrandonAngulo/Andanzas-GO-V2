@@ -26,7 +26,7 @@ export const AVAILABLE_BANNERS: BannerItem[] = [
         id: 'banner_la_ermita',
         title: 'La Ermita',
         image_url: '/images/banners/banner_la_ermita.png',
-        unlock_condition: 'Guarda tu primera ruta en "Por Andar"'
+        unlock_condition: 'Guardá tu primera ruta en "Por Andar"'
     },
     {
         id: 'banner_tres_cruces',
@@ -38,19 +38,19 @@ export const AVAILABLE_BANNERS: BannerItem[] = [
         id: 'banner_torre_cali',
         title: 'Torre de Cali',
         image_url: '/images/banners/banner_torre_cali.png',
-        unlock_condition: 'Completa tu primera ruta guiada'
+        unlock_condition: 'Completá tu primera ruta guiada'
     },
     {
         id: 'banner_bulevar_oriente',
         title: 'Bulevar de Oriente',
         image_url: '/images/banners/banner_bulevar_oriente.png',
-        unlock_condition: 'Gana 5 insignias culturales'
+        unlock_condition: 'Ganá 5 insignias culturales'
     },
     {
         id: 'banner_san_antonio',
         title: 'Capilla San Antonio',
         image_url: '/images/banners/banner_san_antonio.png',
-        unlock_condition: 'Invita a un amigo a usar la app'
+        unlock_condition: 'Invitá a un amigo a usar la app'
     }
 ];
 
@@ -116,12 +116,12 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-2xl">
                         {previewBanner ? <Move className="h-6 w-6 text-primary" /> : <ImageIcon className="h-6 w-6 text-primary" />}
-                        {previewBanner ? 'Previsualiza tu fondo' : 'Elige el fondo de tu perfil'}
+                        {previewBanner ? 'Previsualizá tu fondo' : 'Elegí el fondo de tu perfil'}
                     </DialogTitle>
                     <DialogDescription>
                         {previewBanner
-                            ? 'Ajusta la imagen tal como quieres verla antes de aplicarla.'
-                            : 'Explora las ilustraciones que has desbloqueado y previsualiza el resultado.'}
+                            ? 'Ajusta la imagen tal como querés verla antes de aplicarla.'
+                            : 'Explorá las ilustraciones que desbloqueaste y previsualizá el resultado.'}
                     </DialogDescription>
                 </DialogHeader>
 

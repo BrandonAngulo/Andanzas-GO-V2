@@ -117,19 +117,19 @@ export const getAuthErrorMessage = (error: unknown): string => {
     const normalized = message.toLowerCase();
 
     if (normalized.includes('rate limit') || normalized.includes('over_email_send_rate_limit')) {
-        return 'El servicio de correo alcanzó temporalmente su límite de envíos. Tu cuenta todavía no fue creada; inténtalo de nuevo más tarde o avisa al equipo de Andanzas GO.';
+        return 'El servicio de correo alcanzó temporalmente su límite de envíos. Tu cuenta todavía no fue creada; intentalo de nuevo más tarde o avisá al equipo de Andanzas GO.';
     }
     if (normalized.includes('anonymous') && (normalized.includes('disabled') || normalized.includes('not enabled'))) {
-        return 'Jugar sin registro no está disponible por ahora. Puedes crear una cuenta para jugar.';
+        return 'Jugar sin registro no está disponible por ahora. Podés crear una cuenta para jugar.';
     }
     if (normalized.includes('already registered') || normalized.includes('user already registered') || normalized.includes('already been registered')) {
-        return 'Este correo ya está registrado. Intenta iniciar sesión.';
+        return 'Este correo ya está registrado. Intentá iniciar sesión.';
     }
     if (normalized.includes('invalid login credentials')) {
         return 'El correo o la contraseña no coinciden.';
     }
     if (normalized.includes('email not confirmed')) {
-        return 'Primero confirma tu correo desde el mensaje que te enviamos.';
+        return 'Primero confirmá tu correo desde el mensaje que te enviamos.';
     }
 
     return message || 'No pudimos completar la autenticación. Inténtalo nuevamente.';

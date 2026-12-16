@@ -82,7 +82,7 @@ const HARDCODED_AVATARS = [
         id: 'poeta',
         name: 'El Poeta del Barrio',
         personality_title: 'Reflexivo y profundo',
-        phrase: 'Las paredes hablan si sabes leerlas.',
+        phrase: 'Las paredes hablan si sabés leerlas.',
         image_url: '/images/avatars/poeta.png'
     },
     {
@@ -131,7 +131,7 @@ const ECONOMY_HELP = {
     points: { title: 'Puntos Andanzas', body: 'Son tu puntaje principal como explorador. Se ganan al recorrer, aprender, jugar y aportar, y con ellos podrás canjear beneficios y experiencias exclusivas.' },
     coins: { title: 'Monedas', body: 'Son la recompensa de uso frecuente. Podrás canjearlas por cosas dentro de la app, como recuperar vidas o acceder a ayudas y beneficios en los juegos.' },
     gems: { title: 'Gemas', body: 'Son recompensas poco frecuentes y de mayor valor. Una gema equivale a varias monedas y sirve para canjear beneficios especiales dentro de la app.' },
-    lives: { title: 'Vidas', body: 'Permiten continuar en modos de juego que tienen riesgo. Tienes un máximo de 3; se recargan automáticamente o pueden recuperarse con monedas o gemas.' }
+    lives: { title: 'Vidas', body: 'Permiten continuar en modos de juego que tienen riesgo. Tenés un máximo de 3; se recargan automáticamente o pueden recuperarse con monedas o gemas.' }
 } as const;
 
 // Metadatos visuales por recurso: icono, color y micro-animación (keyframes en index.css).
@@ -148,14 +148,14 @@ const LEVEL_TIERS = [
         max: 2,
         title: 'Explorador Novato',
         titleEn: 'Novice Explorer',
-        meaning: 'Estás creando tus primeras huellas: conoces las funciones esenciales y comienzas a guardar lugares, jugar y recorrer.',
+        meaning: 'Estás creando tus primeras huellas: conocés las funciones esenciales y comenzás a guardar lugares, jugar y recorrer.',
     },
     {
         min: 3,
         max: 5,
         title: 'Caminante Urbano',
         titleEn: 'Urban Trekker',
-        meaning: 'Ya exploras con constancia. Tu perfil empieza a reunir rutas, hallazgos y aportes que cuentan cómo vives la ciudad.',
+        meaning: 'Ya explorás con constancia. Tu perfil empieza a reunir rutas, hallazgos y aportes que cuentan cómo vivís la ciudad.',
     },
     {
         min: 6,
@@ -180,7 +180,7 @@ function LevelGuide({ currentLevel }: { currentLevel: number }) {
     return (
         <div className="space-y-3">
             <p className="text-sm leading-relaxed text-foreground/80">
-                Tu nivel resume la experiencia que has acumulado en Andanzas GO. No mide qué tan “bueno” eres: muestra cuánto has explorado, aprendido, jugado y aportado.
+                Tu nivel resume la experiencia que has acumulado en Andanzas GO. No mide qué tan “bueno” sos: muestra cuánto has explorado, aprendido, jugado y aportado.
             </p>
             <div className="space-y-2">
                 {LEVEL_TIERS.map((tier) => {
@@ -450,7 +450,7 @@ export const GameProfilePane: React.FC<{ open: boolean; onClose: () => void; onG
         <DetailPane open={open} onClose={onClose} title="Perfil de juego">
             <div className="space-y-6 p-4 pb-8">
                 {!user ? (
-                    <p className="rounded-xl border bg-card p-4 text-label text-muted-foreground">Crea tu cuenta para guardar tu progreso de juego: monedas, gemas, vidas y tus mejores partidas.</p>
+                    <p className="rounded-xl border bg-card p-4 text-label text-muted-foreground">Creá tu cuenta para guardar tu progreso de juego: monedas, gemas, vidas y tus mejores partidas.</p>
                 ) : (
                     <>
                         <section>
@@ -695,7 +695,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     travel_style: formTravelStyle,
                     birth_date: formBirthDate
                 });
-                setSuccessMsg("Cuenta creada. Por favor verifica tu correo electrónico.");
+                setSuccessMsg("Cuenta creada. Por favor verificá tu correo electrónico.");
             } else {
                 await signIn(formEmail, formPassword);
             }
@@ -727,7 +727,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 {isResetting ? 'Recuperar Contraseña' : (isRegistering ? 'Crear Cuenta' : 'Iniciar Sesión')}
                             </CardTitle>
                             <p className="text-muted-foreground mt-2 text-sm">
-                                {isResetting ? 'Ingresa tu email para recibir un enlace de recuperación.' : (isRegistering ? 'Únete a la comunidad de exploradores.' : 'Accede a tus rutas y progresos.')}
+                                {isResetting ? 'Ingresá tu email para recibir un enlace de recuperación.' : (isRegistering ? 'Unite a la comunidad de exploradores.' : 'Accedé a tus rutas y progresos.')}
                             </p>
                         </CardHeader>
                         <CardContent>
@@ -830,7 +830,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                             <span className="w-full border-t" />
                                         </div>
                                         <div className="relative flex justify-center text-xs uppercase">
-                                            <span className="bg-background px-2 text-muted-foreground">O continúa con</span>
+                                            <span className="bg-background px-2 text-muted-foreground">O continuá con</span>
                                         </div>
                                     </div>
                                     <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin}>
@@ -852,13 +852,13 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     </button>
                                 ) : (
                                     <>
-                                        <span className="text-muted-foreground">{isRegistering ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?'}</span>{' '}
+                                        <span className="text-muted-foreground">{isRegistering ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?'}</span>{' '}
                                         <button
                                             type="button"
                                             className="text-primary font-medium hover:underline"
                                             onClick={() => { setIsRegistering(!isRegistering); setErrorMsg(''); setSuccessMsg(''); }}
                                         >
-                                            {isRegistering ? 'Inicia sesión' : 'Regístrate'}
+                                            {isRegistering ? 'Iniciá sesión' : 'Registrate'}
                                         </button>
                                     </>
                                 )}
@@ -1066,7 +1066,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         <div className="mt-4 w-full max-w-md rounded-2xl border border-white/50 bg-background/55 p-3 shadow-sm backdrop-blur-sm xl:hidden">
                             <div className="mb-2 flex items-center justify-between gap-2">
                                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Tus puntos</p>
-                                <p className="text-[10px] text-muted-foreground">Toca para saber más</p>
+                                <p className="text-[10px] text-muted-foreground">Tocá para saber más</p>
                             </div>
                             <EconomyResources
                                 only={['points']}
@@ -1110,7 +1110,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     </ScrollArea>
                     <p className="-mt-4 mb-6 px-2 text-sm text-muted-foreground">
                         {activeTab === 'overview' && 'Tu cuaderno reúne la memoria de tus recorridos y los sellos que representan territorios explorados.'}
-                        {activeTab === 'rutas' && 'Consulta las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
+                        {activeTab === 'rutas' && 'Consultá las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
                         {activeTab === 'badges' && 'Las insignias reconocen acciones y constancia; algunas evolucionan de bronce a plata y oro.'}
                         {activeTab === 'activity' && 'Tus aportes conservan reseñas, favoritos y otras huellas que compartís con la comunidad.'}
                     </p>
@@ -1258,7 +1258,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     <RouteIcon className="h-8 w-8 text-primary" />
                                 </div>
                                 <p className="text-base font-bold text-primary mb-1">Mis Rutas</p>
-                                <p className="text-sm text-muted-foreground mb-4 max-w-sm">Aquí verás las rutas que tienes por andar, las que están en progreso y las que ya finalizaste.</p>
+                                <p className="text-sm text-muted-foreground mb-4 max-w-sm">Aquí verás las rutas que tenés por andar, las que están en progreso y las que ya finalizaste.</p>
                                 <Button variant="default" className="rounded-full shadow-lg shadow-primary/20" onClick={() => onNavigate('rutas')}>Explorar Rutas</Button>
                             </CardContent>
                         </Card>
@@ -1329,7 +1329,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                             <MapPin className="h-8 w-8 text-primary" />
                                         </div>
                                         <p className="text-base font-bold text-primary mb-1">Aún no hay actividad reciente</p>
-                                        <p className="text-sm text-muted-foreground mb-4">¡El mapa te espera! Empieza a explorar la ciudad y deja tu huella.</p>
+                                        <p className="text-sm text-muted-foreground mb-4">¡El mapa te espera! Empezá a explorar la ciudad y dejá tu huella.</p>
                                         <Button variant="default" className="rounded-full shadow-lg shadow-primary/20" onClick={() => onNavigate('explorar')}>Descubrir Sitios</Button>
                                     </CardContent>
                                 </Card>
@@ -1380,8 +1380,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                         <div className="p-3 bg-accent rounded-full mb-3">
                                             <Heart className="h-8 w-8 text-primary" />
                                         </div>
-                                        <p className="text-sm font-semibold text-foreground mb-1">Aún no tienes favoritos</p>
-                                        <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Guarda los sitios que más te gusten tocando el corazón. Así armarás tu propia ruta personal.</p>
+                                        <p className="text-sm font-semibold text-foreground mb-1">Aún no tenés favoritos</p>
+                                        <p className="text-xs text-muted-foreground mb-3 leading-relaxed">Guardá los sitios que más te gusten tocando el corazón. Así armarás tu propia ruta personal.</p>
                                         <Button variant="outline" size="sm" className="rounded-full" onClick={() => onNavigate('explorar')}>Encontrar favoritos</Button>
                                     </CardContent>
                                 </Card>

@@ -44,8 +44,8 @@ export function EmailConfirmationPage() {
                     </h2>
                     <p className="mt-2 leading-relaxed text-muted-foreground">
                         {error
-                            ? 'El enlace puede haber vencido o haber sido utilizado antes. Vuelve a la app e inicia sesión; si tu correo aún está pendiente, solicita un nuevo mensaje.'
-                            : 'Ya puedes ingresar, guardar tus rutas, registrar tus descubrimientos y comenzar a explorar Andanzas GO.'}
+                            ? 'El enlace puede haber vencido o haber sido utilizado antes. Volvé a la app e iniciá sesión; si tu correo aún está pendiente, solicita un nuevo mensaje.'
+                            : 'Ya podés ingresar, guardar tus rutas, registrar tus descubrimientos y comenzar a explorar Andanzas GO.'}
                     </p>
                     <Button onClick={goToApp} className="mt-6 h-12 w-full rounded-xl font-black shadow-lg shadow-primary/20">
                         {error ? <MailCheck className="mr-2 h-5 w-5" /> : <CheckCircle2 className="mr-2 h-5 w-5" />}

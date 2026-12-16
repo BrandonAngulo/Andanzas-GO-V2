@@ -146,7 +146,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-col gap-2">
-                            <p className="text-xs text-muted-foreground mb-2">Si tienes problemas con la aplicación, borrar la caché local puede ayudar. Esto no eliminará tu cuenta.</p>
+                            <p className="text-xs text-muted-foreground mb-2">Si tenés problemas con la aplicación, borrar la caché local puede ayudar. Esto no eliminará tu cuenta.</p>
                             <Button variant="outline" size="sm" onClick={handleClearCache} className="w-full sm:w-auto">
                                 <Database className="h-4 w-4 mr-2" /> {t('config.clearCache')}
                             </Button>
@@ -214,7 +214,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                             <AlertTriangle className="h-5 w-5" /> Eliminar Cuenta
                         </DialogTitle>
                         <DialogDescription>
-                            Para continuar, por favor ingresa tu contraseña. Esta acción eliminará permanentemente tu perfil, insignias y progreso.
+                            Para continuar, por favor ingresá tu contraseña. Esta acción eliminará permanentemente tu perfil, insignias y progreso.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -225,7 +225,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                                 type="password"
                                 value={deletePassword}
                                 onChange={(e) => setDeletePassword(e.target.value)}
-                                placeholder="Confirma tu contraseña"
+                                placeholder="Confirmá tu contraseña"
                             />
                         </div>
 

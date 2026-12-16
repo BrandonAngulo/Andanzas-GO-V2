@@ -56,7 +56,7 @@ export const CartaDeHoy: React.FC<{ platos: Plato[]; es: boolean }> = ({ platos,
   return (
     <section className="rounded-xl bg-card p-4 shadow-sm dark:border" aria-labelledby="carta-title">
       <h2 id="carta-title" className="font-heading text-[1.0625rem] font-semibold">{es ? 'La carta de hoy' : "Today's menu"}</h2>
-      <p className="text-caption text-muted-foreground">{es ? 'Nuestra selección para hoy en Cali: haz una, varias o todas.' : 'Our pick for Cali today: do one, several or all.'}</p>
+      <p className="text-caption text-muted-foreground">{es ? 'Nuestra selección para hoy en Cali: hacé una, varias o todas.' : 'Our pick for Cali today: do one, several or all.'}</p>
 
       <ul className="mt-2">
         {platos.map((p) => {

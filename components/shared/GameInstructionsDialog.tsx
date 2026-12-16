@@ -40,20 +40,20 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
     // Determine mechanic configuration
     let mechanicIcon = <Flag className="w-8 h-8 text-green-500" />;
     let mechanicTitle = "Zonas Seguras";
-    let mechanicDesc = "Tu progreso se asegura cada 5 preguntas. Si pierdes antes de llegar a una zona segura, tu racha y puntaje vuelven al último punto guardado.";
+    let mechanicDesc = "Tu progreso se asegura cada 5 preguntas. Si perdés antes de llegar a una zona segura, tu racha y puntaje vuelven al último punto guardado.";
     let mechanicBg = "bg-green-500/10";
     let mechanicBorder = "border-green-500/30";
 
     if (game.mechanic_type === 'lives') {
         mechanicIcon = <Heart className="w-8 h-8 text-red-500 fill-red-500" />;
-        mechanicTitle = `Tienes ${game.lives_count || 3} Vidas`;
-        mechanicDesc = "Cada respuesta incorrecta o tiempo agotado te restará una vida. ¡Si las pierdes todas, se acabó el juego!";
+        mechanicTitle = `Tenés ${game.lives_count || 3} Vidas`;
+        mechanicDesc = "Cada respuesta incorrecta o tiempo agotado te restará una vida. ¡Si las perdés todas, se acabó el juego!";
         mechanicBg = "bg-red-500/10";
         mechanicBorder = "border-red-500/30";
     } else if (game.mechanic_type === 'multiplier') {
         mechanicIcon = <Flame className="w-8 h-8 text-orange-500" />;
         mechanicTitle = "Multiplicador Arcade";
-        mechanicDesc = "Encadena respuestas correctas para multiplicar tus puntos (hasta x5). Si fallas, no pierdes puntos base, ¡pero tu racha vuelve a cero!";
+        mechanicDesc = "Encadená respuestas correctas para multiplicar tus puntos (hasta x5). Si fallás, no perdés puntos base, ¡pero tu racha vuelve a cero!";
         mechanicBg = "bg-orange-500/10";
         mechanicBorder = "border-orange-500/30";
     } else if (game.mechanic_type === 'sudden_death') {
@@ -73,22 +73,22 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
         const steps = [
             {
                 icon: CheckCircle2,
-                title: 'Elige tu respuesta',
-                description: 'Lee la pregunta y confía en lo que sabes.',
+                title: 'Elegí tu respuesta',
+                description: 'Leé la pregunta y confiá en lo que sabés.',
                 color: 'text-emerald-600',
                 surface: 'bg-emerald-50',
             },
             {
                 icon: Lightbulb,
-                title: 'Descubre algo nuevo',
+                title: 'Descubrí algo nuevo',
                 description: 'Cada respuesta te cuenta algo que vale la pena recordar.',
                 color: 'text-amber-600',
                 surface: 'bg-amber-50',
             },
             {
                 icon: Trophy,
-                title: 'Suma y avanza',
-                description: 'Encadena aciertos, avanza y descubre hasta dónde puedes llegar.',
+                title: 'Sumá y avanzá',
+                description: 'Encadená aciertos, avanzá y descubrí hasta dónde podés llegar.',
                 color: 'text-emerald-600',
                 surface: 'bg-emerald-50',
             },
@@ -108,7 +108,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                 Jugar es descubrir
                             </DialogTitle>
                             <DialogDescription className="mt-2 text-sm font-medium leading-relaxed text-white/85">
-                                Elige tu ritmo, recorre nuevos lugares y deja que cada pregunta te lleve más lejos.
+                                Elegí tu ritmo, recorré nuevos lugares y dejá que cada pregunta te lleve más lejos.
                             </DialogDescription>
                         </DialogHeader>
                         <img
@@ -159,9 +159,9 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                             <TabsContent value="modos" className="mt-4">
                                 <div className="grid gap-3 sm:grid-cols-3">
                                     {[
-                                        { icon: Flame, title: 'Historia', text: 'Avanza capítulo a capítulo, protege tus 3 vidas y enfrenta preguntas cada vez más exigentes.', style: 'bg-orange-50 text-orange-600' },
-                                        { icon: Timer, title: 'Contrarreloj', text: 'Tienes 2 minutos y 15 preguntas. Un error termina la carrera: piensa rápido.', style: 'bg-emerald-50 text-emerald-600' },
-                                        { icon: Swords, title: 'Duelo', text: 'Responde 10 preguntas, comparte el reto y descubre quién conoce más.', style: 'bg-emerald-50 text-emerald-600' },
+                                        { icon: Flame, title: 'Historia', text: 'Avanzá capítulo a capítulo, protegé tus 3 vidas y enfrentá preguntas cada vez más exigentes.', style: 'bg-orange-50 text-orange-600' },
+                                        { icon: Timer, title: 'Contrarreloj', text: 'Tenés 2 minutos y 15 preguntas. Un error termina la carrera: pensá rápido.', style: 'bg-emerald-50 text-emerald-600' },
+                                        { icon: Swords, title: 'Duelo', text: 'Respondé 10 preguntas, compartí el reto y descubrí quién conoce más.', style: 'bg-emerald-50 text-emerald-600' },
                                     ].map(mode => {
                                         const Icon = mode.icon;
                                         return (
@@ -182,9 +182,9 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                     <div className="flex items-start gap-3">
                                         <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700"><MapPinned className="h-5 w-5" /></div>
                                         <div>
-                                            <h4 className="font-black text-emerald-950">Explora el mundo por territorios</h4>
+                                            <h4 className="font-black text-emerald-950">Explorá el mundo por territorios</h4>
                                             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                                                Mundo organiza tus destinos: elige Colombia, el Valle del Cauca o Cali. Cada recorrido usa preguntas propias del territorio seleccionado.
+                                                Mundo organiza tus destinos: elegí Colombia, el Valle del Cauca o Cali. Cada recorrido usa preguntas propias del territorio seleccionado.
                                             </p>
                                         </div>
                                     </div>
@@ -199,7 +199,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
 
                         <div className="flex flex-col gap-3 border-t border-emerald-950/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-sm font-semibold text-emerald-950">
-                                No necesitas saberlo todo: la curiosidad también suma.
+                                No necesitás saberlo todo: la curiosidad también suma.
                             </p>
                             <Button
                                 onClick={handlePlay}
@@ -240,7 +240,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                     <DialogHeader className="text-center mb-6">
                         <DialogTitle className="text-2xl font-bold">{game.title}</DialogTitle>
                         <DialogDescription className="text-base mt-2">
-                            {game.description || "Prepárate para poner a prueba tus conocimientos en este desafío cultural."}
+                            {game.description || "Preparate para poner a prueba tus conocimientos en este desafío cultural."}
                         </DialogDescription>
                     </DialogHeader>
 

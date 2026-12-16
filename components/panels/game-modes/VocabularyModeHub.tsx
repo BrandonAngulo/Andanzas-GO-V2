@@ -45,12 +45,12 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
     const levelPercent = atMaxLevel ? 100 : Math.round((levelXp / 250) * 100);
     const accuracy = progress?.attempts ? Math.round((progress.correct_answers / progress.attempts) * 100) : 0;
     const exerciseTypes = [
-        { icon: <BookOpenText />, label: 'Descubre el significado', count: stats.direct, tone: 'from-emerald-500 to-emerald-500' },
+        { icon: <BookOpenText />, label: 'Descubrí el significado', count: stats.direct, tone: 'from-emerald-500 to-emerald-500' },
         { icon: <Languages />, label: 'Encuentra la palabra', count: stats.inverse, tone: 'from-emerald-500 to-emerald-500' },
         { icon: <CheckCircle2 />, label: 'Verdadero o falso', count: stats.trueFalse, tone: 'from-emerald-500 to-teal-500' },
     ];
 
-    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Vocabulario caleño" subtitle="Conoce tus retos y tu avance antes de practicar." onClose={onClose}>
+    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Vocabulario caleño" subtitle="Conocé tus retos y tu avance antes de practicar." onClose={onClose}>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
             <div className="space-y-3">
                 <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#42136f] via-[#7525a9] to-[#d82c91] px-5 py-5 text-white shadow-xl sm:px-7 sm:py-6">
@@ -82,8 +82,8 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
                     </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
                         <PracticeBenefit icon={<Shuffle />} title="Cada ronda cambia" body="Se mezclan palabras y tipos de reto para que siempre tengas algo por descubrir." />
-                        <PracticeBenefit icon={<Lightbulb />} title="Aprendes al responder" body="Las explicaciones te ayudan a entender el uso y el significado de cada expresión." />
-                        <PracticeBenefit icon={<RefreshCw />} title="Practica cuantas veces quieras" body="Vuelve a jugar para mejorar tus aciertos y fortalecer tu avance." />
+                        <PracticeBenefit icon={<Lightbulb />} title="Aprendés al responder" body="Las explicaciones te ayudan a entender el uso y el significado de cada expresión." />
+                        <PracticeBenefit icon={<RefreshCw />} title="Practicá cuantas veces quieras" body="Volvé a jugar para mejorar tus aciertos y fortalecer tu avance." />
                     </div>
                 </section>
             </div>
@@ -103,7 +103,7 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
                 </section>
 
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">Tus recursos</p><h3 className="text-sm font-black text-emerald-950">Saldo de TRIVIA GO</h3></div><InfoTooltip title="Recursos en Vocabulario" body="Comenzar no descuenta monedas, gemas ni vidas. Al terminar puedes recibir recompensas según tu resultado."><button type="button" aria-label="Cómo se usan los recursos" className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">Tus recursos</p><h3 className="text-sm font-black text-emerald-950">Saldo de TRIVIA GO</h3></div><InfoTooltip title="Recursos en Vocabulario" body="Comenzar no descuenta monedas, gemas ni vidas. Al terminar podés recibir recompensas según tu resultado."><button type="button" aria-label="Cómo se usan los recursos" className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
                     <div className="mt-2 grid grid-cols-3 gap-2">
                         <Balance icon={<Coins />} value={loading ? '…' : String(economy?.coins ?? '—')} label="monedas" tone="bg-amber-100 text-amber-700" />
                         <Balance icon={<Gem />} value={loading ? '…' : String(economy?.gems ?? '—')} label="gemas" tone="bg-emerald-100 text-emerald-700" />
@@ -113,7 +113,7 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
                 </section>
 
                 <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 font-black text-white shadow-lg hover:from-emerald-600 hover:to-emerald-500">Practicar vocabulario <Play className="ml-2 h-4 w-4 fill-current" /></Button>
-                <p className="text-center text-[9px] text-slate-500">Aprende, practica y descubre cómo se habla en Cali.</p>
+                <p className="text-center text-[9px] text-slate-500">Aprendé, practicá y descubrí cómo se habla en Cali.</p>
             </aside>
         </div>
     </ModeLobbyShell>;

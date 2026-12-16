@@ -52,7 +52,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ site, isOpen, onClose, onSubm
                         {siteName}
                     </DialogTitle>
                     <DialogDescription className="text-base font-medium text-muted-foreground mt-2 max-w-sm mx-auto">
-                        {t('guidedRoute.reviewPrompt') || "¿Qué te pareció este lugar? Comparte tu aventura."}
+                        {t('guidedRoute.reviewPrompt') || "¿Qué te pareció este lugar? Compartí tu aventura."}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -64,7 +64,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ site, isOpen, onClose, onSubm
                             <StarRating value={rating} onChange={setRating} size="lg" />
                         </div>
                         <span className="text-xs text-muted-foreground font-medium">
-                            {rating === 0 ? "Selecciona una calificación" :
+                            {rating === 0 ? "Seleccioná una calificación" :
                                 rating === 5 ? "¡Excelente! 🤩" :
                                     rating >= 4 ? "Muy bueno 😄" :
                                         rating >= 3 ? "Estuvo bien 🙂" :
@@ -84,7 +84,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ site, isOpen, onClose, onSubm
                             value={text}
                             onChange={(e) => setText(e.target.value)}
                             maxLength={600}
-                            placeholder={t('addReview.placeholder') || "Cuenta a otros viajeros sobre lo mejor de tu visita..."}
+                            placeholder={t('addReview.placeholder') || "Contale a otros viajeros sobre lo mejor de tu visita..."}
                             className="min-h-[120px] resize-none rounded-xl border-border/50 bg-muted/20 focus:bg-background transition-all shadow-sm focus:ring-2 focus:ring-primary/20"
                         />
                     </div>

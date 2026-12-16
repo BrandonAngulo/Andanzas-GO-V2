@@ -52,7 +52,7 @@ export function RegionChapterSelector({ regions, value, onChange }: RegionChapte
       <div>
         <div className="mb-2 flex items-baseline gap-2">
           <h2 className="text-sm font-semibold">Capítulo</h2>
-          <span className="text-xs text-muted-foreground">explora por territorio</span>
+          <span className="text-xs text-muted-foreground">explorá por territorio</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Button size="sm" variant={!value ? 'default' : 'outline'} onClick={() => onChange('')}>Todos</Button>

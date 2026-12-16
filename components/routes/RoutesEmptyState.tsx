@@ -21,7 +21,7 @@ export function RoutesEmptyState({ language, mode = 'catalog', onReset }: Routes
     filtered: language === 'es'
       ? {
           title: 'No hay rutas con ese filtro',
-          description: 'Prueba otra duración o explora todas las rutas disponibles.',
+          description: 'Probá otra duración o explorá todas las rutas disponibles.',
         }
       : {
           title: 'No routes match that filter',
@@ -30,7 +30,7 @@ export function RoutesEmptyState({ language, mode = 'catalog', onReset }: Routes
     saved: language === 'es'
       ? {
           title: 'Tu próxima salida puede empezar aquí',
-          description: 'Guarda las rutas que te interesen y Andi las mantendrá reunidas para cuando quieras recorrerlas.',
+          description: 'Guardá las rutas que te interesen y Andi las mantendrá reunidas para cuando quieras recorrerlas.',
         }
       : {
           title: 'Your next outing can start here',

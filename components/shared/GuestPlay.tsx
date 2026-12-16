@@ -32,15 +32,15 @@ export const GuestPlayGate: React.FC<{ onRequestAccount: () => void }> = ({ onRe
         <div className="grid h-full place-items-center overflow-y-auto p-4">
             <div className="w-full max-w-md rounded-xl bg-card p-6 text-center shadow-sm dark:border">
                 <AndiMark size={84} className="mx-auto" />
-                <h2 className="mt-3 font-heading text-[1.375rem] font-semibold">Juega sin crear cuenta</h2>
+                <h2 className="mt-3 font-heading text-[1.375rem] font-semibold">Jugá sin crear cuenta</h2>
                 <p className="mt-2 text-body text-muted-foreground">
-                    Entra y prueba las trivias ahora mismo. No te pedimos ningún dato para empezar.
+                    Entrá y probá las trivias ahora mismo. No te pedimos ningún dato para empezar.
                 </p>
 
                 <ul className="mt-5 space-y-3 text-left text-label">
                     <li className="flex items-start gap-3">
                         <Save className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>Tu avance se guarda. Si luego te registras, lo conservas.</span>
+                        <span>Tu avance se guarda. Si luego te registrás, lo conservás.</span>
                     </li>
                     <li className="flex items-start gap-3">
                         <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -73,7 +73,7 @@ export const GuestPlayBanner: React.FC<{ onRequestAccount: () => void }> = ({ on
         <div className="min-w-0 flex-1">
             <p className="text-label font-semibold">Estás jugando como invitado</p>
             <p className="text-caption text-muted-foreground">
-                Crea tu cuenta para conservar tu avance, entrar al ranking y recibir reconocimientos y premios.
+                Creá tu cuenta para conservar tu avance, entrar al ranking y recibir reconocimientos y premios.
             </p>
         </div>
         <Button size="sm" onClick={onRequestAccount} className="shrink-0">

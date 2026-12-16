@@ -17,8 +17,8 @@ export function RoutesHero({ language, routeCount, stopCount }: RoutesHeroProps)
   const copy = language === 'es'
     ? {
         eyebrow: 'Andi te acompaña',
-        title: 'La ciudad se entiende mejor cuando la recorres',
-        description: 'Elige una ruta, anticipa sus paradas y convierte cada recorrido en una historia para recordar.',
+        title: 'La ciudad se entiende mejor cuando la recorrés',
+        description: 'Elegí una ruta, anticipá sus paradas y convertí cada recorrido en una historia para recordar.',
         explore: 'Descubrir rutas',
         routes: 'rutas disponibles',
         stops: 'paradas por descubrir',

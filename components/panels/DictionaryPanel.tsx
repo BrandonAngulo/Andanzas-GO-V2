@@ -65,7 +65,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
     setOffset(0);
     dictionaryService.search({ query: debouncedQuery, letter, tag, temporalStatus, regionSlug, limit: PAGE_SIZE, offset: 0 })
       .then(({ entries: nextEntries, total: nextTotal }) => { if (active) { setEntries(nextEntries); setTotal(nextTotal); } })
-      .catch(() => { if (active) { setEntries([]); setTotal(0); setError('No pudimos consultar el diccionario. Intenta nuevamente.'); } })
+      .catch(() => { if (active) { setEntries([]); setTotal(0); setError('No pudimos consultar el diccionario. Intentá nuevamente.'); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [debouncedQuery, letter, tag, temporalStatus, regionSlug]);
@@ -86,7 +86,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
       setTotal(result.total);
       setOffset(nextOffset);
     } catch {
-      setError('No pudimos cargar más resultados. Intenta nuevamente.');
+      setError('No pudimos cargar más resultados. Intentá nuevamente.');
     } finally {
       setLoadingMore(false);
     }
@@ -110,7 +110,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
           <h2 className="mb-2 text-sm font-semibold">Buscar en el diccionario</h2>
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Escribe una palabra o definición" aria-label="Buscar en el diccionario" />
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" placeholder="Escribí una palabra o definición" aria-label="Buscar en el diccionario" />
           </div>
         </div>
         <div className="border-t" />
@@ -134,7 +134,7 @@ export function DictionaryPanel({ initialEntryId, onInitialConsumed }: Dictionar
       <p className="text-sm text-muted-foreground" aria-live="polite">{loading ? 'Consultando palabras…' : `${total} ${total === 1 ? 'resultado' : 'resultados'}`}</p>
       {loading && <div className="flex min-h-48 items-center justify-center" role="status"><Loader2 className="h-8 w-8 animate-spin text-primary" /><span className="sr-only">Cargando diccionario</span></div>}
       {!loading && error && <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center text-destructive" role="alert"><AlertCircle className="mb-2 h-8 w-8" /><p>{error}</p></div>}
-      {!loading && !error && entries.length === 0 && <div className="min-h-40 rounded-xl border border-dashed p-10 text-center"><BookOpen className="mx-auto mb-3 h-10 w-10 text-muted-foreground" /><h2 className="font-semibold">No encontramos palabras</h2><p className="mt-1 text-sm text-muted-foreground">Prueba con otra búsqueda o limpia los filtros.</p></div>}
+      {!loading && !error && entries.length === 0 && <div className="min-h-40 rounded-xl border border-dashed p-10 text-center"><BookOpen className="mx-auto mb-3 h-10 w-10 text-muted-foreground" /><h2 className="font-semibold">No encontramos palabras</h2><p className="mt-1 text-sm text-muted-foreground">Probá con otra búsqueda o limpiá los filtros.</p></div>}
       {!loading && entries.length > 0 && <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{entries.map((entry) => <DictionaryCard key={entry.id} entry={entry} onOpen={setSelectedEntry} />)}</div>}
       {!loading && entries.length < total && <div className="flex justify-center"><Button onClick={loadMore} disabled={loadingMore}>{loadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Cargar más</Button></div>}
       <DictionaryDetail entry={selectedEntry} onClose={() => setSelectedEntry(null)} />

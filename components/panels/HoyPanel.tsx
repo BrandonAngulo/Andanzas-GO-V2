@@ -205,7 +205,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       id: 'fuerte',
       course: es ? 'Recorrer' : 'Walk',
       title: getTranslated(route.ruta, 'nombre', language) as string,
-      meta: `${route.continuing ? (es ? 'Sigues en esta ruta · ' : 'You are on this route · ') : ''}${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
+      meta: `${route.continuing ? (es ? 'Seguís en esta ruta · ' : 'You are on this route · ') : ''}${route.ruta.puntos.length} ${es ? 'paradas' : 'stops'}${route.ruta.duracionMin ? ` · ${Math.round(route.ruta.duracionMin / 60) || 1} h` : ''}`,
       rewards: [{ kind: 'andas', label: es ? 'Andas por parada' : 'Andas per stop' }],
       onOpen: () => onOpenRoute(route.ruta),
     });
@@ -231,7 +231,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   };
 
   const titleByView: Record<HoyView, string> = {
-    sorpresa: es ? 'Descubre algo nuevo' : 'Discover something new',
+    sorpresa: es ? 'Descubrí algo nuevo' : 'Discover something new',
     lugar: es ? 'Un lugar para ir' : 'A place to go',
     agenda: es ? 'Qué hay en la agenda' : 'What is on',
     ruta: es ? 'Una ruta para recorrer' : 'A route to walk',
@@ -245,7 +245,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       id: 'sorpresa',
       icon: Dices,
       title: es ? 'Sorpréndeme' : 'Surprise me',
-      hint: es ? 'Un lugar, una ruta o una historia que quizá no conoces.' : 'A place, route or story you may not know.',
+      hint: es ? 'Un lugar, una ruta o una historia que quizá no conocés.' : 'A place, route or story you may not know.',
       onClick: () => go('sorpresa'),
       active: view === 'sorpresa',
     },
@@ -287,7 +287,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
       {/* Celular: las opciones van bajo la carta. En escritorio suben encima del panel derecho (ver `optionStrip`). */}
       <div className="md:hidden">
-        <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O explora por tu cuenta' : 'Or explore on your own'}</h2>
+        <h2 className="mb-3 mt-7 font-heading text-[1.0625rem] font-semibold text-foreground">{es ? 'O explorá por tu cuenta' : 'Or explore on your own'}</h2>
 
         <div className="grid grid-cols-2 gap-3 [&>button:last-child:nth-child(even)]:col-span-2">
           <OptionTile
@@ -322,7 +322,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
   /** Escritorio: las mismas opciones, en fila sobre el panel que controlan, visibles en el primer vistazo. */
   const optionStrip = (
-    <div role="group" aria-label={es ? 'Explora por tu cuenta' : 'Explore on your own'} className="mb-6 hidden gap-3 md:grid md:grid-cols-3">
+    <div role="group" aria-label={es ? 'Explorá por tu cuenta' : 'Explore on your own'} className="mb-6 hidden gap-3 md:grid md:grid-cols-3">
       {exploreOptions.map((o) => (
         <button
           key={o.id}
@@ -422,7 +422,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
             );
           })
         ) : (
-          <p className="text-label text-muted-foreground">{isLoading ? (es ? 'Cargando…' : 'Loading…') : (es ? 'No encontramos un plan con ese ánimo. Prueba con otro.' : 'No plan for that mood. Try another.')}</p>
+          <p className="text-label text-muted-foreground">{isLoading ? (es ? 'Cargando…' : 'Loading…') : (es ? 'No encontramos un plan con ese ánimo. Probá con otro.' : 'No plan for that mood. Try another.')}</p>
         )}
       </div>
       {plan.length > 0 && <AnotherButton label={es ? 'Otro plan' : 'Another plan'} onClick={() => setSeed(rnd())} />}
@@ -494,7 +494,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-primary"><Gamepad2 className="h-6 w-6" aria-hidden="true" /></span>
         <div className="min-w-[9rem] flex-1">
           <p className="text-label font-semibold text-foreground">{es ? 'Una pregunta sobre la ciudad, cada día' : 'One question about the city, every day'}</p>
-          <p className="text-caption text-muted-foreground">{es ? 'Responde, suma tu racha y conoce el porqué.' : 'Answer, build your streak and learn why.'}</p>
+          <p className="text-caption text-muted-foreground">{es ? 'Respondé, sumá tu racha y conocé el porqué.' : 'Answer, build your streak and learn why.'}</p>
         </div>
         <Button className="w-full sm:w-auto" onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Responder' : 'Answer'}</Button>
       </Card>

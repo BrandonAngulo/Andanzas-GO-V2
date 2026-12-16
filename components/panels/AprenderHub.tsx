@@ -55,7 +55,7 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
       <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-5 md:px-6">
         <div className="mb-5">
           <h2 className="text-display text-foreground">{es ? 'Aprender Cali' : 'Learn Cali'}</h2>
-          <p className="mt-1 text-label text-muted-foreground">{es ? 'Lee una historia, descubre una palabra o ponte a prueba. Cinco minutos bastan.' : 'Read a story, discover a word or test yourself. Five minutes is enough.'}</p>
+          <p className="mt-1 text-label text-muted-foreground">{es ? 'Leé una historia, descubrí una palabra o ponete a prueba. Cinco minutos bastan.' : 'Read a story, discover a word or test yourself. Five minutes is enough.'}</p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -115,11 +115,11 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
               </section>
             )}
 
-            <section aria-label={es ? 'Ponte a prueba' : 'Test yourself'}>
-              <SectionHead icon={Gamepad2} title={es ? 'Ponte a prueba' : 'Test yourself'} />
+            <section aria-label={es ? 'Ponete a prueba' : 'Test yourself'}>
+              <SectionHead icon={Gamepad2} title={es ? 'Ponete a prueba' : 'Test yourself'} />
               <div className="rounded-3xl border bg-card p-5">
                 <p className="text-label font-semibold">{es ? 'Preguntas sobre la historia, la cultura y los lugares de Cali' : 'Questions about the history, culture and places of Cali'}</p>
-                <p className="mt-1 text-caption text-muted-foreground">{es ? 'Responde, suma puntos y al final te contamos el porqué de cada respuesta. Así lo que lees se te queda.' : 'Answer, earn points and we explain the why of each answer, so what you read sticks.'}</p>
+                <p className="mt-1 text-caption text-muted-foreground">{es ? 'Respondé, sumá puntos y al final te contamos el porqué de cada respuesta. Así lo que leés se te queda.' : 'Answer, earn points and we explain the why of each answer, so what you read sticks.'}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button onClick={() => (hasGameAccess ? setShowDaily(true) : onNavigate('juegos'))}>{es ? 'Pregunta del día' : 'Daily question'}</Button>
                   <Button variant="outline" onClick={() => onNavigate('juegos')}>{es ? 'Trivia, retos y aventura' : 'Trivia, challenges & adventure'}</Button>

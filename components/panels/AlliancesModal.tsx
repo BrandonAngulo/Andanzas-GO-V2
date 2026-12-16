@@ -18,7 +18,7 @@ const ALLIANCE_TYPES: { id: AllianceType; label: string; description: string; ic
     { id: 'institucional', label: 'Instituciones', description: 'Convenios con colegios, universidades y entidades públicas o culturales.', icon: Building2 },
     { id: 'creacion', label: 'Creación', description: 'Artistas, gestores y creadores que quieran aportar experiencias y contenido.', icon: Palette },
     { id: 'investigacion', label: 'Investigación', description: 'Estudios, datos y proyectos académicos sobre ciudad, cultura y territorio.', icon: FlaskConical },
-    { id: 'otra', label: 'Otra posibilidad', description: 'Cuéntanos qué tipo de alianza tienes en mente para Andanzas GO.', icon: Sparkles },
+    { id: 'otra', label: 'Otra posibilidad', description: 'Contanos qué tipo de alianza tenés en mente para Andanzas GO.', icon: Sparkles },
 ];
 
 export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
@@ -36,7 +36,7 @@ export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
         e.preventDefault();
         if (!selectedType) return;
         if (!form.contact_name.trim() || !form.contact_email.trim() || !form.message.trim()) {
-            toast.error('Completa tu nombre, correo y mensaje.');
+            toast.error('Completá tu nombre, correo y mensaje.');
             return;
         }
         setSubmitting(true);
@@ -51,7 +51,7 @@ export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
             });
             setDone(true);
         } catch (err) {
-            toast.error('No fue posible enviar tu solicitud. Intenta de nuevo.');
+            toast.error('No fue posible enviar tu solicitud. Intentá de nuevo.');
         } finally {
             setSubmitting(false);
         }
@@ -73,7 +73,7 @@ export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
                     </div>
                 ) : !selectedType ? (
                     <div>
-                        <p className="mb-4 text-label text-muted-foreground">Elige el tipo de alianza que quieres proponer y déjanos tus datos para conversar.</p>
+                        <p className="mb-4 text-label text-muted-foreground">Elegí el tipo de alianza que querés proponer y dejanos tus datos para conversar.</p>
                         <div className="space-y-2">
                             {ALLIANCE_TYPES.map(type => {
                                 const Icon = type.icon;
@@ -129,7 +129,7 @@ export function AlliancesModal({ isOpen, onClose }: AlliancesModalProps) {
                                 </div>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-label font-medium">Cuéntanos tu propuesta <span className="text-destructive">*</span></label>
+                                <label className="text-label font-medium">Contanos tu propuesta <span className="text-destructive">*</span></label>
                                 <Textarea value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} placeholder="¿Qué te gustaría construir con Andanzas GO?" rows={4} required />
                             </div>
                             <Button type="submit" className="w-full" disabled={submitting}>

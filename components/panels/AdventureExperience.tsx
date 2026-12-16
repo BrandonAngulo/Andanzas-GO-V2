@@ -130,7 +130,7 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
                         <img src="/brand/andi/andi-app-mark-512.png" alt="Andi acompaña la pregunta" className="h-11 w-11 rounded-full object-cover ring-2 ring-white/30" />
                     </div>
                     <div className={`mt-5 grid gap-5 ${playableQuestion.prompt_image_url ? 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : ''}`}>
-                        {playableQuestion.prompt_image_url && <div className="relative min-h-52 overflow-hidden rounded-2xl border border-white/20 bg-black/20 shadow-xl"><LazyImage src={playableQuestion.prompt_image_url} alt="Referencia visual de la pregunta" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-2 left-2 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-black uppercase tracking-wider backdrop-blur">Observa la imagen</span></div>}
+                        {playableQuestion.prompt_image_url && <div className="relative min-h-52 overflow-hidden rounded-2xl border border-white/20 bg-black/20 shadow-xl"><LazyImage src={playableQuestion.prompt_image_url} alt="Referencia visual de la pregunta" className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-2 left-2 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-black uppercase tracking-wider backdrop-blur">Observá la imagen</span></div>}
                         <div className="rounded-[1.5rem] border border-white/15 bg-black/15 p-4 backdrop-blur-sm sm:p-6">
                             <p className="text-xs font-black uppercase tracking-[0.18em] text-gold">{playableQuestion.category || 'Pregunta de aventura'}</p>
                             <h2 className="mt-2 text-xl font-black leading-tight sm:text-3xl">{playableQuestion.question_text}</h2>
@@ -164,7 +164,7 @@ const LevelIntro = ({ level, chapterTitle, questionsPerLevel, onStart }: { level
         </div>
         <div className="mt-10 grid items-end gap-5 sm:grid-cols-[1fr_15rem]">
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-                <div className="flex items-start gap-3"><span className="rounded-xl bg-gold p-2 text-ink"><Star className="h-5 w-5" /></span><div><p className="text-xs font-black uppercase tracking-[0.16em] text-gold">Objetivo de la parada</p><p className="mt-1 text-sm font-semibold leading-relaxed text-white/85">{level.purpose || 'Responde, aprende algo nuevo y abre el siguiente tramo del recorrido.'}</p></div></div>
+                <div className="flex items-start gap-3"><span className="rounded-xl bg-gold p-2 text-ink"><Star className="h-5 w-5" /></span><div><p className="text-xs font-black uppercase tracking-[0.16em] text-gold">Objetivo de la parada</p><p className="mt-1 text-sm font-semibold leading-relaxed text-white/85">{level.purpose || 'Respondé, aprendé algo nuevo y abrí el siguiente tramo del recorrido.'}</p></div></div>
                 <div className="mt-3 flex gap-2 text-xs font-bold text-white/70"><span className="rounded-full bg-black/20 px-2.5 py-1">{level.questions_per_run || questionsPerLevel} preguntas</span><span className="rounded-full bg-black/20 px-2.5 py-1">Sin límite de tiempo</span></div>
             </div>
             <div className="relative min-h-[11rem] sm:min-h-[14rem]"><img src="/images/games/trivia-go/andi-adventure-guide-v1.png" alt="Andi te invita a comenzar el nivel" className="absolute bottom-12 right-1/2 h-44 w-44 translate-x-1/2 object-contain drop-shadow-2xl sm:bottom-14 sm:h-56 sm:w-56" /><Button onClick={onStart} className="absolute inset-x-0 bottom-0 h-12 rounded-xl bg-gradient-to-r from-gold to-gold font-black text-ink shadow-lg hover:from-gold hover:to-gold">Comenzar nivel <Play className="ml-2 h-4 w-4 fill-current" /></Button></div>
@@ -207,7 +207,7 @@ const MapView = ({ map, chapter, previousChapter, nextChapter, chapterPosition, 
                 <div className="relative z-10 flex min-h-40 items-center justify-between gap-3 p-5 sm:min-h-52 sm:p-7">
                     <div className="max-w-lg">
                         <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-xs font-black uppercase tracking-[0.2em] text-gold">Capítulo {chapterPosition} de {chapterCount} · {map.progress.levels_completed > 0 ? 'Continúa tu expedición' : 'Nueva expedición'}</p>
+                            <p className="text-xs font-black uppercase tracking-[0.2em] text-gold">Capítulo {chapterPosition} de {chapterCount} · {map.progress.levels_completed > 0 ? 'Continuá tu expedición' : 'Nueva expedición'}</p>
                             {previousChapter && <button type="button" onClick={() => onChapter(previousChapter)} className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-2 py-1 text-xs font-black uppercase tracking-wide text-white/80 transition hover:bg-white/15"><ArrowLeft className="h-3 w-3" /> Ruta anterior</button>}
                         </div>
                         <h1 className="mt-1 text-2xl font-black sm:text-4xl">{map.chapter.title}</h1>
@@ -286,17 +286,17 @@ const RouteRules = ({ map }: { map: AdventureMap }) => <details className="group
     <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-xl border border-white/15 bg-white/10 transition hover:bg-white/20" aria-label="Cómo se juega"><HelpCircle className="h-4 w-4 text-gold" /></summary>
     <div className="absolute right-0 top-[calc(100%+0.65rem)] w-64 rounded-2xl border border-border bg-white p-4 text-xs font-semibold leading-relaxed text-slate-600 shadow-2xl">
         <p className="font-black text-ink">Cómo recorrer esta aventura</p>
-        <p className="mt-2"><strong className="text-emerald-700">1.</strong> Juega la parada marcada como actual.</p>
-        <p className="mt-1"><strong className="text-emerald-700">2.</strong> Responde {map.chapter.questions_per_level} retos sin reloj.</p>
-        <p className="mt-1"><strong className="text-emerald-700">3.</strong> Completa la ronda para abrir la siguiente parada.</p>
-        <p className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">Puedes volver a las paradas anteriores cuando quieras.</p>
+        <p className="mt-2"><strong className="text-emerald-700">1.</strong> Jugá la parada marcada como actual.</p>
+        <p className="mt-1"><strong className="text-emerald-700">2.</strong> Respondé {map.chapter.questions_per_level} retos sin reloj.</p>
+        <p className="mt-1"><strong className="text-emerald-700">3.</strong> Completá la ronda para abrir la siguiente parada.</p>
+        <p className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">Podés volver a las paradas anteriores cuando quieras.</p>
     </div>
 </details>;
 
 const AdventureRouteLevel = ({ level, map, index, isCurrent, currentAnchorRef, onLevel }: { level: AdventureMapLevel; map: AdventureMap; index: number; isCurrent: boolean; currentAnchorRef: React.RefObject<HTMLDivElement>; onLevel: (level: AdventureMapLevel) => void }) => {
     const questionsPerRun = level.questions_per_run || map.chapter.questions_per_level;
     const isFinal = level.level_number === map.chapter.levels_count;
-    const status = level.completed ? `Mejor resultado ${level.best_score}/${questionsPerRun}` : isCurrent ? 'Lista para jugar' : level.available ? 'Disponible' : 'Completa la parada anterior';
+    const status = level.completed ? `Mejor resultado ${level.best_score}/${questionsPerRun}` : isCurrent ? 'Lista para jugar' : level.available ? 'Disponible' : 'Completá la parada anterior';
 
     return <div ref={isCurrent ? currentAnchorRef : undefined} aria-current={isCurrent ? 'step' : undefined} className="relative grid scroll-mt-28 grid-cols-[3.5rem_1fr] items-center gap-3 sm:grid-cols-[4.5rem_1fr] sm:gap-4">
         <div className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-[3px] font-black shadow-xl sm:h-[4.5rem] sm:w-[4.5rem] ${isFinal ? 'border-gold bg-gradient-to-br from-gold to-gold text-ink ring-4 ring-gold/25' : level.completed ? 'border-emerald-100 bg-emerald-500 text-white' : isCurrent ? 'border-gold bg-gold text-ink ring-4 ring-gold/25' : 'border-white/30 bg-ink text-white/80'}`}>
@@ -312,7 +312,7 @@ const AdventureRouteLevel = ({ level, map, index, isCurrent, currentAnchorRef, o
                     <h2 className="mt-0.5 text-base font-black leading-tight sm:text-lg">{level.title}</h2>
                     <p className="mt-0.5 text-xs font-semibold text-white/70 sm:text-xs">{status}</p>
                     {isCurrent && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80 sm:text-xs">{level.purpose || 'Supera esta ronda para abrir el siguiente tramo de la expedición.'}</p>}
-                    {isFinal && <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-gold/25 bg-black/20 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-gold"><MysteryCharacter character={map.chapter.character} revealed={map.progress.unlocked} compact />{map.progress.unlocked ? `${map.chapter.character?.name || 'Nuevo personaje'} se unió a Andi` : 'Descubre un nuevo personaje'}</div>}
+                    {isFinal && <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-gold/25 bg-black/20 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-gold"><MysteryCharacter character={map.chapter.character} revealed={map.progress.unlocked} compact />{map.progress.unlocked ? `${map.chapter.character?.name || 'Nuevo personaje'} se unió a Andi` : 'Descubrí un nuevo personaje'}</div>}
                 </div>
                 {level.available ? <Button onClick={() => onLevel(level)} className={`h-10 shrink-0 rounded-xl px-3 font-black sm:px-4 ${isCurrent || isFinal ? 'bg-gold text-ink hover:bg-gold' : 'bg-white/15 text-white hover:bg-white/25'}`} aria-label={`${level.completed ? 'Repetir' : 'Jugar'} ${level.title}`}>{level.completed ? 'Repetir' : 'Jugar'}<ChevronRight className="ml-1 h-4 w-4" /></Button> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/15 text-white/45"><Lock className="h-4 w-4" /></span>}
             </div>
@@ -327,7 +327,7 @@ const CampaignGatewayCard = ({ map, nextChapter, nextChapterNumber, onNextChapte
         <div className="absolute inset-0 bg-gradient-to-r from-ink/98 via-ink/88 to-ink/55" />
         <div className="relative flex min-h-40 items-center gap-4 p-5 sm:p-6">
             <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] border shadow-xl ${canContinue ? 'border-gold bg-gold text-ink' : 'border-white/20 bg-black/25 text-white/60'}`}>{canContinue ? <ChevronRight className="h-7 w-7 stroke-[3]" /> : <Lock className="h-6 w-6" />}</div>
-            <div className="min-w-0 flex-1"><p className="text-xs font-black uppercase tracking-[0.18em] text-gold">{nextChapter ? `La ruta continúa · Capítulo ${nextChapterNumber}` : 'Final del recorrido actual'}</p><h2 className="mt-1 text-xl font-black">{canContinue ? nextChapter?.title : nextChapter ? 'La siguiente etapa sigue cerrada' : 'Nuevas rutas en preparación'}</h2><p className="mt-1 text-xs font-semibold leading-relaxed text-white/70">{canContinue ? 'Terminaste esta campaña: cruza el portal y sigue desde la próxima parada.' : nextChapter ? 'Completa esta campaña para abrir el siguiente tramo del mismo recorrido.' : 'Cuando haya una nueva campaña, aparecerá conectada al final de esta ruta.'}</p></div>
+            <div className="min-w-0 flex-1"><p className="text-xs font-black uppercase tracking-[0.18em] text-gold">{nextChapter ? `La ruta continúa · Capítulo ${nextChapterNumber}` : 'Final del recorrido actual'}</p><h2 className="mt-1 text-xl font-black">{canContinue ? nextChapter?.title : nextChapter ? 'La siguiente etapa sigue cerrada' : 'Nuevas rutas en preparación'}</h2><p className="mt-1 text-xs font-semibold leading-relaxed text-white/70">{canContinue ? 'Terminaste esta campaña: cruzá el portal y seguí desde la próxima parada.' : nextChapter ? 'Completá esta campaña para abrir el siguiente tramo del mismo recorrido.' : 'Cuando haya una nueva campaña, aparecerá conectada al final de esta ruta.'}</p></div>
             {canContinue && <Button onClick={() => nextChapter && onNextChapter(nextChapter)} className="h-10 shrink-0 rounded-xl bg-gold px-4 font-black text-ink hover:bg-gold">Continuar <ChevronRight className="ml-1 h-4 w-4" /></Button>}
         </div>
     </section>;

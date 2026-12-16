@@ -241,7 +241,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       <div className="mx-auto max-w-[92rem] p-4 md:p-5">
         
         {/* Header Hero */}
-        <PageHeader title={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'} subtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explora lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'} className="mb-5" />
+        <PageHeader title={language === 'es' ? 'Cartelera Cultural' : 'Cultural Billboard'} subtitle={language === 'es' ? 'Cali vibra con cultura todos los días. Explorá lo que está ocurriendo hoy, lo que se viene o ese plan perfecto a tu medida.' : 'Cali pulses with culture every day. Explore what is happening today, what is coming, or the perfect plan for you.'} className="mb-5" />
 
         <div className="flex flex-col gap-5 lg:flex-row">
           
@@ -361,12 +361,12 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
                   {noFilters && !hasUpcoming ? (
                     <>
                       <p className="font-semibold text-lg text-foreground">La agenda de esta semana se está preparando</p>
-                      <p className="text-sm">Mientras tanto, explora los sitios del mapa, las rutas y las historias de Aprende: nunca se vencen.</p>
+                      <p className="text-sm">Mientras tanto, explorá los sitios del mapa, las rutas y las historias de Aprender: nunca se vencen.</p>
                     </>
                   ) : (
                     <>
                       <p className="font-semibold text-lg text-foreground">No hay eventos para esta selección</p>
-                      <p className="text-sm">Intenta cambiando las fechas o categorías para descubrir más planes.</p>
+                      <p className="text-sm">Intentá cambiando las fechas o categorías para descubrir más planes.</p>
                     </>
                   )}
                 </div>

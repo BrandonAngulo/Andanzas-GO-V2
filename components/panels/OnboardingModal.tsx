@@ -147,8 +147,8 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
 
                         <div className="mt-4 grid gap-3 sm:grid-cols-3">
                             {[
-                                { icon: Map, title: language === 'es' ? 'Explora' : 'Explore', text: language === 'es' ? 'Rutas y lugares con identidad.' : 'Routes and places with identity.' },
-                                { icon: Compass, title: language === 'es' ? 'Descubre' : 'Discover', text: language === 'es' ? 'Historias y saberes inesperados.' : 'Unexpected stories and knowledge.' },
+                                { icon: Map, title: language === 'es' ? 'Explorá' : 'Explore', text: language === 'es' ? 'Rutas y lugares con identidad.' : 'Routes and places with identity.' },
+                                { icon: Compass, title: language === 'es' ? 'Descubrí' : 'Discover', text: language === 'es' ? 'Historias y saberes inesperados.' : 'Unexpected stories and knowledge.' },
                                 { icon: Heart, title: language === 'es' ? 'Hazlo tuyo' : 'Make it yours', text: language === 'es' ? 'Recomendaciones según tus gustos.' : 'Recommendations based on your interests.' },
                             ].map(({ icon: Icon, title, text }) => (
                                 <div key={title} className="rounded-2xl border bg-card/90 p-3.5 shadow-sm">
@@ -161,7 +161,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
 
                         <p className="mt-4 text-center text-sm font-medium text-muted-foreground">
                             {language === 'es'
-                                ? 'Cuéntanos un poco de ti para personalizar tus próximas andanzas.'
+                                ? 'Contanos un poco de vos para personalizar tus próximas andanzas.'
                                 : 'Tell us a little about yourself so we can personalize your next adventures.'}
                         </p>
                     </div>
@@ -183,16 +183,16 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                             {isLocal ? (
                                 <>
                                     <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Redescubre tu ciudad con ojos de turista: siempre hay algo nuevo en la esquina de siempre.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Cuida el espacio público, la ciudad es la casa de todos.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Cuidá el espacio público, la ciudad es la casa de todos.</p></div>
                                     <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Camina alerta pero con curiosidad, sin dar papaya pero sin miedo a explorar.</p></div>
                                     <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Apoya el comercio y arte local en tus andanzas.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Comparte tus rutas favoritas con otros andantes.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Compartí tus rutas favoritas con otros andantes.</p></div>
                                 </>
                             ) : (
                                 <>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Pregunta a los locales si tienes dudas, ¡la hospitalidad es nuestro fuerte!</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Mantén tus pertenencias a la vista en zonas concurridas.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Prueba la gastronomía típica en lugares recomendados.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Preguntale a los locales si tenés dudas, ¡la hospitalidad es nuestro fuerte!</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Mantené tus pertenencias a la vista en zonas concurridas.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Probá la gastronomía típica en lugares recomendados.</p></div>
                                     <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Respeta las dinámicas de los barrios y pide permiso para tomar fotos a personas.</p></div>
                                     <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Lleva zapatos cómodos, protector solar y agua para tus recorridos.</p></div>
                                 </>
@@ -205,7 +205,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="text-center space-y-2 mb-6">
                             <h3 className="text-lg font-medium">{language === 'es' ? '¿Qué te apasiona?' : 'What are you passionate about?'}</h3>
-                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Selecciona tus temas favoritos para recomendarte lo mejor.' : 'Select your favorite topics for better recommendations.'}</p>
+                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Seleccioná tus temas favoritos para recomendarte lo mejor.' : 'Select your favorite topics for better recommendations.'}</p>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                             {INTERESTS.map(({ id, label, label_en, icon: Icon }) => {
@@ -276,7 +276,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-lg font-medium">{language === 'es' ? '¿Tienes alguna necesidad especial?' : 'Do you have any special needs?'}</h3>
+                            <h3 className="text-lg font-medium">{language === 'es' ? '¿Tenés alguna necesidad especial?' : 'Do you have any special needs?'}</h3>
                             <p className="text-sm text-muted-foreground">{language === 'es' ? 'Queremos que Andanzas GO sea accesible para todos.' : 'We want Andanzas GO to be accessible to everyone.'}</p>
                         </div>
                         <div className="space-y-2">

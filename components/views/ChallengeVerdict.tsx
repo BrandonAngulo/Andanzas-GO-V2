@@ -56,7 +56,7 @@ export const ChallengeVerdict: React.FC<{ challengeId: string; onClose: () => vo
     const questionCount = challenge.ruleset?.question_count ?? 10;
 
     const handleInvite = async () => {
-        const text = '¡Terminé un duelo en Andanzas GO! Únete y explora nuestra cultura mientras juegas.';
+        const text = '¡Terminé un duelo en Andanzas GO! Unite y explorá nuestra cultura mientras jugás.';
         try {
             if (navigator.share) await navigator.share({ title: 'Andanzas GO', text, url: window.location.origin });
             else {

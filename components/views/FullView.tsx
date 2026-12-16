@@ -398,7 +398,7 @@ const RouteDetail: React.FC<{ data: Ruta, goToPlaceInMap: (placeName: string) =>
                         {t('route.continue') || (language === 'es' ? "Continuar Ruta" : "Continue Route")}
                     </Button>
                     <Button size="lg" variant="outline" className="text-destructive border-destructive hover:bg-destructive/10" onClick={() => {
-                        toast(language === 'es' ? '¿Seguro quieres salir de la ruta?' : 'Are you sure you want to exit the route?', {
+                        toast(language === 'es' ? '¿Seguro querés salir de la ruta?' : 'Are you sure you want to exit the route?', {
                             action: {
                                 label: language === 'es' ? 'Salir' : 'Exit',
                                 onClick: () => onCompleteRoute(data.id)

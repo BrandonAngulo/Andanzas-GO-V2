@@ -29,7 +29,7 @@ const GROUP_TITLES: Record<BadgeGroup, { title: string; description: string }> =
   },
   knowledge: {
     title: 'Cultura y lenguaje',
-    description: 'Reconocen lo que aprendes y descubres sobre los territorios.',
+    description: 'Reconocen lo que aprendés y descubrís sobre los territorios.',
   },
   special: {
     title: 'Logros especiales',
@@ -67,7 +67,7 @@ export default function InsigniasModal({
       <DetailPane open={open} onClose={() => onOpenChange(false)} title="Tus insignias">
         <div className="shrink-0 border-b px-4 py-4 md:px-6">
           <p className="text-label text-muted-foreground">
-            Cada insignia está vinculada a una acción real. Consulta el objetivo, sigue tu avance y conserva los símbolos de las rutas que completas.
+            Cada insignia está vinculada a una acción real. Consultá el objetivo, seguí tu avance y conservá los símbolos de las rutas que completás.
           </p>
           <div className="mt-3 max-w-xl">
             <div className="mb-1.5 flex justify-between text-caption font-semibold">

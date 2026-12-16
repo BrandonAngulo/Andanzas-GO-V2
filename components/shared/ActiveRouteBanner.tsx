@@ -166,7 +166,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
 
           const errorMsg =
             language === 'es'
-              ? `Estás a ${distanceStr} de distancia. Debes estar a menos de ${requiredRadius}m para registrar tu visita.`
+              ? `Estás a ${distanceStr} de distancia. Debés estar a menos de ${requiredRadius}m para registrar tu visita.`
               : `You are ${distanceStr} away. You must be within ${requiredRadius}m to register your visit.`;
 
           setGpsError(errorMsg);
@@ -180,7 +180,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
         setCheckingLocation(false);
         const errorMsg =
           language === 'es'
-            ? 'No pudimos obtener tu ubicación. Por favor activa el GPS o usa la validación manual.'
+            ? 'No pudimos obtener tu ubicación. Por favor activá el GPS o usá la validación manual.'
             : 'Could not obtain location. Please enable GPS or use manual validation.';
         setGpsError(errorMsg);
         if (challenge?.allow_manual_trivia) {
@@ -482,7 +482,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
           </div>
 
           <p className="mt-2 text-center text-[10px] font-semibold text-muted-foreground md:hidden">
-            {language === 'es' ? 'Orden sugerido · puedes elegir cualquier parada' : 'Suggested order · choose any stop'}
+            {language === 'es' ? 'Orden sugerido · podés elegir cualquier parada' : 'Suggested order · choose any stop'}
           </p>
 
           <div className="mt-2 grid grid-cols-2 gap-2 md:mt-3">
@@ -529,11 +529,11 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
               <div className="rounded-2xl border border-border/40 bg-muted/30 p-3.5">
                 <div className="mb-2">
                   <h5 className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-                    {language === 'es' ? 'Elige tu próxima parada' : 'Choose your next stop'}
+                    {language === 'es' ? 'Elegí tu próxima parada' : 'Choose your next stop'}
                   </h5>
                   <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
                     {language === 'es'
-                      ? 'El orden numerado es una recomendación. Puedes visitar las paradas como te resulte más conveniente.'
+                      ? 'El orden numerado es una recomendación. Podés visitar las paradas como te resulte más conveniente.'
                       : 'The numbered order is a recommendation. Visit the stops in whichever order works best for you.'}
                   </p>
                 </div>
@@ -726,7 +726,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                         ) : (
                           <div className="space-y-3 pt-2 border-t border-dashed">
                             <div className="bg-orange-500/10 border border-orange-500/20 p-2.5 rounded-lg text-xs text-orange-600 font-medium">
-                              <strong>Modo Manual:</strong> Responde esta pregunta de observación para validar tu visita.
+                              <strong>Modo Manual:</strong> Respondé esta pregunta de observación para validar tu visita.
                             </div>
                             {challenge.manual_trivia_data && (
                               <div className="space-y-2">

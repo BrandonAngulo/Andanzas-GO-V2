@@ -65,7 +65,7 @@ export const ChallengeLobby: React.FC<{ challengeId: string; onClose: () => void
                 <div className="rounded-3xl border bg-card p-6 text-center">
                     <Trophy className="mx-auto mb-4 h-12 w-12 text-warm" aria-hidden="true" />
                     <h1 className="mb-2 text-title">Este reto ya terminó</h1>
-                    <p className="mb-6 text-label text-muted-foreground">Alguien ya completó este reto. ¡Inicia uno nuevo tú mismo!</p>
+                    <p className="mb-6 text-label text-muted-foreground">Alguien ya completó este reto. ¡Iniciá uno nuevo vos mismo!</p>
                     <Button onClick={() => window.location.hash = `#/challenge/${challenge.id}/verdict`} className="mb-3 w-full">Ver resultados</Button>
                     <Button variant="outline" onClick={onClose} className="w-full">Volver al inicio</Button>
                 </div>

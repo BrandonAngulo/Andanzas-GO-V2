@@ -38,7 +38,7 @@ export const ClassicModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
         ? Math.round((summary.total_correct / summary.total_answered) * 100)
         : 0;
 
-    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Partida clásica" subtitle="Revisa tu recorrido y comienza cuando estés listo." onClose={onClose}>
+    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Partida clásica" subtitle="Revisá tu recorrido y comenzá cuando estés listo." onClose={onClose}>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
             <div className="space-y-3">
                 <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#063f46] via-[#08705d] to-[#17a875] px-5 py-5 text-white shadow-xl sm:px-7 sm:py-6">
@@ -56,15 +56,15 @@ export const ClassicModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
                 <section className="grid grid-cols-3 gap-2">
                     <Rule icon={<Target />} value={String(perRound)} label="preguntas" />
                     <Rule icon={<Brain />} value={questionCount ? questionCount.toLocaleString('es-CO') : '—'} label="en el banco" />
-                    <Rule icon={<RotateCcw />} value="Siempre" label="puedes repetir" />
+                    <Rule icon={<RotateCcw />} value="Siempre" label="podés repetir" />
                 </section>
 
                 <section className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Así se juega</p><h3 className="text-sm font-black">Reglas claras antes de empezar</h3></div><HelpCircle className="h-5 w-5 text-emerald-600" /></div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                        <Copy title="Avanza a tu ritmo" body="Cada pregunta usa su propio tiempo. La ronda no tiene un reloj global." />
-                        <Copy title="Suma por acertar" body="Los aciertos, la rapidez y las rachas construyen tu puntaje final." />
-                        <Copy title="Aprende al responder" body="Después de cada respuesta puedes revisar la explicación disponible." />
+                        <Copy title="Avanzá a tu ritmo" body="Cada pregunta usa su propio tiempo. La ronda no tiene un reloj global." />
+                        <Copy title="Sumá por acertar" body="Los aciertos, la rapidez y las rachas construyen tu puntaje final." />
+                        <Copy title="Aprendé al responder" body="Después de cada respuesta podés revisar la explicación disponible." />
                     </div>
                 </section>
             </div>

@@ -122,7 +122,7 @@ export function WordOfTheDayCard({ onOpen }: WordOfTheDayCardProps): JSX.Element
         </Button>
       </div>
       {!user && (
-        <p className="relative mt-3 text-caption text-ink-foreground/75">La palabra es pública. Inicia sesión para ganar puntos y mantener tu racha.</p>
+        <p className="relative mt-3 text-caption text-ink-foreground/75">La palabra es pública. Iniciá sesión para ganar puntos y mantener tu racha.</p>
       )}
     </div>
   );

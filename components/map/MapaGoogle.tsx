@@ -526,7 +526,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
                 setLocating(false);
                 let msg = 'No se pudo obtener la ubicación.';
                 if (error.code === 1) msg = 'Permiso de ubicación denegado. Actívalo en tu navegador.';
-                if (error.code === 2) msg = 'Ubicación no disponible. Verifica tu GPS.';
+                if (error.code === 2) msg = 'Ubicación no disponible. Verificá tu GPS.';
                 if (error.code === 3) msg = 'Tiempo de espera agotado.';
                 toast.error(msg);
             },
@@ -751,7 +751,7 @@ export default function MapaGoogle(props: MapaGoogleProps) {
                     <AlertTriangle className="mx-auto h-10 w-10 text-warning" aria-hidden="true" />
                     <h3 className="text-heading">El mapa no está disponible por ahora</h3>
                     <p className="mx-auto max-w-sm text-center text-label text-muted-foreground">
-                        Puedes seguir descubriendo Cali en Descubrir y Rutas mientras lo restablecemos.
+                        Podés seguir descubriendo Cali en Descubrir y Rutas mientras lo restablecemos.
                     </p>
                     {import.meta.env.DEV && (
                         <p className="mx-auto max-w-sm text-center text-caption text-muted-foreground">

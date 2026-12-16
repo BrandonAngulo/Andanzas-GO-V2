@@ -53,10 +53,10 @@ export const RewardUnlockModal: React.FC<RewardUnlockModalProps> = ({
                     <div className="bg-accent p-4 rounded-xl text-sm text-left mt-6">
                         <p className="font-semibold mb-2">¿Cómo seguir ganando?</p>
                         <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                            <li>Guarda rutas en "Por Andar"</li>
+                            <li>Guardá rutas en "Por Andar"</li>
                             <li>Deja reseñas en tus sitios favoritos</li>
-                            <li>Completa rutas y desafíos</li>
-                            <li>Gana puntos para subir de nivel</li>
+                            <li>Completá rutas y desafíos</li>
+                            <li>Ganá puntos para subir de nivel</li>
                         </ul>
                     </div>
                 </div>

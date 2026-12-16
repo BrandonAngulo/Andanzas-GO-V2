@@ -894,7 +894,7 @@ export default function App() {
                       m.includes('NOT_READY') ? 'El retador aún no ha terminado su partida.' :
                       m.includes('EXPIRED') ? 'Este reto ya venció.' :
                       m.includes('ALREADY_TAKEN') ? 'Otra persona ya está jugando este reto.' :
-                      m.includes('IS_CHALLENGER') ? 'No puedes jugar tu propio reto.' :
+                      m.includes('IS_CHALLENGER') ? 'No podés jugar tu propio reto.' :
                       'No se pudo abrir el reto.'
                     );
                   })

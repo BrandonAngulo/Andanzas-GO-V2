@@ -62,7 +62,7 @@ export const TimedModeHub: React.FC<Props> = ({ game, modifier, onClose, onPlay 
     return <ModeLobbyShell
         eyebrow="TRIVIA GO · Antesala de modo"
         title="Contrarreloj"
-        subtitle="Conoce el ritmo y las reglas antes de que empiece el tiempo."
+        subtitle="Conocé el ritmo y las reglas antes de que empiece el tiempo."
         onClose={onClose}
     >
         <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#063b5b] via-[#0879a5] to-[#19b8c8] p-5 text-white shadow-xl sm:p-7">
@@ -71,7 +71,7 @@ export const TimedModeHub: React.FC<Props> = ({ game, modifier, onClose, onPlay 
                 <div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-emerald-950"><Zap className="h-3 w-3 fill-current" /> Velocidad y precisión</span>
                     <h2 className="mt-3 text-3xl font-black sm:text-5xl">Dos minutos.<br />Un solo intento.</h2>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Responde rápido, sostén la racha y evita el primer error. El reloj no se detiene entre preguntas.</p>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Respondé rápido, sostené la racha y evitá el primer error. El reloj no se detiene entre preguntas.</p>
                 </div>
                 <div className="relative mx-auto flex h-48 w-48 items-center justify-center rounded-full border-[10px] border-white/15 bg-black/15 shadow-2xl backdrop-blur sm:h-56 sm:w-56">
                     <div className="absolute inset-3 rounded-full border border-emerald-200/30" />
@@ -85,14 +85,14 @@ export const TimedModeHub: React.FC<Props> = ({ game, modifier, onClose, onPlay 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
             <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm sm:p-5">
                 <p className="text-[9px] font-black uppercase tracking-[0.16em] text-emerald-700">Reglas de la ronda</p>
-                <h3 className="mt-1 text-xl font-black">Lo que debes saber</h3>
+                <h3 className="mt-1 text-xl font-black">Lo que debés saber</h3>
                 <div className="mt-4 grid gap-2 sm:grid-cols-3">
                     <Rule icon={<Timer />} value="2 min" label="tiempo total" />
                     <Rule icon={<Gauge />} value="15" label="preguntas máximo" />
                     <Rule icon={<ShieldAlert />} value="1 error" label="finaliza la ronda" />
                 </div>
                 <div className="mt-4 rounded-xl bg-emerald-50 p-3">
-                    <div className="flex gap-2"><Sparkles className="h-4 w-4 shrink-0 text-emerald-600" /><div><p className="text-[9px] font-black uppercase tracking-wide text-emerald-700">Consejo de Andi</p><p className="mt-0.5 text-xs leading-relaxed text-slate-600">Lee primero la pregunta y después busca la opción. La velocidad ayuda, pero acertar te mantiene en carrera.</p></div></div>
+                    <div className="flex gap-2"><Sparkles className="h-4 w-4 shrink-0 text-emerald-600" /><div><p className="text-[9px] font-black uppercase tracking-wide text-emerald-700">Consejo de Andi</p><p className="mt-0.5 text-xs leading-relaxed text-slate-600">Leé primero la pregunta y después buscá la opción. La velocidad ayuda, pero acertar te mantiene en carrera.</p></div></div>
                 </div>
             </section>
 
@@ -111,7 +111,7 @@ export const TimedModeHub: React.FC<Props> = ({ game, modifier, onClose, onPlay 
                     </div>
                 ) : (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                        <div className="flex gap-3"><span className="rounded-xl bg-emerald-500 p-2 text-white"><CheckCircle2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Esta semana</p><InfoButton title="Reglas normales" body="En algunas semanas aparecerá aquí una regla temporal con un efecto distinto. Hoy puedes jugar Contrarreloj tal como lo conoces." /></div><h3 className="font-black text-emerald-950">Juegas con las reglas normales</h3><p className="mt-1 text-[11px] text-emerald-900/70">Dos minutos, hasta 15 preguntas y la ronda termina al primer error.</p></div></div>
+                        <div className="flex gap-3"><span className="rounded-xl bg-emerald-500 p-2 text-white"><CheckCircle2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Esta semana</p><InfoButton title="Reglas normales" body="En algunas semanas aparecerá aquí una regla temporal con un efecto distinto. Hoy podés jugar Contrarreloj tal como lo conocés." /></div><h3 className="font-black text-emerald-950">Jugás con las reglas normales</h3><p className="mt-1 text-[11px] text-emerald-900/70">Dos minutos, hasta 15 preguntas y la ronda termina al primer error.</p></div></div>
                     </div>
                 )}
 
@@ -126,14 +126,14 @@ export const TimedModeHub: React.FC<Props> = ({ game, modifier, onClose, onPlay 
                 </section>
 
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[9px] font-black uppercase tracking-wide text-emerald-800">Tus recursos de TRIVIA GO</p><h3 className="text-sm font-black text-emerald-950">Lo que tienes y para qué sirve</h3></div>{loadingEconomy ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Sparkles className="h-5 w-5 text-emerald-600" />}</div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[9px] font-black uppercase tracking-wide text-emerald-800">Tus recursos de TRIVIA GO</p><h3 className="text-sm font-black text-emerald-950">Lo que tenés y para qué sirve</h3></div>{loadingEconomy ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Sparkles className="h-5 w-5 text-emerald-600" />}</div>
                     <div className="mt-3 grid grid-cols-3 gap-2">
-                        <ResourceChip icon={<Coins />} value={loadingEconomy ? '…' : economy ? String(economy.coins) : '—'} label="Monedas" title="Monedas" body="Las ganas al terminar partidas según tu puntaje. Puedes usarlas para recuperar vidas en los modos que las necesitan." color="amber" />
+                        <ResourceChip icon={<Coins />} value={loadingEconomy ? '…' : economy ? String(economy.coins) : '—'} label="Monedas" title="Monedas" body="Las ganás al terminar partidas según tu puntaje. Podés usarlas para recuperar vidas en los modos que las necesitan." color="amber" />
                         <ResourceChip icon={<Gem />} value={loadingEconomy ? '…' : economy ? String(economy.gems) : '—'} label="Gemas" title="Gemas" body="Pueden aparecer como premio al finalizar; una buena precisión aumenta la posibilidad. Sirven para recuperar vidas y beneficios especiales." color="cyan" />
                         <ResourceChip icon={<Heart />} value={loadingEconomy ? '…' : economy ? `${economy.lives}/${economy.max_lives}` : '—'} label="Vidas" title="Vidas" body={`Se usan en modos con riesgo y se recuperan automáticamente${economy ? ` cada ${Math.round(economy.life_recharge_minutes / 60)} horas` : ''}. Contrarreloj no descuenta vidas al comenzar.`} color="rose" />
                     </div>
-                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-800/75">Jugar Contrarreloj no descuenta monedas, gemas ni vidas. Toca cada recurso para conocerlo.</p>
-                    {!loadingEconomy && !economy && <p className="mt-1 text-center text-[9px] text-slate-500">Inicia sesión para consultar tus saldos y recibir las recompensas de la partida.</p>}
+                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-800/75">Jugar Contrarreloj no descuenta monedas, gemas ni vidas. Tocá cada recurso para conocerlo.</p>
+                    {!loadingEconomy && !economy && <p className="mt-1 text-center text-[9px] text-slate-500">Iniciá sesión para consultar tus saldos y recibir las recompensas de la partida.</p>}
                 </section>
 
                 <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-500 font-black text-white shadow-lg hover:from-emerald-400 hover:to-emerald-400">Iniciar Contrarreloj <Play className="ml-2 h-4 w-4 fill-current" /></Button>

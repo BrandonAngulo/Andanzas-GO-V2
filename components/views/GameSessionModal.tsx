@@ -72,10 +72,10 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
         setPurchasingOffer(offerKey);
         try {
             const updated = await purchaseLives(offerKey);
-            toast.success(`¡Listo! Ahora tienes ${updated.lives} vidas.`);
+            toast.success(`¡Listo! Ahora tenés ${updated.lives} vidas.`);
         } catch (error: any) {
             const message = String(error?.message || '');
-            toast.error(message.includes('INSUFFICIENT') ? 'No tienes saldo suficiente para esta compra.' : 'No fue posible comprar las vidas.');
+            toast.error(message.includes('INSUFFICIENT') ? 'No tenés saldo suficiente para esta compra.' : 'No fue posible comprar las vidas.');
         } finally {
             setPurchasingOffer(null);
         }
@@ -549,7 +549,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                         <div className="absolute left-3 top-4 rounded-2xl border border-white/10 bg-black/15 px-3 py-2 text-[9px] font-bold leading-relaxed text-white/70">Andi está pensando<br /><strong className="text-amber-200">¿Cuál elegirías?</strong></div>
                                         <motion.img
                                             src={QUESTION_ANDI_IMAGE}
-                                            alt="Andi piensa mientras eliges una respuesta"
+                                            alt="Andi piensa mientras elegís una respuesta"
                                             className="h-56 w-56 max-w-none translate-y-5 object-contain drop-shadow-[0_15px_24px_rgba(0,0,0,0.38)]"
                                             animate={mascotState === 'correct' ? { y: [0, -10, 0], rotate: [0, -2, 2, 0] } : mascotState === 'wrong' ? { x: [0, -5, 5, -3, 3, 0] } : { y: [0, -4, 0] }}
                                             transition={mascotState === 'idle' ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.55 }}
@@ -557,7 +557,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                     </aside> : null}
 
                                     <div className="min-w-0 p-3 sm:p-5 lg:p-6">
-                                        {triviaGo ? <div className="mb-2 flex items-center gap-2 lg:hidden"><img src={QUESTION_ANDI_IMAGE} alt="" aria-hidden="true" className="h-11 w-11 object-contain drop-shadow-lg" /><span className="rounded-2xl rounded-bl-sm bg-white/[0.08] px-3 py-2 text-[9px] font-semibold text-white/70">Piensa con calma y elige tu mejor respuesta.</span></div> : null}
+                                        {triviaGo ? <div className="mb-2 flex items-center gap-2 lg:hidden"><img src={QUESTION_ANDI_IMAGE} alt="" aria-hidden="true" className="h-11 w-11 object-contain drop-shadow-lg" /><span className="rounded-2xl rounded-bl-sm bg-white/[0.08] px-3 py-2 text-[9px] font-semibold text-white/70">Pensá con calma y elegí tu mejor respuesta.</span></div> : null}
                                         <h2 className="mx-auto max-w-4xl text-center text-xl font-black leading-tight text-white sm:text-2xl lg:text-3xl">
                                             {currentQuestion?.question_text}
                                         </h2>

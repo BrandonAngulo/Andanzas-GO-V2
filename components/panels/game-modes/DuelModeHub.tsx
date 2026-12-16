@@ -57,7 +57,7 @@ export const DuelModeHub: React.FC<Props> = ({ game, onClose, onStart }) => {
     return <ModeLobbyShell
         eyebrow="TRIVIA GO · Antesala de modo"
         title="Duelo"
-        subtitle="Conoce las reglas, revisa tu marcador y crea el reto cuando estés listo."
+        subtitle="Conocé las reglas, revisá tu marcador y creá el reto cuando estés listo."
         onClose={onClose}
     >
         <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#31105e] via-[#6d28d9] to-[#db2777] p-5 text-white shadow-xl sm:p-7">
@@ -66,10 +66,10 @@ export const DuelModeHub: React.FC<Props> = ({ game, onClose, onStart }) => {
                 <div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-emerald-950"><Sparkles className="h-3 w-3" /> Mismo reto para ambos</span>
                     <h2 className="mt-3 text-3xl font-black sm:text-5xl">Juega primero.<br />Reta después.</h2>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Responde un conjunto único de diez preguntas y comparte el enlace. Tu rival recibirá exactamente el mismo recorrido.</p>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">Respondé un conjunto único de diez preguntas y compartí el enlace. Tu rival recibirá exactamente el mismo recorrido.</p>
                 </div>
                 <div className="relative mx-auto h-44 w-72 sm:h-52 sm:w-80">
-                    <div className="absolute left-0 top-2 flex h-32 w-32 items-center justify-center rounded-full border-8 border-white/15 bg-white/10 shadow-2xl backdrop-blur sm:h-40 sm:w-40"><UserRound className="h-14 w-14 text-emerald-100 sm:h-16 sm:w-16" /><span className="absolute bottom-4 rounded-full bg-emerald-950/70 px-3 py-1 text-[8px] font-black uppercase tracking-wider">Tú</span></div>
+                    <div className="absolute left-0 top-2 flex h-32 w-32 items-center justify-center rounded-full border-8 border-white/15 bg-white/10 shadow-2xl backdrop-blur sm:h-40 sm:w-40"><UserRound className="h-14 w-14 text-emerald-100 sm:h-16 sm:w-16" /><span className="absolute bottom-4 rounded-full bg-emerald-950/70 px-3 py-1 text-[8px] font-black uppercase tracking-wider">Vos</span></div>
                     <div className="absolute right-0 top-2 flex h-32 w-32 items-center justify-center rounded-full border-8 border-white/15 bg-white/10 shadow-2xl backdrop-blur sm:h-40 sm:w-40"><UserRound className="h-14 w-14 text-rose-100 sm:h-16 sm:w-16" /><span className="absolute bottom-4 rounded-full bg-rose-950/70 px-3 py-1 text-[8px] font-black uppercase tracking-wider">Tu rival</span></div>
                     <span className="absolute left-1/2 top-[4.2rem] z-10 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-amber-300 text-emerald-950 shadow-lg ring-4 ring-emerald-800"><Swords className="h-5 w-5" /></span>
                 </div>
@@ -81,10 +81,10 @@ export const DuelModeHub: React.FC<Props> = ({ game, onClose, onStart }) => {
                 <p className="text-[9px] font-black uppercase tracking-[0.16em] text-emerald-700">Así funciona</p>
                 <h3 className="mt-1 text-xl font-black">Un duelo justo, en cuatro pasos</h3>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    <Step number="1" icon={<Play />} title="Juega tu ronda" body="Responde 10 preguntas antes de que termine el reloj." />
-                    <Step number="2" icon={<Share2 />} title="Comparte el enlace" body="El reto queda disponible durante 7 días para un rival." />
+                    <Step number="1" icon={<Play />} title="Jugá tu ronda" body="Respondé 10 preguntas antes de que termine el reloj." />
+                    <Step number="2" icon={<Share2 />} title="Compartí el enlace" body="El reto queda disponible durante 7 días para un rival." />
                     <Step number="3" icon={<UsersRound />} title="Mismas preguntas" body="Tu rival recibe el mismo conjunto, sin ver tus respuestas." />
-                    <Step number="4" icon={<Trophy />} title="Descubre el resultado" body="Primero cuentan los aciertos; después el puntaje y el tiempo." />
+                    <Step number="4" icon={<Trophy />} title="Descubrí el resultado" body="Primero cuentan los aciertos; después el puntaje y el tiempo." />
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                     <Rule icon={<Target />} value="10" label="preguntas" />

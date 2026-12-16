@@ -183,7 +183,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
 
                     {(selectedEntry.site_ids?.length) && onOpenSite && (
                         <section className="mt-8 rounded-2xl border bg-accent p-7 text-center">
-                            <h4 className="mb-2 text-heading">Vívelo tú mismo</h4>
+                            <h4 className="mb-2 text-heading">Vivilo vos mismo</h4>
                             <p className="mx-auto mb-5 max-w-md text-body text-muted-foreground">
                                 {selectedEntry.cta || "Esta historia cobra vida en uno de nuestros sitios recomendados."}
                             </p>

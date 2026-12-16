@@ -48,7 +48,7 @@ const DEFAULT_TITLES = {
   default: 'Andi te acompaña',
   tip: 'Una pista de Andi',
   warning: 'Andi te avisa',
-  celebration: '¡Andi celebra contigo!',
+  celebration: '¡Andi celebra con vos!',
 } as const;
 
 export function AndiGuia({

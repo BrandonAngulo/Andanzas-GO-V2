@@ -12,7 +12,7 @@ const es = {
     edit: "Editar",
     cancel: "Cancelar",
     send: "Enviar",
-    shareText: "¡Descubre Cali con Andanzas GO! Una app para explorar la cultura de la ciudad.",
+    shareText: "¡Descubrí Cali con Andanzas GO! Una app para explorar la cultura de la ciudad.",
     shareNotSupported: "La función de compartir no es compatible con tu navegador.",
     termsOfService: "Términos de Servicio",
     privacyPolicy: "Política de Privacidad",
@@ -67,15 +67,15 @@ const es = {
             title: "El mapa vivo",
             body: [
                 "Es un mapa interactivo de los sitios culturales de Cali: museos, teatros, murales, iglesias, bibliotecas y más.",
-                "Usa los filtros para acotar por categoría, valoración o accesibilidad, y toca un pin para ver los detalles del lugar.",
-                "Con el botón «Vivir / Crear Ruta» puedes armar tu propio recorrido o seguir una ruta guiada paso a paso."
+                "Usá los filtros para acotar por categoría, valoración o accesibilidad, y tocá un pin para ver los detalles del lugar.",
+                "Con el botón «Vivir / Crear Ruta» podés armar tu propio recorrido o seguir una ruta guiada paso a paso."
             ]
         },
         favoritos: {
             title: "Tus favoritos",
             body: [
                 "Aquí se guardan los sitios que marcaste con el corazón.",
-                "Úsalos como tu lista personal para volver rápido o armar una ruta a tu medida."
+                "Usalos como tu lista personal para volver rápido o armar una ruta a tu medida."
             ]
         },
         reseñas: {
@@ -102,15 +102,15 @@ const es = {
             title: "Diccionario de jergas y culturas",
             body: [
                 "Un glosario del habla y la cultura, organizado en capítulos por territorio.",
-                "El primer capítulo es la caleñidad; elige un capítulo para explorar sus palabras.",
-                "Toca cualquier palabra resaltada en la app para conocer su significado."
+                "El primer capítulo es la caleñidad; elegí un capítulo para explorar sus palabras.",
+                "Tocá cualquier palabra resaltada en la app para conocer su significado."
             ]
         },
         perfil: {
             title: "Tu perfil",
             body: [
                 "Tu cuaderno de andanzas: nivel, puntos, insignias, sellos, rutas y aportes.",
-                "Completa tu perfil para guardar rutas, ganar recompensas y personalizar tu experiencia."
+                "Completá tu perfil para guardar rutas, ganar recompensas y personalizar tu experiencia."
             ]
         }
     },
@@ -118,17 +118,17 @@ const es = {
     // Explicación del sistema de puntos/economía en el perfil
     economyHelp: {
         title: "Tu progreso en Andanzas",
-        intro: "Cada cosa que haces en la app suma. Así funciona tu progreso:",
+        intro: "Cada cosa que hacés en la app suma. Así funciona tu progreso:",
         levelTitle: "Nivel y XP",
-        levelBody: "Ganas experiencia (XP) con tu actividad y subes de nivel, desde «Explorador Novato» hasta «Leyenda de Cali». Tu nivel se muestra junto a tu avatar.",
+        levelBody: "Ganás experiencia (XP) con tu actividad y subís de nivel, desde «Explorador Novato» hasta «Leyenda de Cali». Tu nivel se muestra junto a tu avatar.",
         pointsTitle: "Puntos Andanzas",
         pointsBody: "Son tu puntaje principal como explorador y reflejan todo lo que has recorrido y aportado.",
         coinsTitle: "Monedas y Gemas",
-        coinsBody: "Son recompensas que acumulas con tu actividad en la app.",
+        coinsBody: "Son recompensas que acumulás con tu actividad en la app.",
         earnTitle: "Cómo ganar puntos y recompensas",
         earn: [
             "Completar rutas guiadas",
-            "Dejar reseñas en los sitios que visitas",
+            "Dejar reseñas en los sitios que visitás",
             "Jugar trivias y retos en la Zona de Juegos",
             "Asistir a eventos culturales",
             "Guardar sitios en favoritos",
@@ -232,7 +232,7 @@ const es = {
         recommendedRoute: "🧭 Recomendado: <b>Ruta del Arte Moderno</b> hoy 4:00 pm cerca de ti.",
         eventSuggestion: "💃 Evento: <b>Clase abierta de Salsa</b> a 800 m · 6:30 pm.",
         ticketSuggestion: "🎟️ Sugerencia: Compra tus entradas del <b>Ciclo Latino</b> con descuento.",
-        activateAi: "Activa IA para ver recomendaciones personalizadas.",
+        activateAi: "Activá IA para ver recomendaciones personalizadas.",
         visits: "visits"
     },
 
@@ -267,8 +267,8 @@ const es = {
 
     // Favorites Panel
     favorites: {
-        emptyTitle: "Aún no tienes favoritos.",
-        emptyDescription: "Guarda lugares desde el mapa o eventos.",
+        emptyTitle: "Aún no tenés favoritos.",
+        emptyDescription: "Guardá lugares desde el mapa o eventos.",
         removeAria: "Eliminar de favoritos",
     },
 
@@ -283,13 +283,13 @@ const es = {
         suggestedRoutes: "Rutas sugeridas",
         myRoutes: "Mis rutas",
         createOwnRoute: "Crear ruta propia",
-        emptyMyRoutes: "Aún no tienes rutas creadas. ¡Crea una en la pestaña 'Crear ruta propia'!",
+        emptyMyRoutes: "Aún no tenés rutas creadas. ¡Creá una en la pestaña 'Crear ruta propia'!",
         points: "puntos",
         minutes: "min",
         public: "Pública",
         private: "Privada",
         newCustomRoute: "Nueva ruta personalizada",
-        newRouteDescription: "Busca y añade puntos de interés para construir tu recorrido.",
+        newRouteDescription: "Buscá y añadí puntos de interés para construir tu recorrido.",
         searchPlaceholder: "Buscar punto de interés...",
         noSitesFound: "No se encontraron sitios.",
         addedPoints: "Puntos añadidos ({{count}})",
@@ -298,12 +298,12 @@ const es = {
         routeName: "Nombre de la ruta",
         routeNamePlaceholder: "Ej: Mi recorrido por el centro",
         routeDescription: "Descripción (opcional, máx. 100 palabras)",
-        routeDescriptionPlaceholder: "Añade una breve descripción sobre tu ruta...",
+        routeDescriptionPlaceholder: "Añadí una breve descripción sobre tu ruta...",
         saveRoute: "Guardar Ruta",
         deleteConfirmTitle: "Confirmar Eliminación",
-        deleteConfirmDescription: "¿Estás seguro de que quieres eliminar la ruta \"{{routeName}}\"? Esta acción no se puede deshacer.",
+        deleteConfirmDescription: "¿Estás seguro de que querés eliminar la ruta \"{{routeName}}\"? Esta acción no se puede deshacer.",
         editRouteTitle: "Editar Ruta",
-        editRouteDescription: "Modifica el nombre y la descripción de tu ruta.",
+        editRouteDescription: "Modificá el nombre y la descripción de tu ruta.",
         saveChanges: "Guardar Cambios",
         completed: "¡Completada!",
         start: "Iniciar"
@@ -313,7 +313,7 @@ const es = {
     guidedRoute: {
         point: "Punto",
         of: "de",
-        testYourKnowledge: "¡Pon a prueba tu conocimiento!",
+        testYourKnowledge: "¡Poné a prueba tu conocimiento!",
         checkAnswer: "Verificar Respuesta",
         correct: "¡Correcto!",
         funFact: "Dato Curioso Imperdible:",
@@ -323,14 +323,14 @@ const es = {
         error: "No pudimos cargar la información de este punto.",
         imHere: "Resolver Desafío",
         activeRoute: "Ruta Activa",
-        reviewPrompt: "¿Qué te pareció este lugar? Comparte tu aventura.",
+        reviewPrompt: "¿Qué te pareció este lugar? Compartí tu aventura.",
         cancel: "Cancelar ruta"
     },
 
     // Insignias Modal
     insignias: {
         title: "Salón de la Fama",
-        description: "¡Colecciona insignias explorando, creando y compartiendo!",
+        description: "¡Coleccioná insignias explorando, creando y compartiendo!",
         earned: "Tu Colección",
         locked: "Por Descubrir",
         progress: "Progreso Total",
@@ -342,7 +342,7 @@ const es = {
     notifications: {
         title: "Notificaciones",
         markAllAsRead: "Marcar todas como leídas",
-        noNotifications: "No tienes notificaciones.",
+        noNotifications: "No tenés notificaciones.",
         read: "Leído",
     },
 
@@ -365,7 +365,7 @@ const es = {
         whoIsTitle: "¿Quién está detrás del proyecto?",
         whoIsText: "Andanzas GO es una creación original de Andanzas Centro Cultural, un colectivo artístico y pedagógico con sede en Cali que impulsa procesos de transformación social desde el arte, la cultura y la educación comunitaria.",
         projectOf: "Un proyecto de Andanzas Centro Cultural",
-        visitWebsite: "Visita nuestro sitio web",
+        visitWebsite: "Visitá nuestro sitio web",
     },
 
     // Soporte Panel
@@ -374,14 +374,14 @@ const es = {
         contactSupport: "Contactar Soporte",
         faq: "Preguntas frecuentes",
         faq1_q: "¿Cómo creo una ruta personalizada?",
-        faq1_a: "Ve al panel 'Mis rutas', usa el constructor de 'Nueva ruta' para añadir puntos de interés desde el mapa o la lista rápida, dale un nombre y guárdala.",
+        faq1_a: "Andá al panel 'Mis rutas', usá el constructor de 'Nueva ruta' para añadir puntos de interés desde el mapa o la lista rápida, dale un nombre y guardala.",
         faq2_q: "¿Puedo usar la app sin conexión a internet?",
-        faq2_a: "Sí, Andanzas GO es una PWA (Progressive Web App). Puedes acceder al mapa y a tus rutas guardadas sin conexión. Las funciones que requieren datos en tiempo real, como la búsqueda o eventos nuevos, no estarán disponibles.",
+        faq2_a: "Sí, Andanzas GO es una PWA (Progressive Web App). Podés acceder al mapa y a tus rutas guardadas sin conexión. Las funciones que requieren datos en tiempo real, como la búsqueda o eventos nuevos, no estarán disponibles.",
         faq3_q: "¿Cómo se calculan los 'Puntos de cultura'?",
-        faq3_a: "Ganas puntos al visitar lugares, escribir reseñas, completar rutas y compartir tus descubrimientos. ¡Mientras más exploras, más puntos acumulas!",
+        faq3_a: "Ganás puntos al visitar lugares, escribir reseñas, completar rutas y compartir tus descubrimientos. ¡Mientras más explorás, más puntos acumulás!",
         faq4_q: "¿Mis datos de ubicación son privados?",
-        faq4_a: "Absolutamente. Tu ubicación solo se usa para funciones como 'Cerca de ti' o 'Mi ubicación' en el mapa y no se comparte con terceros. Revisa nuestras 'Preferencias de privacidad' en tu perfil para más control.",
-        moreHelp: "¿Necesitas más ayuda?",
+        faq4_a: "Absolutamente. Tu ubicación solo se usa para funciones como 'Cerca de ti' o 'Mi ubicación' en el mapa y no se comparte con terceros. Revisá nuestras 'Preferencias de privacidad' en tu perfil para más control.",
+        moreHelp: "¿Necesitás más ayuda?",
 
         // Call Me Back
         callMeBackTitle: "¿Te llamamos?",
@@ -396,9 +396,9 @@ const es = {
         writeUsTitle: "Escríbenos",
         emailLabel: "Correo electrónico",
         messageLabel: "Mensaje",
-        contactPlaceholder: "Cuéntanos cómo podemos ayudarte...",
+        contactPlaceholder: "Contanos cómo podemos ayudarte...",
         send: "Enviar mensaje",
-        successMessage: "Mensaje enviado. Revisa tu correo.",
+        successMessage: "Mensaje enviado. Revisá tu correo.",
 
         chat: "Chat en vivo"
     },
@@ -407,7 +407,7 @@ const es = {
     sos: {
         title: "Líneas de Emergencia Nacionales",
         description: "Los siguientes botones te conectarán directamente con los servicios de emergencia del Estado (Policía, Bomberos, etc.). Estas líneas son públicas y no son operadas por Andanzas GO.",
-        disclaimer: "Usa estas líneas solo en caso de emergencia real. Andanzas GO no gestiona estos servicios.",
+        disclaimer: "Usá estas líneas solo en caso de emergencia real. Andanzas GO no gestiona estos servicios.",
         emergencyLine: "Línea Nacional 123 (Policía/Bomberos)",
         touristLine: "Policía de Turismo",
         understood: "Entendido",
@@ -424,7 +424,7 @@ const es = {
     // News Panel
     noticias: {
         emptyTitle: "No hay noticias todavía.",
-        emptyDescription: "Vuelve más tarde para ver las últimas actualizaciones.",
+        emptyDescription: "Volvé más tarde para ver las últimas actualizaciones.",
         userReview: "Reseña de usuario",
         postedAt: "publicó en",
         announcement: "Anuncio",
@@ -442,14 +442,14 @@ const es = {
         time: "TIEMPO",
         challenges: "DESAFÍOS",
         nextObjective: "SIGUIENTE OBJETIVO",
-        goTo: "Dirígete a este lugar. Una vez allí, confirma tu llegada para desbloquear el desafío.",
+        goTo: "Dirigite a este lugar. Una vez allí, confirmá tu llegada para desbloquear el desafío.",
         imHere: "Ya estoy aquí",
         verifyGps: "Confirmar Llegada (GPS)",
         verifying: "Verificando GPS...",
         checkLocation: "Verificar mi Ubicación",
-        gpsHint: "Debes estar a menos de 50 metros del punto.",
+        gpsHint: "Debés estar a menos de 50 metros del punto.",
         activeChallenge: "Desafío Activo",
-        earn: "Gana {{points}} puntos",
+        earn: "Ganá {{points}} puntos",
         confirmAnswer: "Confirmar Respuesta",
         completed: "¡Completado!",
         pointsWon: "Puntos ganados",

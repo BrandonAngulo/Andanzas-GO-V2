@@ -218,11 +218,11 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                     />
                                     <div className="min-w-0">
                                         <p className="text-[10px] font-black uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
-                                            {language === 'es' ? 'Andi va contigo' : 'Andi goes with you'}
+                                            {language === 'es' ? 'Andi va con vos' : 'Andi goes with you'}
                                         </p>
                                         <p className="mt-0.5 text-xs leading-relaxed text-foreground/70">
                                             {language === 'es'
-                                                ? 'Te sugeriré un orden y guardaré tu avance, pero tú decides qué parada visitar en cada momento.'
+                                                ? 'Te sugeriré un orden y guardaré tu avance, pero vos decidís qué parada visitar en cada momento.'
                                                 : 'I will suggest an order and save your progress, but you choose which stop to visit at any time.'}
                                         </p>
                                     </div>
@@ -237,7 +237,7 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                             <p className="mt-0.5 font-heading text-base font-black">{getTranslated(badge, 'nombre', language)}</p>
                                             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                                                 {language === 'es'
-                                                    ? 'Completa todas las paradas para sumar esta insignia a tu colección.'
+                                                    ? 'Completá todas las paradas para sumar esta insignia a tu colección.'
                                                     : 'Complete every stop to add this badge to your collection.'}
                                             </p>
                                         </div>

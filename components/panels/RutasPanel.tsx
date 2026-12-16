@@ -83,7 +83,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
 
     const handleToggleSaveRoute = async (routeId: string) => {
         if (!user) {
-            toast.error("Debes iniciar sesión para guardar rutas.");
+            toast.error("Debés iniciar sesión para guardar rutas.");
             return;
         }
         setSavingRoute(true);
@@ -102,7 +102,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
             }
         } catch (error) {
             console.error(error);
-            toast.error("Error al guardar la ruta. Intenta de nuevo.");
+            toast.error("Error al guardar la ruta. Intentá de nuevo.");
         } finally {
             setSavingRoute(false);
         }
@@ -233,7 +233,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                         <span className="min-w-0 flex-1">
                             <span className="type-overline block text-primary">{language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}</span>
                             <span className="mt-0.5 block truncate text-heading text-foreground">{currentRoute.nombre}</span>
-                            <span className="mt-0.5 block text-label text-muted-foreground">{language === 'es' ? 'Sigue donde la dejaste' : 'Pick up where you left off'}</span>
+                            <span className="mt-0.5 block text-label text-muted-foreground">{language === 'es' ? 'Seguí donde la dejaste' : 'Pick up where you left off'}</span>
                         </span>
                         <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </button>
@@ -307,7 +307,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="type-overline text-primary">A tu medida</p>
-                                    <h3 className="mt-0.5 text-heading text-foreground">{language === 'es' ? '¿Necesitas una ruta exclusiva?' : 'Need a private route?'}</h3>
+                                    <h3 className="mt-0.5 text-heading text-foreground">{language === 'es' ? '¿Necesitás una ruta exclusiva?' : 'Need a private route?'}</h3>
                                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{language === 'es' ? 'La diseñamos según tu grupo, tiempo e intereses. Solicítala aquí.' : 'We design it around your group, time and interests. Request it here.'}</p>
                                 </div>
                                 <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
@@ -376,7 +376,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
                                 <div className="relative max-w-xl">
                                     <p className="type-overline text-ink-foreground/75 mb-1">Experiencia acompañada y a la medida</p>
-                                    <h3 className="text-title">¿Necesitas una ruta exclusiva?</h3>
+                                    <h3 className="text-title">¿Necesitás una ruta exclusiva?</h3>
                                     <p className="text-label text-ink-foreground/80 mt-2">Diseñamos el recorrido según tu grupo, edades, tiempo, dificultad, movilidad e intereses.</p>
                                     <div className="flex flex-wrap gap-2 mt-3 text-xs"><span className="rounded-full bg-white/15 px-3 py-1">Solicitud mínima: 7 días antes</span><span className="rounded-full bg-white/15 px-3 py-1">Sujeta a disponibilidad y cotización</span></div>
                                 </div>

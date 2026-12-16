@@ -33,7 +33,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             }
             catch (e: any) {
                 const m = String(e?.message || '');
-                setError(m.includes('AUTH_REQUIRED') ? 'Inicia sesión para responder la pregunta del día.'
+                setError(m.includes('AUTH_REQUIRED') ? 'Iniciá sesión para responder la pregunta del día.'
                     : m.includes('NO_QUESTIONS') ? 'Aún no hay pregunta del día disponible.'
                     : 'No se pudo cargar la pregunta del día.');
             }
@@ -184,7 +184,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                                     <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><Shield className="h-4 w-4" /> ¡Ganaste un protector de racha! Armalo para proteger tus días.</div>
                                 )}
                                 {review?.explanation && <p className="text-sm italic text-muted-foreground">{review.explanation}</p>}
-                                <p className="text-center text-xs text-muted-foreground">Ya respondiste hoy. ¡Vuelve mañana para tu racha! 🔥</p>
+                                <p className="text-center text-xs text-muted-foreground">Ya respondiste hoy. ¡Volvé mañana para tu racha! 🔥</p>
                                 <Button className="w-full rounded-xl" onClick={share}><Share2 className="mr-2 h-4 w-4" /> Compartir (sin spoiler)</Button>
                             </div>
                         )}

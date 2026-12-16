@@ -200,7 +200,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
         <div className="px-4 pb-4 pt-5 md:px-6">
           <h2 className="font-heading text-[1.875rem] font-semibold leading-[1.1] tracking-tight">{language === 'es' ? 'Lugares para vivir Cali' : 'Places to experience Cali'}</h2>
           <p className="mt-1 text-label text-muted-foreground">
-            {language === 'es' ? 'Elige una categoría o mira lo imperdible de esta semana.' : 'Pick a category or see this week’s must-sees.'}
+            {language === 'es' ? 'Elegí una categoría o mirá lo imperdible de esta semana.' : 'Pick a category or see this week’s must-sees.'}
           </p>
           <CategoryCarousel
             categories={CATEGORY_TAGS.map(tag => ({

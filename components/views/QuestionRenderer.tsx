@@ -21,7 +21,7 @@ interface QuestionRendererProps {
 const formatLabel = (q: GameQuestion): string | null => {
     switch (q.question_format) {
         case 'true_false': return 'Verdadero o falso';
-        case 'fill_blank': return 'Completa la frase';
+        case 'fill_blank': return 'Completá la frase';
         case 'elimination': return '¿Cuál no pertenece?';
         default: return null;
     }
@@ -124,7 +124,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
 
         return (
             <div className="w-full">
-                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-widest text-white/40">Selecciona todas las que correspondan</p>
+                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-widest text-white/40">Seleccioná todas las que correspondan</p>
                 <div className="mb-4 grid w-full grid-cols-1 gap-3 md:grid-cols-2">
                     {opts.map((opt, idx) => {
                         const isSelected = isChecking ? submittedSet.includes(opt) : draftMulti.includes(opt);

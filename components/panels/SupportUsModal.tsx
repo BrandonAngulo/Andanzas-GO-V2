@@ -70,7 +70,7 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
             try {
                 await navigator.share({
                     title: 'Andanzas GO',
-                    text: '¡Descubre y enamórate de Cali con Andanzas GO! Explora lugares, gana insignias y vive la ciudad.',
+                    text: '¡Descubrí y enamorate de Cali con Andanzas GO! Explorá lugares, ganá insignias y viví la ciudad.',
                     url: window.location.origin,
                 });
             } catch {
@@ -98,7 +98,7 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent pane className="max-w-md">
-                <DialogHeading icon={Heart} title="Apoya a Andanzas GO" description="Andanzas GO crece con la gente. Hay varias formas de sumar; elige la que va contigo." />
+                <DialogHeading icon={Heart} title="Apoyá a Andanzas GO" description="Andanzas GO crece con la gente. Hay varias formas de sumar; elegí la que va con vos." />
 
                 <div className="space-y-6">
                     {accounts.length > 0 && (
@@ -133,13 +133,13 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
 
                     <Section title={`${next()}Enriquece el mapa`}>
                         <div className="grid gap-2">
-                            <InfoRow icon={Star} title="Reseñas y fotos" text="Comparte tus vivencias en cada lugar y ayuda a que otros descubran la ciudad." />
+                            <InfoRow icon={Star} title="Reseñas y fotos" text="Compartí tus vivencias en cada lugar y ayuda a que otros descubran la ciudad." />
                             <InfoRow icon={MapPin} title="Sugiere y corrige" text="Propón lugares que faltan o avísanos de datos por actualizar." />
                         </div>
                     </Section>
 
                     <Section title={`${next()}Tu talento y tiempo`}>
-                        <InfoRow icon={Users} title="Voluntariado y creación" text="¿Quieres ser guía, apoyar eventos o aportar contenido cultural? Cuéntanos desde Alianzas." />
+                        <InfoRow icon={Users} title="Voluntariado y creación" text="¿Querés ser guía, apoyar eventos o aportar contenido cultural? Contanos desde Alianzas." />
                     </Section>
 
                     {onOpenAlliances && (
