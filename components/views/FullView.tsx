@@ -11,6 +11,7 @@ import AddReviewInline from '../shared/AddReviewInline';
 import { getTranslated, getMacroCategory, getCategoryIcon, getCategoryColor, cn, formatDuration } from '../../lib/utils';
 import { useI18n } from '../../i18n';
 import type { AuthReason } from '../../lib/authReasons';
+import { isEventOver } from '../../lib/event-time';
 import { useAuth } from '../../contexts/AuthContext';
 import { LazyImage } from '../ui/lazy-image';
 import { DetailPane } from '../ui/detail-pane';
@@ -354,8 +355,15 @@ const MODALITY_LABEL: Record<string, { es: string; en: string }> = {
 const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, goToPlaceInMap: (placeName: string) => void, sites: Site[] }> = ({ data, addToRoute, goToPlaceInMap, sites }) => {
     const { t, language } = useI18n();
     const siteForRoute = sites.find(s => s.id === data.siteId) || sites.find(s => s.nombre === data.lugar || s.nombre_en === data.lugar_en);
+    const over = isEventOver(data);
     return (
         <div className="grid gap-4">
+            {over && (
+                <div role="status" className="flex items-start gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{language === 'es' ? 'Este evento ya pasó. Mirá la agenda para ver qué viene.' : 'This event has already happened. Check the agenda to see what is coming.'}</span>
+                </div>
+            )}
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h2 className="text-2xl font-semibold leading-tight">{getTranslated(data, 'titulo', language)}</h2>
@@ -401,15 +409,15 @@ const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, go
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-b pb-4">
-                {data.registration_url && (
+                {!over && data.registration_url && (
                     <Button size="sm" asChild>
                         <a href={data.registration_url} target="_blank" rel="noopener noreferrer">
                             <Ticket className="h-4 w-4 mr-1" /> {data.registration_label || (language === 'es' ? 'Inscribirme o ver entradas' : 'Register or get tickets')} <ExternalLink className="h-3 w-3 ml-1 opacity-70" />
                         </a>
                     </Button>
                 )}
-                <Button size="sm" variant={data.registration_url ? 'outline' : 'default'} onClick={() => goToPlaceInMap(getTranslated(data, 'lugar', language) as string)}>{t('fullView.viewOnMap')}</Button>
-                <Button
+                <Button size="sm" variant={!over && data.registration_url ? 'outline' : 'default'} onClick={() => goToPlaceInMap(getTranslated(data, 'lugar', language) as string)}>{t('fullView.viewOnMap')}</Button>
+                {!over && <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
@@ -426,7 +434,7 @@ const EventDetail: React.FC<{ data: Evento, addToRoute: (site: Site) => void, go
                     }}
                 >
                     <CalendarPlus className="h-4 w-4 mr-1" /> {language === 'es' ? 'Agregar al calendario' : 'Add to calendar'}
-                </Button>
+                </Button>}
                 {siteForRoute && <Button variant="outline" size="sm" onClick={() => addToRoute(siteForRoute)}><Route className="h-4 w-4 mr-1" /> {t('fullView.addToRoute')}</Button>}
             </div>
         </div>

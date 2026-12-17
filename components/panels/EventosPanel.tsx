@@ -11,6 +11,7 @@ import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import PublicaCta from '../shared/PublicaCta';
+import { isEventOver } from '../../lib/event-time';
 
 interface EventosPanelProps {
   eventos: Evento[];
@@ -55,7 +56,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
   const category = getEventCategory(event, sites, language);
   const meta = getCategoryMeta(category);
   const price = formatEventPrice(event, language);
-  const isPast = startOfDay(dateObj).getTime() < startOfDay(new Date()).getTime();
+  const isPast = isEventOver(event);
   const fromAndanzas = event.organizer === 'Andanzas Centro Cultural';
 
   return (
@@ -119,8 +120,17 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
   const activeFilterCount = (specificDate ? 1 : 0) + (categoryFilter !== ALL_TYPES ? 1 : 0);
 
   // Un evento vence al terminar su día: los de hoy siguen visibles hasta medianoche.
-  const isExpired = (e: Evento) => new Date(e.fecha).getTime() < startOfDay(new Date()).getTime();
-  const expiredCount = useMemo(() => eventos.filter(isExpired).length, [eventos]);
+  const isExpired = (e: Evento) => isEventOver(e);
+  // El conteo respeta la búsqueda, para que «Ver eventos pasados (N)» coincida con lo que aparece al abrirlo.
+  const matchesTerm = (e: Evento) => {
+    if (!term) return true;
+    const q = term.toLowerCase();
+    return (getTranslated(e, 'titulo', language) as string)?.toLowerCase().includes(q) ||
+      (getTranslated(e, 'lugar', language) as string)?.toLowerCase().includes(q) ||
+      (getTranslated(e, 'descripcion', language) as string)?.toLowerCase().includes(q) ||
+      (e.organizer ?? '').toLowerCase().includes(q);
+  };
+  const expiredCount = useMemo(() => eventos.filter(e => isExpired(e) && matchesTerm(e)).length, [eventos, term, language]);
   const hasUpcoming = useMemo(() => eventos.some(e => !isExpired(e)), [eventos]);
 
   const eventCategories = useMemo(() => {
@@ -201,8 +211,10 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     const locale = es ? 'es-CO' : 'en-US';
     const out: { key: string; label: string; events: Evento[] }[] = [];
     listEvents.forEach(e => {
-      const d = new Date(e.fecha);
-      const past = startOfDay(d).getTime() < today.getTime();
+      const past = isEventOver(e);
+      // Una muestra de varios días que ya empezó y sigue vigente se agrupa en «Hoy».
+      const start = new Date(e.fecha);
+      const d = !past && startOfDay(start).getTime() < today.getTime() ? today : start;
       const key = past ? 'past' : dayKey(d);
       let g = out.find(x => x.key === key);
       if (!g) {

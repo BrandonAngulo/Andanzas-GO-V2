@@ -1,5 +1,6 @@
 import type { Evento, Site } from '../types';
 import { getCategoryKey, getCategoryMeta, type CategoryKey } from './categories';
+import { isEventOver } from './event-time';
 
 /**
  * Recomendador de «Hoy en GO». Reglas simples y explicables, sin IA:
@@ -65,8 +66,9 @@ export function upcomingEvents(eventos: Evento[], days = 14, now = new Date()): 
   const to = from + days * 24 * 60 * 60 * 1000;
   return eventos
     .filter((e) => {
+      // Vigente: empieza dentro de la ventana, o ya empezó y todavía no termina (exposiciones de varios días).
       const t = new Date(e.fecha).getTime();
-      return t >= from && t <= to;
+      return t <= to && !isEventOver(e, now) && (t >= from || !!e.ends_at);
     })
     .sort((a, b) => {
       const aA = a.organizer === 'Andanzas Centro Cultural' ? 0 : 1;
