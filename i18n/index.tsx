@@ -14,6 +14,37 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
+const findTranslation = (lang: Language, keys: string[]): string | undefined => {
+    let result: any = translations[lang];
+    for (const k of keys) {
+        result = result?.[k];
+        if (result === undefined) return undefined;
+    }
+    return result;
+};
+
+const currentLanguage = (): Language => {
+    try {
+        const saved = localStorage.getItem('andanzas_lang');
+        return saved === 'en' || saved === 'es' ? saved : 'es';
+    } catch { return 'es'; }
+};
+
+/**
+ * Traducción fuera de componentes (servicios, constantes de módulo, subcomponentes de una sola línea).
+ * Lee el idioma guardado; en componentes React se prefiere useI18n().t, que además se re-renderiza al cambiar de idioma.
+ */
+export const translate = (key: string, options?: { [key: string]: string | number }): string => {
+    const keys = key.split('.');
+    let translation = findTranslation(currentLanguage(), keys) ?? findTranslation('es', keys) ?? key;
+    if (options) {
+        Object.keys(options).forEach(optKey => {
+            translation = translation.split(`{{${optKey}}}`).join(String(options[optKey]));
+        });
+    }
+    return translation;
+};
+
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Intentar leer del almacenamiento local, si no existe, usar 'es' (español) por defecto
   const [language, setLanguageState] = useState<Language>(() => {
@@ -28,21 +59,12 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const t = useCallback((key: string, options?: { [key: string]: string | number }): string => {
     const keys = key.split('.');
-    
-    const findTranslation = (lang: Language): string | undefined => {
-        let result: any = translations[lang];
-        for (const k of keys) {
-            result = result?.[k];
-            if (result === undefined) return undefined;
-        }
-        return result;
-    };
 
-    let translation = findTranslation(language) ?? findTranslation('es') ?? key;
+    let translation = findTranslation(language, keys) ?? findTranslation('es', keys) ?? key;
 
     if (options) {
       Object.keys(options).forEach(optKey => {
-        translation = translation.replace(`{{${optKey}}}`, String(options[optKey]));
+        translation = translation.split(`{{${optKey}}}`).join(String(options[optKey]));
       });
     }
 

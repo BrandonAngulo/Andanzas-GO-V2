@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translate } from '../i18n';
 import { challengeService, type DuelAnswer, type DuelPlay, type DuelReview, type DuelRunResult } from '../services/challenge.service';
 
 // El set y las reglas vienen congelados del servidor. El cliente nunca recibe la
@@ -83,7 +84,7 @@ export function useDuelEngine(play: DuelPlay) {
             setState(current => ({ ...current, phase: 'review', result, review }));
         } catch (error: any) {
             finishingRef.current = false;
-            setState(current => ({ ...current, phase: 'error', error: error?.message || 'No se pudo enviar el duelo.' }));
+            setState(current => ({ ...current, phase: 'error', error: error?.message || translate('duelRun.sendFail') }));
         }
     }, [clearTick, clearTransition, play.challenge_id]);
 
