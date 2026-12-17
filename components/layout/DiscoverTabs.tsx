@@ -18,17 +18,19 @@ export const DISCOVER_PANELS: ActivePanelType[] = GROUPS.flatMap((g) => g.member
 interface DiscoverTabsProps {
   activePanel: ActivePanelType;
   onChange: (panel: ActivePanelType) => void;
+  /** Escritorio: el selector va en la barra superior, junto al buscador (y la fila propia se oculta en md+). */
+  inline?: boolean;
 }
 
 /** Un solo selector de sección para Descubrir (segmentado, accesible con teclado). */
-export function DiscoverTabs({ activePanel, onChange }: DiscoverTabsProps) {
+export function DiscoverTabs({ activePanel, onChange, inline = false }: DiscoverTabsProps) {
   const { t, language } = useI18n();
   return (
     <nav
       aria-label={language === 'es' ? 'Secciones de Descubrir' : 'Discover sections'}
-      className="shrink-0 bg-background px-3 py-2 md:px-4"
+      className={cn('shrink-0', inline ? 'hidden md:block' : 'bg-background px-3 py-2 md:hidden')}
     >
-      <div className="mx-auto flex max-w-xl gap-1 rounded-full bg-muted p-1 md:mx-0">
+      <div className={cn('flex gap-1 rounded-full bg-muted p-1', inline ? 'w-[22rem]' : 'mx-auto max-w-xl')}>
         {GROUPS.map(({ id, label, members }) => {
           const active = members.includes(activePanel);
           return (

@@ -730,6 +730,9 @@ export default function App() {
             </div>
           </div>
 
+          {/* Escritorio: Lugares · Agenda · Aprender junto al buscador (en celular van bajo la cabecera). */}
+          {DISCOVER_PANELS.includes(activePanel) && <DiscoverTabs inline activePanel={activePanel} onChange={setActivePanel} />}
+
           <div className="flex-1" />
 
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 md:gap-1.5">
