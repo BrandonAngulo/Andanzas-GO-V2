@@ -697,9 +697,9 @@ export default function App() {
         <div
           ref={headerBarRef}
           className={cn(
-            "flex w-full items-center gap-1 border-b bg-card px-2 py-1 sm:gap-2 sm:px-3 md:gap-3 md:rounded-2xl md:border md:px-3.5 md:py-2 md:shadow-sm",
+            "flex w-full items-center gap-1 bg-background px-3 py-1.5 sm:gap-2 sm:px-3 md:gap-3 md:rounded-2xl md:border md:bg-card md:px-3.5 md:py-2 md:shadow-sm",
             "max-md:overflow-hidden max-md:transition-[max-height,opacity,padding] max-md:duration-200",
-            headerHidden ? "max-md:max-h-0 max-md:border-b-0 max-md:py-0 max-md:opacity-0" : "max-md:max-h-16",
+            headerHidden ? "max-md:max-h-0 max-md:py-0 max-md:opacity-0" : "max-md:max-h-16",
           )}
         >
           <div className="mr-1 flex shrink-0 items-center gap-2 md:hidden"><Logo /></div>
@@ -749,7 +749,7 @@ export default function App() {
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:hidden"
+              className="rounded-full bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive sm:hidden"
               aria-label={language === 'es' ? 'Abrir ayuda de emergencia' : 'Open emergency help'}
               title={language === 'es' ? 'Ayuda de emergencia' : 'Emergency help'}
               onClick={() => handleShowSOS(true)}
@@ -758,7 +758,7 @@ export default function App() {
             </Button>
 
             <div className="relative" ref={notificationsRef}>
-              <Button id="notifications-bell" variant="ghost" size="icon" className="rounded-full" aria-label={language === 'es' ? 'Notificaciones' : 'Notifications'} onClick={() => handleShowNotifications(!showNotifications)}>
+              <Button id="notifications-bell" variant="ghost" size="icon" className="rounded-full max-md:border max-md:bg-card max-md:shadow-sm" aria-label={language === 'es' ? 'Notificaciones' : 'Notifications'} onClick={() => handleShowNotifications(!showNotifications)}>
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && <span aria-hidden="true" className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-warm" />}
               </Button>

@@ -3,6 +3,7 @@ import { Site, Evento, CuriousFact, Ruta } from '../../types';
 import { curiositiesService } from '../../services/curiosities.service';
 import { promotedBannerService, PromotedBanner } from '../../services/banner.service';
 import { ScrollArea } from '../ui/scroll-area';
+import { StickyToolbar } from '../ui/sticky-toolbar';
 import { useI18n } from '../../i18n';
 import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
@@ -213,7 +214,9 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
 
   return (
     <ScrollArea className="h-full">
-      <div className="mx-auto max-w-[92rem] px-4 pb-12 pt-2 md:px-6">
+      <div className="mx-auto max-w-[92rem] px-4 pb-12 md:px-6">
+        {/* Buscador y filtros pegados arriba: no se pierde la búsqueda al recorrer la lista. */}
+        <StickyToolbar>
         {/* Buscador propio solo en celular (en PC busca el del encabezado). */}
         <div className="relative mb-2 md:hidden">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -244,6 +247,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
           </p>
           <FilterButton label={es ? 'Categorías' : 'Categories'} count={activeFilterCount} open={showFilters} onClick={() => setShowFilters(v => !v)} />
         </div>
+        </StickyToolbar>
 
         {showFilters && (
           <div className="mt-3 rounded-2xl border bg-card p-4 shadow-sm">

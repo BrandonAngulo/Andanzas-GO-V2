@@ -3,6 +3,7 @@ import { Evento, Site } from '../../types';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
+import { StickyToolbar } from '../ui/sticky-toolbar';
 import { useI18n } from '../../i18n';
 import { getTranslated, cn, getMacroCategory } from '../../lib/utils';
 import { getCategoryMeta } from '../../lib/categories';
@@ -251,7 +252,9 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
 
   return (
     <ScrollArea className="h-full">
-      <div className="mx-auto max-w-[92rem] px-4 pb-10 pt-2 md:px-6">
+      <div className="mx-auto max-w-[92rem] px-4 pb-10 md:px-6">
+        {/* Buscador y filtros pegados arriba: no se pierde la búsqueda al recorrer la agenda. */}
+        <StickyToolbar>
         {/* Buscador propio solo en celular (en PC busca el del encabezado). */}
         <div className="relative mb-2 md:hidden">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -298,6 +301,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
           </div>
           <FilterButton label={es ? 'Filtros' : 'Filters'} count={activeFilterCount} open={showFilters} onClick={() => setShowFilters(v => !v)} />
         </div>
+        </StickyToolbar>
 
         {showFilters && (
           <div className="mt-3 rounded-2xl border bg-card p-4 shadow-sm">
