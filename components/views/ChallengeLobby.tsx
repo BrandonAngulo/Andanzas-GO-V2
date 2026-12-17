@@ -4,6 +4,7 @@ import { gamesService } from '../../services/games.service';
 import { Button } from '../ui/button';
 import { Swords, Trophy, Clock, XCircle, ArrowRight, Info } from 'lucide-react';
 import { GameScreen } from '../layout/GameScreen';
+import { openHashRoute } from '../../lib/navigation';
 import { motion } from 'framer-motion';
 import GameInstructionsDialog from '../shared/GameInstructionsDialog';
 
@@ -66,7 +67,7 @@ export const ChallengeLobby: React.FC<{ challengeId: string; onClose: () => void
                     <Trophy className="mx-auto mb-4 h-12 w-12 text-warm" aria-hidden="true" />
                     <h1 className="mb-2 text-title">Este reto ya terminó</h1>
                     <p className="mb-6 text-label text-muted-foreground">Alguien ya completó este reto. ¡Iniciá uno nuevo vos mismo!</p>
-                    <Button onClick={() => window.location.hash = `#/challenge/${challenge.id}/verdict`} className="mb-3 w-full">Ver resultados</Button>
+                    <Button onClick={() => openHashRoute(`#/challenge/${challenge.id}/verdict`)} className="mb-3 w-full">Ver resultados</Button>
                     <Button variant="outline" onClick={onClose} className="w-full">Volver al inicio</Button>
                 </div>
             </GameScreen>

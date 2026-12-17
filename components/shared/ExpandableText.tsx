@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { Site } from '../../types';
 import { TextWithLinks } from './TextWithLinks';
+import { openHashRoute } from '../../lib/navigation';
 
 interface ExpandableTextProps {
   text?: string;
@@ -24,7 +25,7 @@ const ExpandableText: React.FC<ExpandableTextProps> = ({ text = "", max = 200, s
           <TextWithLinks 
             text={shown} 
             sites={sites} 
-            onNavigate={(id) => { window.location.hash = `#/site/${id}`; }} 
+            onNavigate={(id) => openHashRoute(`#/site/${id}`)} 
             currentSiteId={currentSiteId}
             currentSiteName={currentSiteName}
           />

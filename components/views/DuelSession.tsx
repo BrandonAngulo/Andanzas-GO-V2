@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { openHashRoute } from '../../lib/navigation';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -64,10 +65,10 @@ export const DuelSession: React.FC<Props> = ({ play, role, onExit }) => {
                 </div>
 
                 {role === 'challenger' ? <div className="space-y-2 rounded-2xl border bg-white p-3 text-center shadow-sm">
-                    {resolved ? <p className="text-sm">Tu rival ya jugó. <button className="font-semibold text-emerald-700 underline" onClick={() => { window.location.hash = `#/challenge/${play.challenge_id}/verdict`; }}>Ver resultado</button></p> : <><p className="text-sm font-medium">Compartí el enlace para que tu rival juegue el mismo conjunto.</p><Button className="h-10 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500" onClick={async () => { try { await navigator.clipboard.writeText(shareLink); toast.success('Enlace copiado'); } catch { toast.error('No se pudo copiar'); } }}><Share2 className="mr-2 h-4 w-4" /> Copiar enlace del reto</Button></>}
+                    {resolved ? <p className="text-sm">Tu rival ya jugó. <button className="font-semibold text-emerald-700 underline" onClick={() => openHashRoute(`#/challenge/${play.challenge_id}/verdict`)}>Ver resultado</button></p> : <><p className="text-sm font-medium">Compartí el enlace para que tu rival juegue el mismo conjunto.</p><Button className="h-10 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500" onClick={async () => { try { await navigator.clipboard.writeText(shareLink); toast.success('Enlace copiado'); } catch { toast.error('No se pudo copiar'); } }}><Share2 className="mr-2 h-4 w-4" /> Copiar enlace del reto</Button></>}
                 </div> : null}
 
-                {role === 'rival' && resolved ? <Button className="h-11 w-full rounded-xl bg-emerald-600 font-bold hover:bg-emerald-500" onClick={() => { window.location.hash = `#/challenge/${play.challenge_id}/verdict`; }}><Trophy className="mr-2 h-4 w-4" /> Ver resultado del duelo</Button> : null}
+                {role === 'rival' && resolved ? <Button className="h-11 w-full rounded-xl bg-emerald-600 font-bold hover:bg-emerald-500" onClick={() => openHashRoute(`#/challenge/${play.challenge_id}/verdict`)}><Trophy className="mr-2 h-4 w-4" /> Ver resultado del duelo</Button> : null}
 
                 {review?.review?.length ? <div className="space-y-2"><h2 className="font-bold">Repaso</h2>{review.review.map((item, index) => <div key={item.question_id} className={`rounded-xl border p-3 ${item.is_correct ? 'border-green-500/30 bg-green-50' : 'border-red-500/30 bg-red-50'}`}><div className="flex items-start gap-2">{item.is_correct ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />}<div className="min-w-0 flex-1"><p className="text-sm font-semibold">{index + 1}. {item.question_text}</p>{!item.is_correct ? <p className="mt-1 text-xs text-muted-foreground">Tu respuesta: {item.selected ? asText(item.selected) : 'Sin respuesta'}</p> : null}<p className="mt-1 text-xs"><span className="text-muted-foreground">Correcta:</span> <b>{asText(item.correct_answer)}</b></p>{item.explanation ? <p className="mt-1.5 text-xs italic text-muted-foreground">{item.explanation}</p> : null}</div></div></div>)}</div> : null}
 

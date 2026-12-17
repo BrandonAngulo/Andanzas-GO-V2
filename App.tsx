@@ -17,6 +17,7 @@ import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs"
 
 import MapaGoogle from "./components/map/MapaGoogle";
 import { weeklyPicks } from "./lib/imperdibles";
+import { openHashRoute, closeHashRoute, panelHistoryState, cleanUrl } from './lib/navigation';
 import ExplorarPanel from "./components/panels/ExplorarPanel";
 import HoyPanel from "./components/panels/HoyPanel";
 import EventosPanel from "./components/panels/EventosPanel";
@@ -102,29 +103,7 @@ const parseHash = () => {
 
 const pushHash = (route: { type: string; id: string } | null) => {
   if (!route || !route.type || !route.id) return;
-  const next = `#/${route.type}/${route.id}`;
-  if (window.location.hash !== next) {
-    // Con el detalle acoplado (PC) pasar de un lugar a otro reemplaza la entrada: cerrar vuelve a la lista, no al lugar anterior.
-    const alreadyInDetail = /^#\/(site|event|route)\//.test(window.location.hash);
-    if (alreadyInDetail && window.matchMedia('(min-width: 1024px)').matches) {
-      window.location.replace(next);
-    } else {
-      window.location.hash = next;
-    }
-  }
-};
-
-const clearHash = () => {
-  if (window.location.hash) {
-    const previousHash = window.location.hash;
-    history.back();
-    setTimeout(() => {
-      // If the hash didn't change (e.g. user landed directly on the site via bookmark), force clear it
-      if (window.location.hash === previousHash) {
-        window.location.hash = "";
-      }
-    }, 50);
-  }
+  openHashRoute(`#/${route.type}/${route.id}`);
 };
 
 const defaultAccessibilitySettings = {
@@ -212,9 +191,9 @@ export default function App() {
   activePanelRef.current = activePanel;
   const [fullView, setFullView] = useState<{ type: string; data: any } | null>(null);
   useEffect(() => {
-    if (!window.history.state?.andanzasPanel) {
-      window.history.replaceState({ ...window.history.state, andanzasPanel: 'hoy' }, '', window.location.href);
-    }
+    // Al cargar (o recargar) esta entrada pasa a ser la raíz de la app: «cerrar» un detalle no retrocede
+    // (saldría de la app) y el estado guardado de una visita anterior no devuelve a un panel que ya no se ve.
+    window.history.replaceState(panelHistoryState('hoy'), '', window.location.href);
     const handlePopState = (event: PopStateEvent) => {
       const destination = event.state?.andanzasPanel as ActivePanelType | undefined;
       // Al cerrar un overlay de detalle (sitio/evento/ruta) la entrada de historial no
@@ -226,23 +205,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
   useEffect(() => {
+    // Cada panel nuevo es una entrada sin hash: así «volver» regresa al panel desde el que se llegó,
+    // y no reabre un detalle que se dejó atrás.
     if (window.history.state?.andanzasPanel !== activePanel) {
-      window.history.pushState({ ...window.history.state, andanzasPanel: activePanel }, '', window.location.href);
+      window.history.pushState(panelHistoryState(activePanel), '', cleanUrl());
     }
   }, [activePanel]);
   // Navegar a otro panel cierra cualquier detalle (sitio/evento/ruta) abierto, para que no
   // quede como overlay encima/por debajo del panel nuevo. Abrir un detalle NO cambia
   // activePanel, así que esto no cierra el detalle recién abierto.
   useEffect(() => {
-    setFullView(prev => {
-      if (prev && ['site', 'event', 'route'].includes(prev.type)) {
-        if (window.location.hash) {
-          try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search); } catch { /* noop */ }
-        }
-        return null;
-      }
-      return prev;
-    });
+    setFullView(prev => (prev && ['site', 'event', 'route'].includes(prev.type) ? null : prev));
   }, [activePanel]);
   // Entrada de "Pa' que sepás" a abrir directamente al navegar (p. ej. desde un dato curioso).
   const [pendingLearnEntryId, setPendingLearnEntryId] = useState<string | null>(null);
@@ -541,8 +514,10 @@ export default function App() {
   };
   const openEvent = (e: Evento) => pushHash({ type: "event", id: e.id });
   const openRoute = (r: Ruta) => pushHash({ type: "route", id: r.id });
-  const closeFull = () => clearHash();
-  const goToPlaceInMap = (placeName: string) => { setActivePanel("mapa"); setQuery(placeName); closeFull(); };
+  const closeFull = () => closeHashRoute();
+  // «Ver en el mapa»: la entrada del detalle pasa a ser la del mapa (historial [origen, mapa]); no se usa
+  // history.back() porque competía con el cambio de panel y podía terminar en el panel de origen.
+  const goToPlaceInMap = (placeName: string) => { closeHashRoute('mapa'); setActivePanel("mapa"); setQuery(placeName); };
 
   const handleAiSearch = () => {
     if (!isAuthenticated) {
