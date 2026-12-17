@@ -1,5 +1,6 @@
 import { getCategoryKey } from '../../lib/categories';
-import { isIllustration } from '../../lib/tints';
+import { isIllustration, isArtisticRecreation } from '../../lib/tints';
+import { RecreationBadge } from '../shared/RecreationBadge';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { X, Heart, MapPin, Star, Route, Landmark, Award, ScrollText, Lightbulb, Music, UtensilsCrossed, Sparkles, CheckCircle, Shirt, Coffee, Sun, Cookie, ShieldCheck, Camera, Footprints, Activity, Clock, Calendar, ChevronLeft, Users, HelpCircle, Target, BookOpen, ArrowRight, Lock, CalendarPlus, ExternalLink, Ticket, Accessibility } from 'lucide-react';
@@ -77,9 +78,12 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                                 style={imagePositionStyle((data as any).image_position)}
                             />
                             {!isIllustration(data.img || data.logoUrl || data.image_url) && <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />}
+                            {isArtisticRecreation(data.image_credit) && (
+                                <RecreationBadge credit={data.image_credit} variant="full" className="absolute left-3 top-3 z-10 py-1" />
+                            )}
                             {(data.image_credit) && (
                                 <p className="absolute bottom-2 right-3 max-w-[85%] truncate rounded-full bg-ink/75 px-2.5 py-1 text-caption text-ink-foreground">
-                                    Foto: {data.image_credit}
+                                    {isArtisticRecreation(data.image_credit) ? data.image_credit : t('art.photoCredit', { credit: data.image_credit })}
                                 </p>
                             )}
                         </div>
@@ -175,13 +179,13 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
             {isInRoute && (
                 <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center justify-between mb-2">
                     <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-primary uppercase tracking-wide opacity-80">{t('guidedRoute.activeRoute') || "Ruta Activa"}</span>
-                        <span className="font-bold text-lg">{isVisited ? (t('visitCompleted') || "¡Sitio Visitado!") : (t('visitPending') || "¿Estás aquí?")}</span>
+                        <span className="text-sm font-semibold text-primary uppercase tracking-wide opacity-80">{t('guidedRoute.activeRoute')}</span>
+                        <span className="font-bold text-lg">{isVisited ? t('visitCompleted') : t('visitPending')}</span>
                     </div>
                     {!isVisited && onVisitPoint && (
                         <Button onClick={onVisitPoint} size="lg" className="rounded-full font-bold shadow-lg shadow-primary/20 animate-pulse hover:animate-none">
                             <CheckCircle className="h-5 w-5 mr-2" />
-                            {t('checkIn') || "Registrar Visita"}
+                            {t('checkIn')}
                         </Button>
                     )}
                     {isVisited && (
@@ -457,7 +461,7 @@ const RouteDetail: React.FC<{ data: Ruta, goToPlaceInMap: (placeName: string) =>
                 <div className="flex gap-2 w-full sm:w-auto">
                     <Button size="lg" onClick={() => onStartRoute(data)} className="flex-1 sm:flex-none">
                         <Route className="h-5 w-5 mr-2" />
-                        {t('route.continue') || (language === 'es' ? "Continuar Ruta" : "Continue Route")}
+                        {t('route.continue')}
                     </Button>
                     <Button size="lg" variant="outline" className="text-destructive border-destructive hover:bg-destructive/10" onClick={() => {
                         toast(language === 'es' ? '¿Seguro querés salir de la ruta?' : 'Are you sure you want to exit the route?', {

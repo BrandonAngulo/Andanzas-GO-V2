@@ -633,14 +633,14 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     }, [myReviews.length, userProfile?.saved_routes?.length, economy?.level, routesCompletedCount, insigniasCount, addNotification]);
 
     const handleDeleteReview = async (reviewId: string) => {
-        toast((t('deleteConfirm') || "¿Estás seguro de eliminar esta reseña?"), {
+        toast(t('deleteConfirm'), {
             action: {
-                label: (t('delete') || 'Eliminar'),
+                label: t('delete'),
                 onClick: async () => {
                     const success = await reviewsService.deleteReview(reviewId);
                     if (success) {
                         setMyReviews(prev => prev.filter(r => r.id !== reviewId));
-                        toast.success("Reseña eliminada");
+                        toast.success(t('perfil.reviewDeleted'));
                     }
                 }
             },

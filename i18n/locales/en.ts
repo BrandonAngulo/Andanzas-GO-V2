@@ -1,5 +1,8 @@
 
+import enMore from './en.more';
+
 const en = {
+    ...enMore,
     // General
     loading: "Loading...",
     close: "Close",

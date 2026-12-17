@@ -6,6 +6,7 @@ import { getCategoryKey, getCategoryMeta } from '../../lib/categories';
 import { getTranslated, cn } from '../../lib/utils';
 import { getSiteFallbackImage, getSiteImage } from '../../lib/route-media';
 import { LazyImage } from '../ui/lazy-image';
+import { RecreationBadge } from '../shared/RecreationBadge';
 import { Button } from '../ui/button';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 
@@ -178,6 +179,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, selected, language, o
                   className="h-full w-full object-cover"
                   style={imagePositionStyle(selected.image_position)}
                 />
+                <RecreationBadge credit={selected.image_credit} className="absolute bottom-2 left-2 z-10" />
                 {!!selected.rating && (
                   <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-caption font-semibold text-ink-foreground">
                     <Star className="h-3 w-3 fill-current text-gold" aria-hidden="true" />

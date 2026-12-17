@@ -1,5 +1,8 @@
 
+import esMore from './es.more';
+
 const es = {
+    ...esMore,
     // General
     loading: "Cargando...",
     close: "Cerrar",
@@ -234,7 +237,7 @@ const es = {
         eventSuggestion: "💃 Evento: <b>Clase abierta de Salsa</b> a 800 m · 6:30 pm.",
         ticketSuggestion: "🎟️ Sugerencia: Compra tus entradas del <b>Ciclo Latino</b> con descuento.",
         activateAi: "Activá IA para ver recomendaciones personalizadas.",
-        visits: "visits"
+        visits: "visitas"
     },
 
     // Add Review

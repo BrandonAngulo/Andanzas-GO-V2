@@ -7,6 +7,7 @@ import { StickyToolbar } from '../ui/sticky-toolbar';
 import { useI18n } from '../../i18n';
 import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
+import { RecreationBadge } from '../shared/RecreationBadge';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import { Search, X, Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
@@ -38,6 +39,7 @@ const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; feature
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           style={imagePositionStyle(site.image_position)}
         />
+        <RecreationBadge credit={site.image_credit} className="absolute bottom-2 left-2 z-10" />
         {featured && (
           <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-caption font-semibold text-ink-foreground">
             <Star className="h-3 w-3 fill-current text-gold" aria-hidden="true" />

@@ -30,7 +30,8 @@ import { DuelModeHub } from './game-modes/DuelModeHub';
 import { ClassicModeHub } from './game-modes/ClassicModeHub';
 import { VocabularyModeHub } from './game-modes/VocabularyModeHub';
 import { GameProfilePane } from './PerfilPanel';
-
+
+import { useI18n } from '../../i18n';
 interface JuegosPanelProps {
     /** Abre el diálogo para iniciar sesión o crear cuenta (invitados). */
     onRequestAccount?: () => void;
@@ -38,6 +39,7 @@ interface JuegosPanelProps {
 }
 
 export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestAccount }) => {
+    const { t } = useI18n();
     const { isGuest } = useAuth();
     const [showGameProfile, setShowGameProfile] = useState(false);
     const [games, setGames] = useState<Game[]>([]);
@@ -97,7 +99,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
     if (loading) {
         return (
             <div className="flex justify-center py-20 text-muted-foreground animate-pulse">
-                Cargando desafíos...
+                {t('play.loading')}
             </div>
         );
     }
@@ -106,9 +108,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
         return (
             <div className="flex flex-col items-center justify-center py-20 text-center">
                 <Gamepad2 className="w-16 h-16 text-muted-foreground/30 mb-4" />
-                <h3 className="text-xl font-bold mb-2">Aún no hay juegos disponibles</h3>
+                <h3 className="text-xl font-bold mb-2">{t('play.noGames')}</h3>
                 <p className="text-muted-foreground max-w-md">
-                    Estamos preparando nuevas trivias y desafíos para que pongas a prueba tus conocimientos sobre la cultura.
+                    {t('play.noGamesBody')}
                 </p>
             </div>
         );
@@ -117,7 +119,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
     return (
         <ScrollArea className="h-full bg-background">
             <div className="relative mx-auto max-w-[92rem] space-y-4 overflow-hidden p-3 pb-16 md:p-5 md:pb-16 lg:pb-16">
-                <PageHeader title="Jugar" subtitle="Elegí una aventura, retá lo que sabés y convertí cada respuesta en un nuevo descubrimiento." className="mb-1" actions={<Button variant="outline" className="rounded-full" onClick={() => setShowGameProfile(true)}><Trophy className="mr-2 h-4 w-4" aria-hidden="true" /> Mi perfil de juego</Button>} />
+                <PageHeader title={t('play.play')} subtitle={t('play.subtitle')} className="mb-1" actions={<Button variant="outline" className="rounded-full" onClick={() => setShowGameProfile(true)}><Trophy className="mr-2 h-4 w-4" aria-hidden="true" /> {t('play.myGameProfile')}</Button>} />
                 <GameProfilePane open={showGameProfile} onClose={() => setShowGameProfile(false)} />
 
             {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
@@ -127,18 +129,18 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                     <ScrollArea className="w-full">
                         <TabsList className="inline-flex h-auto w-max items-center gap-1 rounded-xl bg-muted p-1">
                             <TabsTrigger value="juegos" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Gamepad2 className="h-4 w-4" /> Juegos
+                                <Gamepad2 className="h-4 w-4" /> {t('play.tabGames')}
                             </TabsTrigger>
                             <TabsTrigger value="podio" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Trophy className="h-4 w-4" /> Salón de la Fama
+                                <Trophy className="h-4 w-4" /> {t('play.tabHallOfFame')}
                             </TabsTrigger>
                         </TabsList>
                     </ScrollArea>
                     <div className="shrink-0 self-end lg:self-auto">
                         <AndiGuia
-                            title="Elegí cómo querés jugar"
-                            message="Cada modo propone un viaje distinto. Empezá por el que más te intrigue: no hace falta saberlo todo, porque cada respuesta también te revela algo nuevo."
-                            actionLabel="Elegir mi juego"
+                            title={t('play.guideTitle')}
+                            message={t('play.guideMessage')}
+                            actionLabel={t('play.guideAction')}
                             variant="tip"
                         />
                     </div>
@@ -149,7 +151,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         <div className="mb-4 flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-sm dark:border">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Zap className="h-5 w-5" /></span>
                             <div className="min-w-0 flex-1">
-                                <div className="type-overline text-primary">Regla especial de la semana</div>
+                                <div className="type-overline text-primary">{t('play.weeklyRule')}</div>
                                 <div className="font-bold leading-tight">{activeModifier.label}</div>
                                 <div className="text-xs text-muted-foreground">{activeModifier.description}</div>
                             </div>
@@ -167,7 +169,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 game={game}
                                 imageSrc="/images/games/trivia-go-andi-card-v1.png"
                                 title="TRIVIA GO"
-                                description="Recorré el mundo con preguntas de cultura, ciencia, lugares e historias. Elegí un modo y descubrí algo nuevo con Andi."
+                                description={t('play.triviaDescription')}
                                 onInstructions={() => setActiveInstructionsGame(game)}
                                 onPlay={() => launchGame(game)}
                             />
@@ -198,9 +200,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 {isUpcoming && (
                                     <div className="bg-yellow-500 text-white text-[9px] font-bold px-2.5 py-1 rounded-md uppercase flex items-center gap-1 shadow-sm mb-1.5 tracking-wider inline-flex">
                                         {game.show_countdown && game.release_at ? (
-                                            <><Clock className="w-3 h-3" /> Faltan {Math.max(1, Math.ceil((new Date(game.release_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} días</>
+                                            <><Clock className="w-3 h-3" /> {t('play.daysLeft', { count: Math.max(1, Math.ceil((new Date(game.release_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) })}</>
                                         ) : (
-                                            <><CalendarDays className="w-3 h-3" /> Próximamente</>
+                                            <><CalendarDays className="w-3 h-3" /> {t('play.comingSoon')}</>
                                         )}
                                     </div>
                                 )}
@@ -210,7 +212,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                     </div>
                                 )}
                                 <h3 className={`text-base sm:text-lg font-bold drop-shadow-md line-clamp-2 uppercase tracking-tight leading-tight ${overCover ? 'text-white' : 'text-primary'}`} style={titleStyle}>
-                                    {game.cover_title?.trim() || game.title?.trim() || 'Juego cultural'}
+                                    {game.cover_title?.trim() || game.title?.trim() || t('play.culturalGame')}
                                 </h3>
                                 {(game.cover_subtitle) && (
                                     <p className={`text-[10px] font-bold mt-1 tracking-wide line-clamp-1 ${overCover ? 'text-white/90' : 'text-foreground/80'}`}>
@@ -221,17 +223,17 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                         </div>
                         <CardContent className="flex flex-1 flex-col p-3.5">
                             <p className="mb-3 flex-1 text-[0.82rem] leading-relaxed text-muted-foreground line-clamp-2">
-                                {game.description || 'Poné a prueba tus conocimientos en este desafío especial.'}
+                                {game.description || t('play.defaultDescription')}
                             </p>
                             
                             <div className="mb-3 grid grid-cols-2 gap-2 text-xs font-medium text-muted-foreground">
                                 <div className="flex items-center gap-1.5 rounded-lg bg-muted/50 p-2">
                                     <Zap className="h-4 w-4 text-primary" />
-                                    <span>{game.difficulty_level === 'easy' ? 'Fácil' : game.difficulty_level === 'medium' ? 'Media' : game.difficulty_level === 'hard' ? 'Difícil' : 'Variable'}</span>
+                                    <span>{game.difficulty_level === 'easy' ? t('play.diffEasy') : game.difficulty_level === 'medium' ? t('play.diffMedium') : game.difficulty_level === 'hard' ? t('play.diffHard') : t('play.diffVariable')}</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 bg-muted/50 p-2 rounded-lg">
                                     <Trophy className="w-4 h-4 text-yellow-500" />
-                                    <span>{game.base_points_reward} Puntos</span>
+                                    <span>{game.base_points_reward} {t('play.points')}</span>
                                 </div>
                             </div>
                             
@@ -241,21 +243,21 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                         variant="outline" 
                                         className="shadow-md hover:shadow-lg transition-shadow bg-background"
                                         onClick={() => setActiveInstructionsGame(game)}
-                                        title="Cómo Jugar"
+                                        title={t('play.howToPlayTitle')}
                                     >
-                                        <Info className="w-4 h-4 mr-2 text-primary" /> Cómo jugar
+                                        <Info className="w-4 h-4 mr-2 text-primary" /> {t('play.howToPlay')}
                                     </Button>
                                     <Button
                                         className="shadow-md hover:shadow-lg transition-shadow group-hover:bg-primary/90"
                                         onClick={() => launchGame(game)}
                                     >
                                         <PlayCircle className="w-5 h-5 mr-2" />
-                                        Jugar
+                                        {t('play.play')}
                                     </Button>
                                 </div>
                             ) : (
                                     <Button className="w-full shadow-md" disabled variant="secondary">
-                                        En Preparación
+                                        {t('play.inPreparation')}
                                     </Button>
                                 )}
                             </CardContent>
@@ -273,9 +275,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                     <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-warm ring-2 ring-card" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="type-overline text-primary">Volvé cada día</p>
-                                    <h3 className="mt-0.5 font-bold text-foreground">Pregunta del día</h3>
-                                    <p className="mt-0.5 text-xs leading-tight text-muted-foreground">Respondé la de hoy y mantené viva tu racha.</p>
+                                    <p className="type-overline text-primary">{t('play.comeBackDaily')}</p>
+                                    <h3 className="mt-0.5 font-bold text-foreground">{t('play.dailyQuestion')}</h3>
+                                    <p className="mt-0.5 text-xs leading-tight text-muted-foreground">{t('play.dailyHint')}</p>
                                 </div>
                                 <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
                             </button>
@@ -285,16 +287,16 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
 
                             <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) setAdventureGame(g); }} className="group relative min-h-[5rem] overflow-hidden rounded-xl bg-primary p-3 text-left text-primary-foreground shadow-sm transition-shadow hover:shadow-md">
                                 <Sparkles className="absolute -right-2 -top-4 h-16 w-16 text-white/10" />
-                                <p className="type-overline text-primary">Modo principal</p>
-                                <div className="mt-0.5 flex items-center justify-between gap-3"><div><h3 className="font-bold">Continuar Aventura</h3><p className="mt-0.5 text-[11px] text-white/70">Volvé al mapa de Sabores de Cali.</p></div><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-1"><ChevronRight className="h-5 w-5" /></span></div>
+                                <p className="type-overline text-primary">{t('play.mainMode')}</p>
+                                <div className="mt-0.5 flex items-center justify-between gap-3"><div><h3 className="font-bold">{t('play.continueAdventure')}</h3><p className="mt-0.5 text-[11px] text-white/70">{t('play.backToFlavorsMap')}</p></div><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-1"><ChevronRight className="h-5 w-5" /></span></div>
                             </button>
 
                             <button type="button" onClick={() => { const g = games.find(isTriviaGo); if (g) openPlaceHub(g); }} className="group flex min-h-[5rem] items-center gap-3 rounded-xl bg-accent p-3 text-left shadow-sm transition-shadow hover:shadow-md sm:col-span-2 lg:col-span-1">
                                 <div className="rounded-xl bg-accent p-2 text-primary"><MapPinned className="h-5 w-5" /></div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="type-overline text-primary">El mundo también se juega</p>
-                                    <h3 className="mt-0.5 truncate font-bold text-foreground">Jugar por lugar</h3>
-                                    <p className="mt-0.5 line-clamp-1 text-xs leading-tight text-muted-foreground">Cali, el Valle, Colombia y el mundo.</p>
+                                    <p className="type-overline text-primary">{t('play.worldIsPlayed')}</p>
+                                    <h3 className="mt-0.5 truncate font-bold text-foreground">{t('play.playByPlace')}</h3>
+                                    <p className="mt-0.5 line-clamp-1 text-xs leading-tight text-muted-foreground">{t('play.placeHint')}</p>
                                 </div>
                                 <ChevronRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
                             </button>
@@ -303,7 +305,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                 </TabsContent>
                 
                 <TabsContent value="podio">
-                    {isGuest && <p className="mb-3 rounded-xl border bg-card px-4 py-3 text-label text-muted-foreground">El Salón de la Fama es solo para cuentas registradas. Creá tu cuenta para participar.</p>}
+                    {isGuest && <p className="mb-3 rounded-xl border bg-card px-4 py-3 text-label text-muted-foreground">{t('play.hallGuestNote')}</p>}
                     <LeaderboardPanel />
                 </TabsContent>
             </Tabs>
@@ -321,19 +323,19 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                 <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto p-0 [&>button]:right-3 [&>button]:top-3 [&>button]:z-30 [&>button]:flex [&>button]:h-9 [&>button]:w-9 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-slate-200 [&>button]:bg-white [&>button]:text-[#073c43] [&>button]:opacity-100 [&>button]:shadow-lg [&>button]:transition-transform [&>button:hover]:scale-105">
                     <div className="relative overflow-hidden bg-ink px-5 py-4 text-white">
                         <DialogHeader className="max-w-[68%] text-left">
-                            <p className="type-overline text-primary">Andi te acompaña</p>
+                            <p className="type-overline text-primary">{t('play.andiWithYou')}</p>
                             <DialogTitle className="mt-1 text-2xl font-bold text-white">
-                                {modeMenuView === 'places' ? 'Elegí un lugar' : 'Elegí un modo de juego'}
+                                {modeMenuView === 'places' ? t('play.pickPlace') : t('play.pickMode')}
                             </DialogTitle>
                             <DialogDescription className="mt-1 text-sm text-white/80">
                                 {modeMenuView === 'places'
-                                    ? '¿De qué parte del mundo querés poner a prueba tus conocimientos?'
-                                    : 'Una elección y listo: cada partida tiene su propio ritmo.'}
+                                    ? t('play.pickPlaceHint')
+                                    : t('play.pickModeHint')}
                             </DialogDescription>
                         </DialogHeader>
                         <img
                             src="/brand/andi/andi-app-mark-512.png"
-                            alt="Andi te ayuda a elegir una partida."
+                            alt={t('play.andiHelpsAlt')}
                             className="absolute -bottom-3 right-3 h-28 w-28 rounded-full object-cover shadow-2xl ring-2 ring-white/30"
                             loading="eager"
                             decoding="async"
@@ -347,7 +349,7 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 onClick={() => setModeMenuView('modes')}
                                 className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground"
                             >
-                                <ChevronLeft className="h-4 w-4" /> Volver a los modos
+                                <ChevronLeft className="h-4 w-4" /> {t('play.backToModes')}
                             </button>
                             {themeChoices.filter(theme => theme.kind === 'place' && theme.key !== 'world_general').map(theme => (
                                 <button
@@ -358,8 +360,8 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 >
                                     <div className="rounded-xl bg-accent p-2.5 text-primary"><MapPinned className="h-5 w-5" /></div>
                                     <div className="flex-1">
-                                        <div className="font-bold">¿Qué tanto sabés de {theme.label}?</div>
-                                        <div className="text-xs text-muted-foreground">15 preguntas para recorrer sus lugares, historias y cultura.</div>
+                                        <div className="font-bold">{t('play.howMuchDoYouKnow', { place: theme.label })}</div>
+                                        <div className="text-xs text-muted-foreground">{t('play.placeQuiz15')}</div>
                                     </div>
                                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
                                 </button>
@@ -376,12 +378,12 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 <img src="/images/games/trivia-go/aventura-sabores-cali-game-map-v4.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[center_28%] transition duration-700 group-hover:scale-110" />
                                 <div className="absolute inset-0 bg-[#073c43]/10" />
                             </div>
-                            <img src="/images/games/trivia-go/andi-adventure-guide-v1.png" alt="Andi te invita al modo Aventura" className="absolute -bottom-4 left-8 z-10 h-[7.2rem] w-[7.2rem] object-contain drop-shadow-xl transition-transform group-hover:-translate-y-1" />
+                            <img src="/images/games/trivia-go/andi-adventure-guide-v1.png" alt={t('play.andiAdventureAlt')} className="absolute -bottom-4 left-8 z-10 h-[7.2rem] w-[7.2rem] object-contain drop-shadow-xl transition-transform group-hover:-translate-y-1" />
                             <div className="relative z-10 min-w-0 flex-1 p-3.5 pl-3">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 type-overline text-primary"><Sparkles className="h-3 w-3" /> Modo principal</span>
-                                <div className="mt-1.5 text-xl font-bold leading-none">Aventura</div>
-                                <div className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">10 niveles, una categoría por dominar y nuevos amigos por descubrir.</div>
-                                <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-primary">Entrar al mapa <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 type-overline text-primary"><Sparkles className="h-3 w-3" /> {t('play.mainMode')}</span>
+                                <div className="mt-1.5 text-xl font-bold leading-none">{t('play.adventure')}</div>
+                                <div className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">{t('play.adventureHint')}</div>
+                                <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-primary">{t('play.enterMap')} <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                             </div>
                         </button>
                         <button
@@ -392,9 +394,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <Globe2 className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Globe2 className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-primary">Explorá sin límites</div>
-                                <div className="font-bold">Partida clásica</div>
-                                <div className="text-xs text-muted-foreground">Una mezcla general de temas, formatos y territorios del banco completo.</div>
+                                <div className="type-overline text-primary">{t('play.exploreNoLimits')}</div>
+                                <div className="font-bold">{t('play.classicGame')}</div>
+                                <div className="text-xs text-muted-foreground">{t('play.classicHint')}</div>
                             </div>
                             <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                         </button>
@@ -406,9 +408,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <Timer className="absolute -right-2 -top-3 h-20 w-20 text-primary/10" />
                             <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Timer className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-primary">Piensa rápido</div>
-                                <div className="font-bold">Contrarreloj</div>
-                                <div className="text-xs text-muted-foreground">2 minutos, 15 preguntas y un solo error: pensá rápido y llegá al final.</div>
+                                <div className="type-overline text-primary">{t('play.thinkFast')}</div>
+                                <div className="font-bold">{t('play.timed')}</div>
+                                <div className="text-xs text-muted-foreground">{t('play.timedHint')}</div>
                             </div>
                             <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                         </button>
@@ -420,9 +422,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <Swords className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Swords className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-primary">Retá a alguien</div>
-                                <div className="font-bold">Duelo</div>
-                                <div className="text-xs text-muted-foreground">Respondé 10 preguntas, compartí el reto y descubrí quién conoce más.</div>
+                                <div className="type-overline text-primary">{t('play.challengeSomeone')}</div>
+                                <div className="font-bold">{t('play.duel')}</div>
+                                <div className="text-xs text-muted-foreground">{t('play.duelHint')}</div>
                             </div>
                             <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                         </button>
@@ -434,9 +436,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             <MapPinned className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                             <div className="relative rounded-xl bg-warm p-2.5 text-warm-foreground"><MapPinned className="h-5 w-5" /></div>
                             <div className="relative flex-1">
-                                <div className="type-overline text-primary">Elegí un destino</div>
-                                <div className="font-bold">Jugar por lugar</div>
-                                <div className="text-xs text-muted-foreground">Elegí un país, una región o una ciudad y demostrá cuánto conocés.</div>
+                                <div className="type-overline text-primary">{t('play.pickDestination')}</div>
+                                <div className="font-bold">{t('play.playByPlace')}</div>
+                                <div className="text-xs text-muted-foreground">{t('play.destinationHint')}</div>
                             </div>
                             <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                         </button>
@@ -450,9 +452,9 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                 <Languages className="absolute -right-2 -top-3 h-20 w-20 text-primary" />
                                 <div className="relative rounded-xl bg-primary p-2.5 text-primary-foreground"><Languages className="h-5 w-5" /></div>
                                 <div className="relative flex-1">
-                                    <div className="type-overline text-primary">Habla como en Cali</div>
+                                    <div className="type-overline text-primary">{t('play.speakLikeCali')}</div>
                                     <div className="font-bold">{theme.label}</div>
-                                    <div className="text-xs text-muted-foreground">Palabras y expresiones para hablar como se habla en Cali.</div>
+                                    <div className="text-xs text-muted-foreground">{t('play.vocabHint')}</div>
                                 </div>
                                 <ChevronRight className="relative h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
                             </button>

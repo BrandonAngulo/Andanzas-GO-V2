@@ -21,5 +21,8 @@ const TINT_BY_CATEGORY: Record<CategoryKey, string> = {
 export const tintBackground = (key?: CategoryKey | null): string =>
   `hsl(var(--${TINT_BY_CATEGORY[key ?? 'otros'] ?? 'tint-neutro'}))`;
 
+/** Los créditos de imagen que indican ilustración o recreación (no foto real) activan el aviso al público. */
+export const isArtisticRecreation = (credit?: string | null): boolean => !!credit && /ilustraci|ilustrad|recreaci|generad[ao] con|arte (digital|original)/i.test(credit);
+
 /** Una ilustración (no una foto) se reconoce por su ruta: ilus_*.png o la carpeta illustrations/. */
 export const isIllustration = (src?: string | null): boolean => !!src && /\/(ilus[_-][^/]*|illustrations?\/[^?]*)/i.test(src);
