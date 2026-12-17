@@ -10,6 +10,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
 import { useI18n } from '../../i18n';
+import { useBackToClose } from '../../lib/backStack';
 import { cn, getTranslated } from '../../lib/utils';
 import { CATEGORIES, getCategoryMeta } from '../../lib/categories';
 import { Switch } from '../ui/switch';
@@ -404,6 +405,8 @@ const MapWrapper = (props: MapaGoogleProps) => {
     const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
     const watchIdRef = useRef<number | null>(null);
     const [showFilterPanel, setShowFilterPanel] = useState(false);
+    // En celular el panel de filtros se abre como hoja a pantalla completa: «atrás» lo cierra (en PC es un desplegable).
+    useBackToClose(showFilterPanel && window.matchMedia('(max-width: 767px)').matches, () => setShowFilterPanel(false));
     const [searching, setSearching] = useState(false);
     const isFirstLocationUpdate = useRef(true);
     const es = language === 'es';
