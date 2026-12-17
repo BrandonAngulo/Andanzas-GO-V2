@@ -42,7 +42,7 @@ const ROUTE_VISUALS: Array<{ keywords: string[]; visual: RouteVisual }> = [
   {
     keywords: ['papel', 'liter', 'libro', 'letra'],
     visual: {
-      image: '/routes/ruta_literatura.jpg',
+      image: '/images/editorial/v1/route-cali-de-papel-v1.webp',
       overlay: 'from-sky-950/5 via-blue-950/20 to-[#102a43]/95',
       accent: 'text-sky-200',
     },
@@ -64,11 +64,22 @@ const DEFAULT_ROUTE_VISUAL: RouteVisual = {
 };
 
 const SITE_IMAGES: Record<string, string> = {
-  s39: '/images/imperdibles/banner_ruta_colonial.png',
+  s3: '/images/editorial/v1/site-bulevar-del-rio-v1.webp',
+  s8: '/images/editorial/v1/site-gato-de-tejada-v1.webp',
+  s11: '/images/editorial/v1/site-loma-de-la-cruz-v1.webp',
+  s14: '/images/editorial/v1/site-teatro-la-mascara-v1.webp',
+  s21: '/images/editorial/v1/site-plazoleta-jairo-varela-v1.webp',
+  s39: '/images/editorial/v1/site-plaza-de-cayzedo-v1.webp',
+  s40: '/images/editorial/v1/site-torre-de-cali-v1.webp',
+  s52: '/images/editorial/v1/site-monumento-jovita-v1.webp',
+  s108: '/images/editorial/v1/site-edificio-otero-v1.webp',
+  s122: '/images/editorial/v1/site-universidad-del-valle-v1.webp',
+  s137: '/images/editorial/v1/site-estadio-pascual-guerrero-v1.webp',
+  s139: '/images/editorial/v1/site-iglesia-la-merced-v1.webp',
+  s140: '/images/editorial/v1/site-san-francisco-torre-mudejar-v1.webp',
   s12: '/images/imperdibles/banner_ruta_colonial.png',
   s57: '/images/imperdibles/banner_ruta_colonial.png',
   s2: '/images/imperdibles/banner_ruta_colonial.png',
-  s3: '/images/banners/banner_bulevar_rio.png',
   s19: '/images/capilla_san_antonio.png',
   // La ruta de naturaleza conserva imágenes locales aun si una URL editorial expira.
   s20: '/routes/ruta_naturaleza.jpg',
@@ -76,6 +87,38 @@ const SITE_IMAGES: Record<string, string> = {
   s65: '/images/banners/banner_tres_cruces.png',
   s5: '/images/imperdibles/banner_ruta_colonial.png',
 };
+
+export const DEFAULT_SITE_IMAGE = '/images/banners/unified/explorar-v2.webp';
+export const DEFAULT_EVENT_IMAGE = '/images/banners/unified/eventos-v2.webp';
+
+const LEGACY_IMAGE_FALLBACKS: Record<string, string> = {
+  '/images/Biblioteca_Mario_Carvajal_Univalle.jpg': '/images/editorial/v1/site-universidad-del-valle-v1.webp',
+  '/images/Bulevar_del_Rio_Cali.jpg': '/images/editorial/v1/site-bulevar-del-rio-v1.webp',
+  '/images/Cerro_de_las_Tres_Cruces_Cali.jpg': '/images/banners/banner_tres_cruces.png',
+  '/images/Complejo_Religioso_San_Francisco.jpg': '/images/editorial/v1/site-san-francisco-torre-mudejar-v1.webp',
+  '/images/Edificio_Otero.jpg': '/images/editorial/v1/site-edificio-otero-v1.webp',
+  '/images/Estadio_Olimpico_Pascual_Guerrero.jpg': '/images/editorial/v1/site-estadio-pascual-guerrero-v1.webp',
+  '/images/Gato_de_Tejada.jpg': '/images/editorial/v1/site-gato-de-tejada-v1.webp',
+  '/images/Monumento_a_Jovita_Feijoo.jpg': '/images/editorial/v1/site-monumento-jovita-v1.webp',
+  '/images/Monumento_a_Sebasti%C3%A1n_de_Belalc%C3%A1zar%2C_Cali.jpg': '/images/imperdibles/banner_ruta_colonial.png',
+  '/images/Parque_Artesanal_Loma_de_la_Cruz.jpg': '/images/editorial/v1/site-loma-de-la-cruz-v1.webp',
+  '/images/Plaza_de_Cayzedo.jpg': '/images/editorial/v1/site-plaza-de-cayzedo-v1.webp',
+  '/images/Plazoleta_Jairo_Varela%2C_Cali.jpg': '/images/editorial/v1/site-plazoleta-jairo-varela-v1.webp',
+  '/images/Torre_de_Cali_2.jpg': '/images/editorial/v1/site-torre-de-cali-v1.webp',
+};
+
+export function getCuratedSiteImage(siteId?: string | null) {
+  return siteId ? SITE_IMAGES[siteId] : undefined;
+}
+
+export function getImageFallback(src?: string | null) {
+  if (!src) return DEFAULT_SITE_IMAGE;
+  const editorialMatch = src.match(/\/content\/editorial\/v1\/([^?]+)/i);
+  if (editorialMatch) return `/images/editorial/v1/${editorialMatch[1]}`;
+  return Object.entries(LEGACY_IMAGE_FALLBACKS)
+    .find(([legacyPath]) => src.includes(legacyPath))?.[1]
+    || DEFAULT_SITE_IMAGE;
+}
 
 export function normalizeMediaName(name = '') {
   return name
@@ -98,21 +141,32 @@ function findCuratedRouteVisual(route: Pick<Ruta, 'nombre'>) {
   )?.visual;
 }
 
-/**
- * Approved local artwork is intentionally preferred over remote editorial URLs.
- * This keeps route identity stable even when a storage object is moved or removed.
- */
+/** Supabase/editorial data is primary; the curated local artwork is the offline fallback. */
 export function getRouteImage(route: Pick<Ruta, 'nombre' | 'image_url' | 'coverUrl'>) {
-  return findCuratedRouteVisual(route)?.image
-    || route.image_url
+  return route.image_url
     || route.coverUrl
+    || findCuratedRouteVisual(route)?.image
     || DEFAULT_ROUTE_VISUAL.image;
+}
+
+export function getRouteFallbackImage(route: Pick<Ruta, 'nombre'>) {
+  return findCuratedRouteVisual(route)?.image || DEFAULT_ROUTE_VISUAL.image;
 }
 
 export function getSiteImage(site: Site | undefined, route?: Pick<Ruta, 'nombre' | 'image_url' | 'coverUrl'>) {
   if (!site) return route ? getRouteImage(route) : DEFAULT_ROUTE_VISUAL.image;
-  return SITE_IMAGES[site.id]
-    || site.fotos?.find(Boolean)
+  const editorialImage = site.fotos?.find(Boolean)
     || site.logoUrl
-    || (route ? getRouteImage(route) : DEFAULT_ROUTE_VISUAL.image);
+    || getCuratedSiteImage(site.id);
+  if (editorialImage) {
+    const legacyFallback = Object.entries(LEGACY_IMAGE_FALLBACKS)
+      .find(([legacyPath]) => editorialImage.includes(legacyPath))?.[1];
+    return legacyFallback || editorialImage;
+  }
+  return route ? getRouteImage(route) : DEFAULT_SITE_IMAGE;
+}
+
+export function getSiteFallbackImage(site?: Site, route?: Pick<Ruta, 'nombre' | 'image_url' | 'coverUrl'>) {
+  return getCuratedSiteImage(site?.id)
+    || (route ? getRouteFallbackImage(route) : DEFAULT_SITE_IMAGE);
 }

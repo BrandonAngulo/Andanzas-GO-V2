@@ -7,9 +7,9 @@ import { Input } from '../../ui/input';
 import { Textarea } from '../../ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { Save, ArrowLeft, Loader2, Image as ImageIcon } from 'lucide-react';
-import { supabase } from '../../../lib/supabaseClient';
 import { toast } from 'sonner';
 import { ImagePositioner, normalizeImagePosition } from '../../shared/ImagePositioner';
+import { uploadPublicImage } from '../../../lib/media-upload';
 
 /** ISO (UTC) -> valor de <input type="datetime-local"> en hora local del navegador. */
 const toLocalInput = (iso?: string | null): string => {
@@ -81,19 +81,7 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
 
         try {
             setUploadingImage(true);
-            const fileExt = file.name.split('.').pop();
-            const fileName = `evento_${Date.now()}.${fileExt}`;
-            const filePath = `events/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('images')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('images')
-                .getPublicUrl(filePath);
+            const publicUrl = await uploadPublicImage(file, 'events', 'evento');
 
             setFormData(prev => ({ ...prev, img: publicUrl }));
             toast.success("Imagen subida exitosamente");

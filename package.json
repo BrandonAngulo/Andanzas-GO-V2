@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.mjs",
     "design:metrics": "node scripts/design-metrics.mjs",
+    "media:audit": "node scripts/audit-media.mjs",
+    "media:optimize": "node scripts/optimize-editorial-images.mjs",
     "check": "npm run typecheck && npm run build",
     "build": "tsc && vite build",
     "preview": "vite preview"

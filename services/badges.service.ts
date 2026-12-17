@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { uploadPublicImage } from '../lib/media-upload';
 
 /** Fila cruda de la tabla `badges` tal como la gestiona el admin (sin mapear el ícono a componente). */
 export interface BadgeRow {
@@ -60,13 +61,8 @@ export const badgesService = {
         if (error) throw error;
     },
 
-    /** Sube una ilustración opcional al bucket público `images` y devuelve su URL pública. */
+    /** Sube una ilustración opcional a la biblioteca pública y devuelve su URL. */
     async uploadImage(file: File): Promise<string> {
-        const ext = file.name.split('.').pop();
-        const path = `badges/badge_${Date.now()}.${ext}`;
-        const { error } = await supabase.storage.from('images').upload(path, file);
-        if (error) throw error;
-        const { data } = supabase.storage.from('images').getPublicUrl(path);
-        return data.publicUrl;
+        return uploadPublicImage(file, 'badges', 'badge');
     },
 };

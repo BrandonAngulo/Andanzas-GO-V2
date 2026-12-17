@@ -29,7 +29,7 @@ import { gamificationService } from '../../services/gamification.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'sonner';
 import { LazyImage } from '../ui/lazy-image';
-import { getSiteImage } from '../../lib/route-media';
+import { getSiteFallbackImage, getSiteImage } from '../../lib/route-media';
 
 interface ActiveRouteBannerProps {
   route: Ruta;
@@ -389,6 +389,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                       >
                         <LazyImage
                           src={getSiteImage(stop, route)}
+                          fallbackSrc={getSiteFallbackImage(stop, route)}
                           alt=""
                           className="h-full w-full"
                           textFallback={`${index + 1}`}
@@ -430,6 +431,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
             >
               <LazyImage
                 src={currentImage}
+                fallbackSrc={getSiteFallbackImage(currentPoint, route)}
                 alt=""
                 className="h-full w-full"
                 textFallback={currentPointName}

@@ -3,6 +3,7 @@ import { cn } from '../../lib/utils';
 import { Image as ImageIcon } from 'lucide-react';
 import type { CategoryKey } from '../../lib/categories';
 import { isIllustration, tintBackground } from '../../lib/tints';
+import { getImageFallback } from '../../lib/route-media';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     fallbackSrc?: string;
@@ -19,6 +20,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     textFallback,
     tint,
     style,
+    loading = 'lazy',
     onLoad,
     onError,
     ...props
@@ -28,15 +30,13 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     const [resolvedSrc, setResolvedSrc] = useState(src);
     const imgRef = useRef<HTMLImageElement>(null);
 
-    // Reset status when src changes
+    // Reset status when src changes. Site cards with no source still receive a
+    // category-safe editorial cover instead of rendering an empty error block.
     useEffect(() => {
-        setResolvedSrc(src);
-        if (!src) {
-            setStatus('error');
-        } else {
-            setStatus('loading');
-        }
-    }, [src]);
+        const initialSrc = src || fallbackSrc || (tint ? getImageFallback(src) : undefined);
+        setResolvedSrc(initialSrc);
+        setStatus(initialSrc ? 'loading' : 'error');
+    }, [src, fallbackSrc, tint]);
 
     // Una imagen en caché puede terminar de cargar antes de que corra el efecto anterior (que la
     // devolvía a 'loading' y la dejaba en el esqueleto para siempre): se vuelve a comprobar aquí.
@@ -51,8 +51,9 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     };
 
     const handleError: React.ReactEventHandler<HTMLImageElement> = (event) => {
-        if (fallbackSrc && resolvedSrc !== fallbackSrc) {
-            setResolvedSrc(fallbackSrc);
+        const effectiveFallback = fallbackSrc || (tint ? getImageFallback(resolvedSrc) : undefined);
+        if (effectiveFallback && resolvedSrc !== effectiveFallback) {
+            setResolvedSrc(effectiveFallback);
             setStatus('loading');
             return;
         }
@@ -90,7 +91,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
                     ref={imgRef}
                     src={resolvedSrc}
                     alt={alt}
-                    loading="eager" // Changed to eager to force immediate attempt and likely trigger onError faster if broken
+                    loading={loading}
+                    decoding="async"
                     onLoad={handleLoad}
                     onError={handleError}
                     className={cn(

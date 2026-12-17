@@ -1,0 +1,32 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sourceDir = path.join(root, 'docs', 'visual-system', 'source', 'v1');
+const outputDir = path.join(root, 'public', 'images', 'editorial', 'v1');
+
+const assets = [
+  ['route-cali-de-papel-v1.source.png', 'route-cali-de-papel-v1.webp'],
+  ['site-iglesia-la-merced-v1.source.png', 'site-iglesia-la-merced-v1.webp'],
+  ['site-estadio-pascual-guerrero-v1.source.png', 'site-estadio-pascual-guerrero-v1.webp'],
+  ['site-teatro-la-mascara-v1.source.png', 'site-teatro-la-mascara-v1.webp'],
+  ['site-bulevar-del-rio-v1.source.png', 'site-bulevar-del-rio-v1.webp'],
+  ['site-edificio-otero-v1.source.png', 'site-edificio-otero-v1.webp'],
+  ['site-gato-de-tejada-v1.source.png', 'site-gato-de-tejada-v1.webp'],
+  ['site-loma-de-la-cruz-v1.source.png', 'site-loma-de-la-cruz-v1.webp'],
+  ['site-monumento-jovita-v1.source.png', 'site-monumento-jovita-v1.webp'],
+  ['site-plaza-de-cayzedo-v1.source.png', 'site-plaza-de-cayzedo-v1.webp'],
+  ['site-plazoleta-jairo-varela-v1.source.png', 'site-plazoleta-jairo-varela-v1.webp'],
+  ['site-san-francisco-torre-mudejar-v1.source.png', 'site-san-francisco-torre-mudejar-v1.webp'],
+  ['site-torre-de-cali-v1.source.png', 'site-torre-de-cali-v1.webp'],
+  ['site-universidad-del-valle-v1.source.png', 'site-universidad-del-valle-v1.webp'],
+];
+
+await Promise.all(assets.map(async ([input, output]) => {
+  await sharp(path.join(sourceDir, input))
+    .resize({ width: 1440, height: 960, fit: 'cover', withoutEnlargement: true })
+    .webp({ quality: 82, effort: 5, smartSubsample: true })
+    .toFile(path.join(outputDir, output));
+  console.log(`Optimized ${output}`);
+}));

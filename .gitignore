@@ -32,3 +32,9 @@ dist-ssr
 
 # Hosting state
 .vercel
+
+# Generated editorial masters and recoverable invalid downloads
+# Delivery assets live in public/images/editorial; these local archives must not
+# increase Git or Vercel deployment size.
+docs/visual-system/source/
+docs/visual-system/quarantine/

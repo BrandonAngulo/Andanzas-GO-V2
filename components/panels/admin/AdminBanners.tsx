@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../lib/supabaseClient';
 import { Card, CardHeader, CardTitle, CardDescription } from '../../ui/card';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
@@ -15,6 +14,7 @@ import { ImagePositioner, imagePositionStyle, normalizeImagePosition, ImagePosit
 import { AVAILABLE_BANNERS } from '../BannerGalleryModal';
 import { BroadcastModal } from './BroadcastModal';
 import { Megaphone } from 'lucide-react';
+import { uploadPublicImage } from '../../../lib/media-upload';
 
 const APP_PANELS = [
     { key: 'explorar', label: 'Explorar Sitios', defaultImg: '/images/banners/unified/explorar-v2.webp' },
@@ -190,20 +190,8 @@ export const AdminBanners = () => {
         if (!editingBanner) return;
         try {
             setUploadingImage(true);
-            const fileExt = file.name.split('.').pop();
             const prefix = editingBanner.isProfile ? 'profile_banner' : 'banner';
-            const fileName = `${prefix}_${editingBanner.key}_${Date.now()}.${fileExt}`;
-            const filePath = `banners/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('images')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('images')
-                .getPublicUrl(filePath);
+            const publicUrl = await uploadPublicImage(file, 'banners', `${prefix}-${editingBanner.key}`);
 
             setEditingBanner({ ...editingBanner, image_url: publicUrl });
             toast.success("Imagen subida. No olvides guardar los cambios.");

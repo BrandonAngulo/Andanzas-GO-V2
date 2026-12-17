@@ -4,7 +4,7 @@ import type { Site } from '../../types';
 import type { Imperdible } from '../../lib/imperdibles';
 import { getCategoryKey, getCategoryMeta } from '../../lib/categories';
 import { getTranslated, cn } from '../../lib/utils';
-import { getSiteImage } from '../../lib/route-media';
+import { getSiteFallbackImage, getSiteImage } from '../../lib/route-media';
 import { LazyImage } from '../ui/lazy-image';
 import { Button } from '../ui/button';
 import { imagePositionStyle } from '../shared/ImagePositioner';
@@ -171,6 +171,7 @@ export const MapSheet: React.FC<MapSheetProps> = ({ picks, selected, language, o
               <div className="relative h-28 w-full overflow-hidden rounded-2xl bg-muted">
                 <LazyImage
                   src={getSiteImage(selected)}
+                  fallbackSrc={getSiteFallbackImage(selected)}
                   tint={getCategoryKey(selected.tipo)}
                   alt={selected.nombre}
                   textFallback={selected.nombre}

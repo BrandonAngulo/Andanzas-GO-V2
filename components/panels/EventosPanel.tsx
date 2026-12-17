@@ -9,6 +9,7 @@ import { getCategoryMeta } from '../../lib/categories';
 import { formatEventPrice } from '../../lib/event-price';
 import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
+import { DEFAULT_EVENT_IMAGE } from '../../lib/route-media';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import PublicaCta from '../shared/PublicaCta';
 import { isEventOver } from '../../lib/event-time';
@@ -95,7 +96,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
 
       <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted">
         {event.img ? (
-          <LazyImage src={event.img} alt="" className="h-full w-full object-cover" style={imagePositionStyle(event.image_position)} />
+          <LazyImage src={event.img} fallbackSrc={DEFAULT_EVENT_IMAGE} alt="" className="h-full w-full object-cover" style={imagePositionStyle(event.image_position)} />
         ) : (
           <span className="grid h-full w-full place-items-center bg-primary/10 text-primary/40">
             <Calendar className="h-6 w-6" aria-hidden="true" />

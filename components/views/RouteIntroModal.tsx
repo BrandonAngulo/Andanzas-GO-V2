@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { routesService } from '../../services/routes.service';
 import { imagePositionStyle } from '../shared/ImagePositioner';
-import { getRouteImage, getSiteImage } from '../../lib/route-media';
+import { getRouteFallbackImage, getRouteImage, getSiteFallbackImage, getSiteImage } from '../../lib/route-media';
 import { AchievementEmblem } from '../shared/AchievementEmblem';
 
 interface RouteIntroModalProps {
@@ -121,6 +121,7 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                 <div className="relative h-[39%] shrink-0 overflow-hidden bg-emerald-950 md:h-full md:w-[56%]">
                     <LazyImage
                         src={routeImage}
+                        fallbackSrc={getRouteFallbackImage(route)}
                         className="h-full w-full object-cover"
                         alt=""
                         style={imagePositionStyle(route.image_position)}
@@ -266,6 +267,7 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                                 <span className="relative z-10 h-11 w-11 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-emerald-100 shadow-sm dark:bg-emerald-950">
                                                     <LazyImage
                                                         src={getSiteImage(site, route)}
+                                                        fallbackSrc={getSiteFallbackImage(site, route)}
                                                         alt=""
                                                         className="h-full w-full"
                                                         textFallback={getTranslated(site, 'nombre', language) as string}

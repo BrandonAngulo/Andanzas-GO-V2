@@ -17,7 +17,7 @@ import { cn, formatDuration, getTranslated } from '../../lib/utils';
 import { LazyImage } from '../ui/lazy-image';
 import { Button } from '../ui/button';
 import { imagePositionStyle } from '../shared/ImagePositioner';
-import { getRouteImage } from '../../lib/route-media';
+import { getRouteFallbackImage, getRouteImage } from '../../lib/route-media';
 
 interface RouteCardProps {
   route: Ruta;
@@ -88,6 +88,7 @@ export function RouteDiscoveryCard({
           ) : (
             <LazyImage
               src={mine ? (ownImage as string) : getRouteImage(route)}
+              fallbackSrc={getRouteFallbackImage(route)}
               className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.05]"
               alt=""
               style={ownImage ? imagePositionStyle(route.image_position) : undefined}
