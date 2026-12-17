@@ -462,6 +462,7 @@ export type ActivePanelType =
   | 'paquesepas'
   | 'juegos'
   | 'diccionario'
+  | 'publica'
   | 'admin';
 
 export interface AppFeature {

@@ -5,13 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../..
 import { Button } from '../../ui/button';
 import { useUserData } from '../../../contexts/UserDataContext';
 import { useAuth } from '../../../contexts/AuthContext';
-import { ShieldAlert, Users, Map, BookOpen, Settings, Gamepad2, Landmark, Megaphone, Activity, Info, Calendar, Smile, MessageSquare, UserX, Image, HelpCircle, User, Handshake, Award } from 'lucide-react';
+import { ShieldAlert, Users, Map, BookOpen, Settings, Gamepad2, Landmark, Megaphone, Activity, Info, Calendar, Smile, MessageSquare, UserX, Image, HelpCircle, User, Handshake, Award, Inbox } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../ui/dialog';
 import { useI18n } from '../../../i18n';
 import { AdminCuriosidades } from './AdminCuriosidades';
 import { AdminRutas } from './AdminRutas';
 import { AdminRutasPersonalizadas } from './AdminRutasPersonalizadas';
 import { AdminAlianzas } from './AdminAlianzas';
+import { AdminPropuestas } from './AdminPropuestas';
 import { AdminJuegos } from './AdminJuegos';
 import { AdminSitios } from './AdminSitios';
 import { AdminEventos } from './AdminEventos';
@@ -274,7 +275,7 @@ const AdminGeneral = () => (
 const AdminDashboard: React.FC = () => {
     const { userProfile, setUserProfile } = useUserData();
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState<'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'propuestas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda'>('overview');
     const [showIntroModal, setShowIntroModal] = useState(false);
     const isAdmin = userProfile?.role === 'admin';
     const hasManagementAccess = isAdmin || userProfile?.role === 'editor';
@@ -397,6 +398,13 @@ const AdminDashboard: React.FC = () => {
                         <Handshake className="w-4 h-4 mr-2" /> Alianzas
                     </Button>
                     <Button
+                        variant={activeTab === 'propuestas' ? 'default' : 'outline'}
+                        onClick={() => setActiveTab('propuestas')}
+                        className="rounded-full whitespace-nowrap"
+                    >
+                        <Inbox className="w-4 h-4 mr-2" /> Propuestas
+                    </Button>
+                    <Button
                         variant={activeTab === 'sitios' ? 'default' : 'outline'}
                         onClick={() => setActiveTab('sitios')}
                         className="rounded-full whitespace-nowrap"
@@ -479,6 +487,7 @@ const AdminDashboard: React.FC = () => {
                     {activeTab === 'rutas' && <AdminRutas />}
                     {activeTab === 'rutas_personalizadas' && <AdminRutasPersonalizadas />}
                     {activeTab === 'alianzas' && <AdminAlianzas />}
+                    {activeTab === 'propuestas' && <AdminPropuestas />}
                     {activeTab === 'sitios' && <AdminSitios />}
                     {activeTab === 'eventos' && <AdminEventos />}
                     {activeTab === 'noticias' && <AdminNoticias />}

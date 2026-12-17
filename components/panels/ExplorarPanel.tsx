@@ -11,6 +11,7 @@ import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolb
 import { Search, X, Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
+import PublicaCta from '../shared/PublicaCta';
 import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
 
 // --- Reusable Card Components for the Feed ---
@@ -90,9 +91,11 @@ interface ExplorarPanelProps {
   onOpenLearnEntry?: (entryId: string) => void;
   rutasTematicas: Ruta[];
   onNavigateToTab?: (tab: string, itemId?: string) => void;
+  /** Abre «Publicá en Andanzas». */
+  onPublish?: () => void;
 }
 
-const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, selectedId, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab }) => {
+const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, selectedId, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab, onPublish }) => {
   const { language } = useI18n();
   const { markMatchingAsConsulted } = useUserData();
 
@@ -322,6 +325,10 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
             </div>
           )}
         </div>
+
+        {onPublish && !filtering && (
+          <PublicaCta className="mt-6" onOpen={onPublish} text="Proponé un lugar que Cali debería conocer." />
+        )}
       </div>
     </ScrollArea>
   );

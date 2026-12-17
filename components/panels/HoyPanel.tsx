@@ -9,6 +9,7 @@ import {
   Languages,
   MapPin,
   MapPinned,
+  Megaphone,
   NotebookPen,
   Route as RouteIcon,
   Sparkles,
@@ -273,7 +274,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
       : []),
   ];
 
-  /** Atajos de «Todo Andanzas». «Publicá en Andanzas» se suma cuando exista la sección. */
+  /** Atajos de «Todo Andanzas». */
   const shortcuts: Array<{ id: string; icon: LucideIcon; label: string; panel: ActivePanelType }> = [
     { id: 'lugares', icon: MapPinned, label: es ? 'Lugares' : 'Places', panel: 'explorar' },
     { id: 'agenda', icon: CalendarDays, label: es ? 'Agenda' : 'Events', panel: 'eventos' },
@@ -282,6 +283,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
     ...(dictionaryVisible ? [{ id: 'palabras', icon: Languages, label: es ? 'Diccionario caleño' : 'Cali dictionary', panel: 'diccionario' as ActivePanelType }] : []),
     { id: 'trivia', icon: Gamepad2, label: 'Trivia', panel: 'juegos' },
     { id: 'cuaderno', icon: NotebookPen, label: es ? 'Cuaderno' : 'Notebook', panel: 'perfil' },
+    { id: 'publica', icon: Megaphone, label: es ? 'Publicá en Andanzas' : 'Publish with us', panel: 'publica' },
   ];
 
   /* ────────── Portada: una pregunta y pocas opciones ────────── */

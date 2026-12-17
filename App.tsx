@@ -56,6 +56,7 @@ import { gamificationService } from './services/gamification.service';
 import { analyticsService } from './services/analytics.service';
 import AprenderHub from './components/panels/AprenderHub';
 import PaQueSepasPanel from './components/panels/PaQueSepasPanel';
+import PublicaPanel from './components/panels/PublicaPanel';
 import AdminDashboard from './components/panels/admin/AdminDashboard';
 import { GameSessionModal } from './components/views/GameSessionModal';
 import { JuegosPanel } from './components/panels/JuegosPanel';
@@ -879,14 +880,15 @@ export default function App() {
                 />
               )}
               {activePanel === 'aprender' && <AprenderHub learnEntries={learnEntries} dictionaryVisible={dictionaryVisible} onNavigate={setActivePanel} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} />}
-              {activePanel === 'explorar' && <ExplorarPanel sites={sites} imperdibles={imperdibles} query={query} onOpenSite={openSite} selectedId={fullView?.type === 'site' ? fullView.data?.id : undefined} onOpenRoute={openRoute} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
-              {activePanel === 'eventos' && <EventosPanel eventos={eventos} query={query} sites={sites} onOpenEvent={openEvent} selectedId={fullView?.type === 'event' ? fullView.data?.id : undefined} />}
+              {activePanel === 'explorar' && <ExplorarPanel sites={sites} imperdibles={imperdibles} query={query} onOpenSite={openSite} selectedId={fullView?.type === 'site' ? fullView.data?.id : undefined} onOpenRoute={openRoute} onPublish={() => setActivePanel('publica')} onNavigateToRoutes={() => setActivePanel('rutas')} onNavigateToAprende={() => setActivePanel('paquesepas')} onOpenLearnEntry={(id) => { setPendingLearnEntryId(id); setActivePanel('paquesepas'); }} rutasTematicas={rutasTematicas} onNavigateToTab={(tab, itemId) => { setActivePanel(tab as any); if (tab === 'juegos' && itemId) { setTimeout(() => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId: itemId } })), 300); } }} />}
+              {activePanel === 'eventos' && <EventosPanel eventos={eventos} query={query} sites={sites} onOpenEvent={openEvent} selectedId={fullView?.type === 'event' ? fullView.data?.id : undefined} onPublish={() => setActivePanel('publica')} />}
               {activePanel === 'tendencias' && <TendenciasPanel items={tendencias} query={query} onOpenSite={openSite} />}
               {activePanel === 'favoritos' && <FavoritosPanel ids={favIds} query={query} onOpen={(id) => openSite(getSiteById(id)!)} onToggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} sites={sites} />}
               {activePanel === 'reseñas' && <ResenasPanel reviews={reviews} sites={sites} />}
               {activePanel === 'rutas' && <RutasPanel query={query} rutas={userRoutes} suggestedRoutes={rutasTematicas} newPoints={newRoutePoints} allSites={sites} onAddPoint={(p) => setNewRoutePoints(prev => (prev.find(x => x.id === p.id) ? prev : [...prev, p]))} onRemovePoint={(id) => setNewRoutePoints(prev => prev.filter(x => x.id !== id))} onReorderPoints={setNewRoutePoints} onSave={saveNewRoute} onOpenDetail={openRoute} onTogglePrivacy={toggleRutaPrivacy} onDelete={deleteRoute} onUpdateDetails={updateRouteDetails} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else if (res === 'started') { setActivePanel('mapa'); } }} onCompleteRoute={completeRouteById} routesInProgress={routesInProgress} routesCompleted={routesCompleted} />}
               {activePanel === 'perfil' && <PerfilPanel favCount={favIds.length} reviewsCount={reviews.length} rutasCount={userRoutes.length} insigniasCount={earnedInsignias.length} onOpenInsigniasModal={() => setShowInsigniasModal(true)} routesInProgressCount={routesInProgress.length} routesCompletedCount={routesCompleted.length} favoriteSiteIds={favIds} sites={sites} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} onOpenSite={openSite} onNavigate={setActivePanel} more={{ onOpenSupport: () => setShowSupportModal(true), onOpenAlliances: () => setShowAlliancesModal(true), onShare: handleShare, onOpenAccessibility: () => handleShowAccessibilityMenu(true), onOpenPane: (k) => setMenuPane(k), onNavigate: setActivePanel }} />}
               {activePanel === 'configuracion' && <ConfiguracionPanel theme={theme} setTheme={setTheme} />}
+              {activePanel === 'publica' && <PublicaPanel onRequestAuth={() => setAuthDialogOpen(true)} />}
               {activePanel === 'sobre' && <SobrePanel />}
               {activePanel === 'soporte' && <SoportePanel />}
               {activePanel === 'noticias' && <NoticiasPanel feed={feed} onOpenSite={openSite} sites={sites} />}

@@ -58,6 +58,7 @@ const es = {
         noticias: "Noticias y Novedades",
         juegos: "Entretenimiento",
         diccionario: "Diccionario de jergas y culturas",
+        publica: "Publicá en Andanzas",
         admin: "Panel de Administración"
     },
 

@@ -10,6 +10,7 @@ import { formatEventPrice } from '../../lib/event-price';
 import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
+import PublicaCta from '../shared/PublicaCta';
 
 interface EventosPanelProps {
   eventos: Evento[];
@@ -19,6 +20,8 @@ interface EventosPanelProps {
   /** Evento abierto en el panel de detalle (PC: lista | detalle): se marca en la lista. */
   selectedId?: string;
   onQueryChange?: (q: string) => void;
+  /** Abre «Publicá en Andanzas». */
+  onPublish?: () => void;
 }
 
 const ALL_TYPES = 'Todos los tipos';
@@ -102,7 +105,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
   );
 };
 
-const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, selectedId }) => {
+const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, selectedId, onPublish }) => {
   const { language } = useI18n();
   const es = language === 'es';
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
@@ -383,6 +386,10 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
               {showPast ? 'Ocultar eventos pasados' : `Ver eventos pasados (${expiredCount})`}
             </button>
           </div>
+        )}
+
+        {onPublish && (
+          <PublicaCta className="mt-6" onOpen={onPublish} text="Proponé un evento con al menos una semana de anticipación." />
         )}
       </div>
     </ScrollArea>

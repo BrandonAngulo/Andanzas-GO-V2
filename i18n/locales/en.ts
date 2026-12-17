@@ -58,6 +58,7 @@ const en = {
         noticias: "News & Updates",
         juegos: "Play Zone",
         diccionario: "Slang & Culture Dictionary",
+        publica: "Publish on Andanzas",
         admin: "Admin Dashboard"
     },
 

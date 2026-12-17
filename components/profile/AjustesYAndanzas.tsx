@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Heart, Info, HelpCircle, LogOut, Settings, ShieldAlert, Handshake, Share2, Accessibility } from 'lucide-react';
+import { ChevronRight, Heart, Info, HelpCircle, LogOut, Settings, ShieldAlert, Handshake, Share2, Accessibility, Megaphone } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
@@ -65,6 +65,7 @@ export const AjustesYAndanzas: React.FC<{ actions: MoreActions; showSession?: bo
       <Group title="Andanzas">
         <Row icon={Info} label={es ? 'Sobre Andanzas GO' : 'About Andanzas GO'} onClick={() => actions.onOpenPane('sobre')} />
         <Row icon={Heart} label={es ? 'Apoyá a Andanzas' : 'Support Andanzas'} onClick={actions.onOpenSupport} />
+        <Row icon={Megaphone} label={es ? 'Publicá en Andanzas' : 'Publish on Andanzas'} hint={es ? 'Proponé un lugar, una experiencia o un evento' : 'Suggest a place, experience or event'} onClick={() => actions.onNavigate('publica')} />
         <Row icon={Handshake} label={es ? 'Alianzas y contacto' : 'Partnerships & contact'} onClick={actions.onOpenAlliances} />
       </Group>
 
