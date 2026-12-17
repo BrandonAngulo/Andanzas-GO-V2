@@ -52,8 +52,6 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
       ? (es ? `${openStories} abiertas · ${lockedStories} con cuenta` : `${openStories} open · ${lockedStories} with account`)
       : (es ? `${stories.length} para leer` : `${stories.length} to read`);
   const featured = stories.length ? stories[weekOfYear() % stories.length] : null;
-  const excerpt = (e: LearnEntry) =>
-    ((getTranslated(e, 'content_simple', language) as string) || (getTranslated(e, 'content_full', language) as string) || '').split('\n\n')[0];
 
   return (
     <div className="h-full overflow-y-auto overflow-x-hidden bg-background">
@@ -103,9 +101,6 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
             </button>
           )}
         </div>
-        {featured && excerpt(featured) && (
-          <p className="mt-3 line-clamp-3 px-1 text-caption text-muted-foreground">{excerpt(featured)}</p>
-        )}
       </div>
 
       {showDaily && <DailyQuestion onClose={() => setShowDaily(false)} />}
