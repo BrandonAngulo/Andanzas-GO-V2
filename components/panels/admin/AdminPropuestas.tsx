@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Inbox, Mail, Phone, Building2, Search, RefreshCcw, Save, CalendarDays, Send } from 'lucide-react';
+import { Inbox, Mail, Phone, Building2, Search, RefreshCcw, Save, CalendarDays, Send, FilePlus2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Button } from '../../ui/button';
@@ -45,6 +45,8 @@ const SubmissionRow: React.FC<{ s: ContentSubmission; onSaved: () => void }> = (
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,6 +71,19 @@ const SubmissionRow: React.FC<{ s: ContentSubmission; onSaved: () => void }> = (
       onSaved();
     } catch { toast.error('No fue posible guardar los cambios'); }
     finally { setSaving(false); }
+  };
+
+  const createDraft = async () => {
+    if (!user) return;
+    setCreating(true);
+    try {
+      const res = await submissionsService.createDraft(s, user.id);
+      setWarnings(res.warnings);
+      toast.success(`Borrador de ${res.type === 'site' ? 'lugar' : 'evento'} creado. Completalo y publicalo desde la pestaña ${res.type === 'site' ? 'Sitios' : 'Eventos'}.`);
+      onSaved();
+    } catch (err: any) {
+      toast.error(err?.message || 'No fue posible crear el borrador');
+    } finally { setCreating(false); }
   };
 
   const addNote = async () => {
@@ -164,6 +179,33 @@ const SubmissionRow: React.FC<{ s: ContentSubmission; onSaved: () => void }> = (
               <div className="sm:col-span-2">
                 <Button onClick={save} disabled={!dirty || saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Guardando…' : 'Guardar revisión'}</Button>
               </div>
+            </div>
+
+            <div className="space-y-2 rounded-xl border p-3">
+              <p className="text-xs font-medium">Borrador en Andanzas GO</p>
+              {s.published_entity_id && s.published_entity_type ? (
+                <p className="text-sm">
+                  Ya existe como {s.published_entity_type === 'site' ? 'lugar' : s.published_entity_type === 'event' ? 'evento' : 'ruta'}
+                  {' '}(ID <code className="rounded bg-muted px-1 text-xs">{s.published_entity_id}</code>).
+                  {' '}Buscalo en la pestaña {s.published_entity_type === 'site' ? 'Sitios' : 'Eventos'}, completá lo que falte y publicalo; después marcá esta propuesta como «Publicada».
+                </p>
+              ) : s.kind === 'experience' ? (
+                <p className="text-sm text-muted-foreground">Las experiencias todavía no tienen sección propia: cargala a mano como ruta o evento según corresponda y anotá el ID arriba.</p>
+              ) : s.status === 'declined' || s.status === 'withdrawn' ? (
+                <p className="text-sm text-muted-foreground">Esta propuesta no está activa; no se puede crear un borrador.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Crea un {s.kind === 'site' ? 'lugar' : 'evento'} <strong>en borrador</strong> (no se ve en la app) con los datos de la propuesta y la foto principal, y deja esta propuesta como «Aprobada».
+                  </p>
+                  <Button variant="outline" onClick={createDraft} disabled={creating}><FilePlus2 className="mr-2 h-4 w-4" />{creating ? 'Creando…' : `Crear borrador de ${s.kind === 'site' ? 'lugar' : 'evento'}`}</Button>
+                </>
+              )}
+              {warnings.length > 0 && (
+                <ul className="space-y-1 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
+                  {warnings.map(w => <li key={w} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{w}</li>)}
+                </ul>
+              )}
             </div>
 
             <div className="space-y-2">

@@ -81,6 +81,9 @@ export const KIND_LABEL: Record<SubmissionKind, string> = {
 };
 
 const BUCKET = 'submissions';
+const CONTENT_BUCKET = 'content';
+/** Centro de Cali: ubicación provisional de un borrador de lugar sin coordenadas (nunca es visible: está en borrador). */
+const CALI_CENTER = { lat: 3.4516, lng: -76.532 };
 
 const clean = (v?: string | null) => {
   const t = (v ?? '').trim();
@@ -239,4 +242,114 @@ export const submissionsService = {
       .in('status', ['received', 'in_review']);
     return count ?? 0;
   },
+
+  /** Copia la primera foto del espacio privado al bucket público `content` (solo staff) y devuelve su URL pública. */
+  async publishCoverImage(submission: ContentSubmission): Promise<string | null> {
+    const first = submission.image_paths[0];
+    if (!first) return null;
+    const { data: blob, error } = await supabase.storage.from(BUCKET).download(first);
+    if (error || !blob) return null;
+    const ext = first.split('.').pop() || 'jpg';
+    const path = `submissions/${submission.id}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from(CONTENT_BUCKET).upload(path, blob, { contentType: blob.type || undefined, upsert: false });
+    if (upErr) return null;
+    return supabase.storage.from(CONTENT_BUCKET).getPublicUrl(path).data.publicUrl;
+  },
+
+  /**
+   * Crea un BORRADOR (nunca publicado) de sitio o evento con lo que propuso la persona y deja la propuesta
+   * en «Aprobada» enlazada al borrador. Las experiencias todavía no tienen tabla propia: se cargan a mano.
+   */
+  async createDraft(
+    submission: ContentSubmission,
+    reviewerId: string,
+  ): Promise<{ type: 'site' | 'event'; id: string; name: string; warnings: string[] }> {
+    if (submission.published_entity_id) throw new Error('Esta propuesta ya tiene un borrador creado.');
+    if (submission.kind === 'experience') throw new Error('Las experiencias todavía no se convierten en borrador automáticamente.');
+
+    const p = submission.payload ?? {};
+    const warnings: string[] = [];
+    const cover = await this.publishCoverImage(submission);
+    if (submission.image_paths.length && !cover) warnings.push('No pude copiar la foto principal: agregala a mano desde la propuesta.');
+    if (submission.image_paths.length > 1) warnings.push(`La propuesta trae ${submission.image_paths.length} fotos; el borrador usa solo la primera.`);
+
+    let type: 'site' | 'event';
+    let id: string;
+
+    if (submission.kind === 'site') {
+      const coords = parseMapsCoords(p.maps_link);
+      if (!coords) warnings.push('Falta la ubicación exacta: el borrador quedó en el centro de Cali. Corregí latitud y longitud antes de publicar.');
+      const row = {
+        id: crypto.randomUUID(),
+        nombre: submission.title,
+        tipo: clean(p.category),
+        lat: coords?.lat ?? CALI_CENTER.lat,
+        lng: coords?.lng ?? CALI_CENTER.lng,
+        descripcion: submission.summary,
+        importancia: clean(p.why),
+        horario: clean(p.hours),
+        tarifa: clean(p.price_info),
+        direccion: clean(p.address),
+        accessibility_features: clean(p.accessibility) ? [p.accessibility] : null,
+        logo_url: cover,
+        image_credit: cover ? `Imagen aportada por ${submission.contact_name} (propuesta «Publicá en Andanzas»)` : null,
+        status: 'draft',
+        is_published: false,
+      };
+      const { error } = await supabase.from('sites').insert(row);
+      if (error) throw error;
+      type = 'site';
+      id = row.id;
+    } else {
+      const price = clean(p.price_info);
+      const free = !!price && /\b(gratis|gratuit[oa]|entrada libre|libre|sin costo)\b/i.test(price) && !/\d/.test(price);
+      const url = (v?: string) => (v && /^https?:\/\//i.test(v.trim()) ? v.trim() : null);
+      const row = {
+        titulo: submission.title,
+        fecha: submission.proposed_date,
+        lugar: clean(p.place_name) ?? clean(p.address),
+        resumen: submission.summary,
+        descripcion: [submission.summary, clean(p.address) ? `Dirección: ${p.address}` : null].filter(Boolean).join('\n\n'),
+        img: cover,
+        organizer: null,
+        quienes_lideran: clean(submission.organization),
+        como_participar: price ? `Entrada: ${price}` : null,
+        is_free: free ? true : null,
+        registration_url: url(p.ticket_link),
+        source_url: url(p.website),
+        status: 'draft',
+        published: false,
+        is_published: false,
+      };
+      const { data, error } = await supabase.from('events').insert(row).select('id').single();
+      if (error || !data) throw error ?? new Error('No se pudo crear el evento.');
+      if (!price) warnings.push('La propuesta no trae precio: completá si es gratis o cuánto cuesta.');
+      type = 'event';
+      id = String(data.id);
+    }
+
+    await this.review(submission.id, reviewerId, {
+      status: 'approved',
+      public_feedback: submission.public_feedback,
+      published_entity_type: type,
+      published_entity_id: id,
+    });
+    return { type, id, name: submission.title, warnings };
+  },
 };
+
+/** Saca latitud/longitud de un enlace largo de Google Maps (`@lat,lng`, `!3d…!4d…` o `q=lat,lng`). Los enlaces cortos no se pueden leer. */
+export function parseMapsCoords(link?: string | null): { lat: number; lng: number } | null {
+  if (!link) return null;
+  const patterns = [/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/, /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)(?:,|%2C)(-?\d{1,3}\.\d+)/];
+  for (const re of patterns) {
+    const m = link.match(re);
+    if (m) {
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      // Solo se aceptan puntos razonablemente cerca de Cali (evita enlaces de otras ciudades o mal copiados).
+      if (Math.abs(lat - CALI_CENTER.lat) < 1 && Math.abs(lng - CALI_CENTER.lng) < 1) return { lat, lng };
+    }
+  }
+  return null;
+}
