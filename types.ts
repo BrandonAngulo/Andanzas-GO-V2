@@ -70,9 +70,12 @@ export interface LearnEntry {
   title: string;
   title_en?: string;
   content_full?: string;
+  content_full_en?: string;
   sabias_que?: string[];
+  sabias_que_en?: string[];
   trivia?: { question: string, options: string[], correct_index: number, feedback_fail: string };
   cta?: string;
+  cta_en?: string;
   fuentes?: string;
   city: string;
   tags?: string[];

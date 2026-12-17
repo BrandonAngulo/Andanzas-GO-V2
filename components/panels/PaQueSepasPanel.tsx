@@ -140,7 +140,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                     )}
 
                     {selectedEntry.sabias_que && selectedEntry.sabias_que.length > 0 && (() => {
-                        const facts = selectedEntry.sabias_que!;
+                        const facts = (language === 'en' && selectedEntry.sabias_que_en?.length ? selectedEntry.sabias_que_en : selectedEntry.sabias_que)!;
                         const total = facts.length;
                         const current = factIndex % total;
                         return (
@@ -148,11 +148,11 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                                 <div className="mb-3 flex items-center justify-between gap-3">
                                     <h3 className="flex items-center gap-2 text-heading text-primary">
                                         <Sparkles className="h-5 w-5" aria-hidden="true" />
-                                        ¿Sabías que?
+                                        {language === 'es' ? '¿Sabías que?' : 'Did you know?'}
                                     </h3>
                                     {total > 1 && (
                                         <Button type="button" size="sm" variant="secondary" onClick={() => setFactIndex(i => (i + 1) % total)}>
-                                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Otro dato
+                                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> {language === 'es' ? 'Otro dato' : 'Another fact'}
                                         </Button>
                                     )}
                                 </div>
@@ -170,7 +170,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                                             <button
                                                 key={idx}
                                                 type="button"
-                                                aria-label={`Dato ${idx + 1} de ${total}`}
+                                                aria-label={language === 'es' ? `Dato ${idx + 1} de ${total}` : `Fact ${idx + 1} of ${total}`}
                                                 aria-current={idx === current}
                                                 onClick={() => setFactIndex(idx)}
                                                 className={`h-1.5 rounded-full transition-all ${idx === current ? 'w-5 bg-primary' : 'w-1.5 bg-primary/30 hover:bg-primary/50'}`}
@@ -186,7 +186,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                         <section className="mt-8 rounded-2xl border bg-card p-5">
                             <h3 className="mb-4 flex items-center gap-2 text-heading text-primary">
                                 <Gamepad2 className="h-5 w-5" aria-hidden="true" />
-                                Ponete a prueba
+                                {language === 'es' ? 'Ponete a prueba' : 'Test yourself'}
                             </h3>
                             <div className="space-y-2">
                                 {relatedGames.map(g => (
@@ -209,9 +209,9 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
 
                     {(selectedEntry.site_ids?.length ?? 0) > 0 && onOpenSite && (
                         <section className="mt-8 rounded-2xl border bg-accent p-7 text-center">
-                            <h4 className="mb-2 text-heading">Vivilo vos mismo</h4>
+                            <h4 className="mb-2 text-heading">{language === 'es' ? 'Vivilo vos mismo' : 'Experience it yourself'}</h4>
                             <p className="mx-auto mb-5 max-w-md text-body text-muted-foreground">
-                                {selectedEntry.cta || "Esta historia cobra vida en uno de nuestros sitios recomendados."}
+                                {(language === 'en' && selectedEntry.cta_en) || selectedEntry.cta || (language === 'es' ? 'Esta historia cobra vida en uno de nuestros sitios recomendados.' : 'This story comes to life at one of our recommended places.')}
                             </p>
                             <Button
                                 size="lg"
@@ -221,7 +221,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                                     if (targetId) onOpenSite(targetId);
                                 }}
                             >
-                                Ver lugar relacionado <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                                {language === 'es' ? 'Ver lugar relacionado' : 'See related place'} <ChevronRight className="h-5 w-5" aria-hidden="true" />
                             </Button>
                         </section>
                     )}
