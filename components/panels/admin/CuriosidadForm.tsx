@@ -25,6 +25,7 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
         image_url: '',
         status: 'draft',
         sabias_que: [],
+        sabias_que_en: [],
         tags: [],
         fuentes: '',
         cta: '',
@@ -37,6 +38,7 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
             setFormData({
                 ...entry,
                 sabias_que: entry.sabias_que || [],
+                sabias_que_en: entry.sabias_que_en || [],
                 tags: entry.tags || [],
                 trivia: entry.trivia || { question: '', options: ['', '', '', ''], correct_index: 0, feedback_fail: '' }
             });
@@ -52,7 +54,7 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleArrayChange = (name: 'tags' | 'sabias_que', value: string) => {
+    const handleArrayChange = (name: 'tags' | 'sabias_que' | 'sabias_que_en', value: string) => {
         const arr = value.split('|').map(s => s.trim()).filter(Boolean);
         setFormData(prev => ({ ...prev, [name]: arr }));
     };
@@ -110,9 +112,10 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
             </div>
 
             <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="basic">Información Básica</TabsTrigger>
                     <TabsTrigger value="advanced">Contenido Rico & Trivia</TabsTrigger>
+                    <TabsTrigger value="english">English</TabsTrigger>
                 </TabsList>
 
                 {/* BASIC INFO */}
@@ -196,6 +199,17 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
                 {/* ADVANCED CONTENT & TRIVIA */}
                 <TabsContent value="advanced" className="space-y-4 pt-4">
                     <div className="space-y-2">
+                        <label className="text-sm font-medium">Texto completo de la historia</label>
+                        <Textarea
+                            name="content_full"
+                            value={formData.content_full || ''}
+                            onChange={handleChange}
+                            placeholder="El cuerpo principal que se lee en «Pa' que sepás». Separá los párrafos con una línea en blanco: quien no tiene cuenta solo ve el primero (salvo en las historias abiertas)."
+                            className="min-h-[220px]"
+                        />
+                    </div>
+
+                    <div className="space-y-2">
                         <label className="text-sm font-medium">Puntos "¿Sabías que...?" (Separados por pipe '|' )</label>
                         <Textarea 
                             value={(formData.sabias_que || []).join(' | ')} 
@@ -262,6 +276,47 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
                                 />
                             </div>
                         </div>
+                    </div>
+                </TabsContent>
+
+                {/* ENGLISH */}
+                <TabsContent value="english" className="space-y-4 pt-4">
+                    <p className="text-xs text-muted-foreground">Versión para quienes usan la app en inglés. Si un campo queda vacío, se muestra el texto en español. Las fuentes se dejan en su idioma original.</p>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Title</label>
+                        <Input name="title_en" value={formData.title_en || ''} onChange={handleChange} placeholder="Where does the cholado come from?" />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Short summary</label>
+                        <Textarea name="content_simple_en" value={formData.content_simple_en || ''} onChange={handleChange} placeholder="One short paragraph." className="min-h-[80px]" />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Full story</label>
+                        <Textarea
+                            name="content_full_en"
+                            value={formData.content_full_en || ''}
+                            onChange={handleChange}
+                            placeholder="Separate paragraphs with a blank line: readers without an account only see the first one (except open stories)."
+                            className="min-h-[220px]"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Deeper dive (optional)</label>
+                        <Textarea name="content_deep_en" value={formData.content_deep_en || ''} onChange={handleChange} className="min-h-[100px]" />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">"Did you know…?" points (separated by pipe '|')</label>
+                        <Textarea
+                            value={(formData.sabias_que_en || []).join(' | ')}
+                            onChange={e => handleArrayChange('sabias_que_en', e.target.value)}
+                            rows={3}
+                            placeholder="Fact 1 | Fact 2 | Fact 3"
+                        />
+                        <p className="text-xs text-muted-foreground">Mismo orden que en español.</p>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Closing call to action</label>
+                        <Input name="cta_en" value={formData.cta_en || ''} onChange={handleChange} placeholder="Go to the Galería Alameda and try it…" />
                     </div>
                 </TabsContent>
             </Tabs>

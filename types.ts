@@ -90,7 +90,9 @@ export interface LearnEntry {
   created_at?: string;
   // Legacy fields kept for a smooth transition if needed:
   content_simple?: string;
+  content_simple_en?: string;
   content_deep?: string;
+  content_deep_en?: string;
   curiosity?: string;
   // Editorial status
   status?: 'draft' | 'review' | 'ready' | 'scheduled' | 'published' | 'archived';
