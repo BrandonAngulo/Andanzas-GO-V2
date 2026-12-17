@@ -12,6 +12,7 @@ const assets = [
   ['site-estadio-pascual-guerrero-v1.source.png', 'site-estadio-pascual-guerrero-v1.webp'],
   ['site-teatro-la-mascara-v1.source.png', 'site-teatro-la-mascara-v1.webp'],
   ['site-bulevar-del-rio-v1.source.png', 'site-bulevar-del-rio-v1.webp'],
+  ['site-cerro-tres-cruces-v1.source.png', 'site-cerro-tres-cruces-v1.webp'],
   ['site-edificio-otero-v1.source.png', 'site-edificio-otero-v1.webp'],
   ['site-gato-de-tejada-v1.source.png', 'site-gato-de-tejada-v1.webp'],
   ['site-loma-de-la-cruz-v1.source.png', 'site-loma-de-la-cruz-v1.webp'],
@@ -19,6 +20,7 @@ const assets = [
   ['site-plaza-de-cayzedo-v1.source.png', 'site-plaza-de-cayzedo-v1.webp'],
   ['site-plazoleta-jairo-varela-v1.source.png', 'site-plazoleta-jairo-varela-v1.webp'],
   ['site-san-francisco-torre-mudejar-v1.source.png', 'site-san-francisco-torre-mudejar-v1.webp'],
+  ['site-sebastian-belalcazar-v1.source.png', 'site-sebastian-belalcazar-v1.webp'],
   ['site-torre-de-cali-v1.source.png', 'site-torre-de-cali-v1.webp'],
   ['site-universidad-del-valle-v1.source.png', 'site-universidad-del-valle-v1.webp'],
 ];

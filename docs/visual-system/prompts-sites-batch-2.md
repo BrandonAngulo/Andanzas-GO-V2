@@ -1,6 +1,6 @@
 # Prompts finales — sitios editoriales, tanda 2
 
-Las diez imágenes se generaron con la herramienta integrada de generación de imágenes, sin transparencia. Cada prompt final fue la concatenación literal del bloque compartido y la instrucción específica del sitio.
+Las doce imágenes se generaron con la herramienta integrada de generación de imágenes, sin transparencia. Cada prompt final fue la concatenación literal del bloque compartido y la instrucción específica del sitio.
 
 ## Bloque compartido
 
@@ -49,3 +49,13 @@ En Otero, Loma de la Cruz, Univalle y San Francisco se utilizó la misma base co
 ### Parque del Gato de Tejada
 
 > Primary request: portray Parque del Gato de Tejada as an open-air sculpture walk beside the Río Cali. Make one monumental rounded bronze cat sculpture the clear focal point, with a proud simple silhouette and warm patina, accompanied by several smaller cat sculptures painted in varied original abstract patterns along a shaded riverside path. Include the river, tropical trees, benches and a few visitors discovering the artworks; keep the scene playful, cultural and grounded, not childish or fantastical.
+
+### Cerro de las Tres Cruces
+
+> Primary request: portray Cerro de las Tres Cruces as Cali's recognizable western mountain landmark and active outdoor viewpoint. Make the three large pale concrete crosses on the green summit the unmistakable focal point, seen from a gently rising rocky trail with dry tropical shrubs and a few small hikers for scale. Show the broad Cali valley and restrained city grid far below under warm morning haze, with the central cross slightly taller than the two flanking crosses. Keep the scene grounded as a real hillside hike: no religious spectacle, pilgrimage crowd, dramatic lightning or dangerous cliff.
+
+### Monumento a Sebastián de Belalcázar
+
+Para esta imagen se usó el bloque compartido con `controlled sculptural detail` después de `paper grain`.
+
+> Primary request: portray the Monumento a Sebastián de Belalcázar as a historic hilltop viewpoint in Cali. Make the bronze equestrian statue the unmistakable focal point: a mounted historical figure on a tall pale stone pedestal, the rider extending one arm toward the city valley, viewed in a respectful three-quarter silhouette without close facial likeness. Surround it with a spacious landscaped terrace, mature tropical trees, a few everyday visitors and the Cali skyline spread below with distant green mountains. Emphasize the public lookout and urban panorama; avoid heroic propaganda, battle imagery, weapons as focal elements, colonial flags, crowds or copied photographic composition.

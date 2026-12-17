@@ -15,6 +15,7 @@
 | --- | --- |
 | Ruta Cali de Papel | `/public/images/editorial/v1/route-cali-de-papel-v1.webp` |
 | Bulevar del Río | `/public/images/editorial/v1/site-bulevar-del-rio-v1.webp` |
+| Cerro de las Tres Cruces | `/public/images/editorial/v1/site-cerro-tres-cruces-v1.webp` |
 | Edificio Otero | `/public/images/editorial/v1/site-edificio-otero-v1.webp` |
 | Parque del Gato de Tejada | `/public/images/editorial/v1/site-gato-de-tejada-v1.webp` |
 | Iglesia de La Merced | `/public/images/editorial/v1/site-iglesia-la-merced-v1.webp` |
@@ -23,6 +24,7 @@
 | Plaza de Cayzedo | `/public/images/editorial/v1/site-plaza-de-cayzedo-v1.webp` |
 | Plazoleta Jairo Varela | `/public/images/editorial/v1/site-plazoleta-jairo-varela-v1.webp` |
 | Iglesia de San Francisco y Torre Mudéjar | `/public/images/editorial/v1/site-san-francisco-torre-mudejar-v1.webp` |
+| Monumento a Sebastián de Belalcázar | `/public/images/editorial/v1/site-sebastian-belalcazar-v1.webp` |
 | Estadio Pascual Guerrero | `/public/images/editorial/v1/site-estadio-pascual-guerrero-v1.webp` |
 | Teatro La Máscara | `/public/images/editorial/v1/site-teatro-la-mascara-v1.webp` |
 | Torre de Cali | `/public/images/editorial/v1/site-torre-de-cali-v1.webp` |

@@ -72,6 +72,7 @@ const SITE_IMAGES: Record<string, string> = {
   s39: '/images/editorial/v1/site-plaza-de-cayzedo-v1.webp',
   s40: '/images/editorial/v1/site-torre-de-cali-v1.webp',
   s52: '/images/editorial/v1/site-monumento-jovita-v1.webp',
+  s65: '/images/editorial/v1/site-cerro-tres-cruces-v1.webp',
   s108: '/images/editorial/v1/site-edificio-otero-v1.webp',
   s122: '/images/editorial/v1/site-universidad-del-valle-v1.webp',
   s137: '/images/editorial/v1/site-estadio-pascual-guerrero-v1.webp',
@@ -84,8 +85,7 @@ const SITE_IMAGES: Record<string, string> = {
   // La ruta de naturaleza conserva imágenes locales aun si una URL editorial expira.
   s20: '/routes/ruta_naturaleza.jpg',
   s30: '/routes/ruta_naturaleza.jpg',
-  s65: '/images/banners/banner_tres_cruces.png',
-  s5: '/images/imperdibles/banner_ruta_colonial.png',
+  s5: '/images/editorial/v1/site-sebastian-belalcazar-v1.webp',
 };
 
 export const DEFAULT_SITE_IMAGE = '/images/banners/unified/explorar-v2.webp';
@@ -94,13 +94,13 @@ export const DEFAULT_EVENT_IMAGE = '/images/banners/unified/eventos-v2.webp';
 const LEGACY_IMAGE_FALLBACKS: Record<string, string> = {
   '/images/Biblioteca_Mario_Carvajal_Univalle.jpg': '/images/editorial/v1/site-universidad-del-valle-v1.webp',
   '/images/Bulevar_del_Rio_Cali.jpg': '/images/editorial/v1/site-bulevar-del-rio-v1.webp',
-  '/images/Cerro_de_las_Tres_Cruces_Cali.jpg': '/images/banners/banner_tres_cruces.png',
+  '/images/Cerro_de_las_Tres_Cruces_Cali.jpg': '/images/editorial/v1/site-cerro-tres-cruces-v1.webp',
   '/images/Complejo_Religioso_San_Francisco.jpg': '/images/editorial/v1/site-san-francisco-torre-mudejar-v1.webp',
   '/images/Edificio_Otero.jpg': '/images/editorial/v1/site-edificio-otero-v1.webp',
   '/images/Estadio_Olimpico_Pascual_Guerrero.jpg': '/images/editorial/v1/site-estadio-pascual-guerrero-v1.webp',
   '/images/Gato_de_Tejada.jpg': '/images/editorial/v1/site-gato-de-tejada-v1.webp',
   '/images/Monumento_a_Jovita_Feijoo.jpg': '/images/editorial/v1/site-monumento-jovita-v1.webp',
-  '/images/Monumento_a_Sebasti%C3%A1n_de_Belalc%C3%A1zar%2C_Cali.jpg': '/images/imperdibles/banner_ruta_colonial.png',
+  '/images/Monumento_a_Sebasti%C3%A1n_de_Belalc%C3%A1zar%2C_Cali.jpg': '/images/editorial/v1/site-sebastian-belalcazar-v1.webp',
   '/images/Parque_Artesanal_Loma_de_la_Cruz.jpg': '/images/editorial/v1/site-loma-de-la-cruz-v1.webp',
   '/images/Plaza_de_Cayzedo.jpg': '/images/editorial/v1/site-plaza-de-cayzedo-v1.webp',
   '/images/Plazoleta_Jairo_Varela%2C_Cali.jpg': '/images/editorial/v1/site-plazoleta-jairo-varela-v1.webp',
