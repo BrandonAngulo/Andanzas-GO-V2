@@ -38,12 +38,19 @@ const AccessTile: React.FC<{ icon: React.ElementType; title: string; hint: strin
  */
 const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisible, onNavigate, onOpenLearnEntry }) => {
   const { language } = useI18n();
-  const { hasGameAccess } = useAuth();
+  const { hasGameAccess, isAuthenticated } = useAuth();
   const es = language === 'es';
   const [wordEntry, setWordEntry] = useState<DictionaryEntry | null>(null);
   const [showDaily, setShowDaily] = useState(false);
 
   const stories = useMemo(() => learnEntries.filter((e) => e.title), [learnEntries]);
+  const openStories = stories.filter((e) => e.is_open_sample).length;
+  const lockedStories = isAuthenticated ? 0 : stories.length - openStories;
+  const storiesHint = !stories.length
+    ? (es ? 'Para leer' : 'To read')
+    : lockedStories > 0 && openStories > 0
+      ? (es ? `${openStories} abiertas · ${lockedStories} con cuenta` : `${openStories} open · ${lockedStories} with account`)
+      : (es ? `${stories.length} para leer` : `${stories.length} to read`);
   const featured = stories.length ? stories[weekOfYear() % stories.length] : null;
   const excerpt = (e: LearnEntry) =>
     ((getTranslated(e, 'content_simple', language) as string) || (getTranslated(e, 'content_full', language) as string) || '').split('\n\n')[0];
@@ -52,7 +59,7 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
     <div className="h-full overflow-y-auto overflow-x-hidden bg-background">
       <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 md:px-6">
         <div className={cn('grid gap-2 md:gap-3', dictionaryVisible ? 'grid-cols-3' : 'grid-cols-2')}>
-          <AccessTile icon={BookOpen} title={es ? 'Historias' : 'Stories'} hint={stories.length ? (es ? `${stories.length} para leer` : `${stories.length} to read`) : (es ? 'Para leer' : 'To read')} onClick={() => onNavigate('paquesepas')} />
+          <AccessTile icon={BookOpen} title={es ? 'Historias' : 'Stories'} hint={storiesHint} onClick={() => onNavigate('paquesepas')} />
           {dictionaryVisible && <AccessTile icon={Languages} title={es ? 'Diccionario caleño' : 'Cali dictionary'} hint={es ? 'Jergas y culturas' : 'Slang & cultures'} onClick={() => onNavigate('diccionario')} />}
           <AccessTile icon={Gamepad2} title="Trivia" hint={es ? 'Retos y aventura' : 'Challenges'} onClick={() => onNavigate('juegos')} />
         </div>

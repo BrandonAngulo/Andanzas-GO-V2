@@ -4,7 +4,7 @@ import { imagePositionStyle } from '../shared/ImagePositioner';
 import { ScrollArea } from '../ui/scroll-area';
 import { DetailPane } from '../ui/detail-pane';
 import { Button } from '../ui/button';
-import { BookOpen, MapPin, ChevronRight, Hash, Sparkles, Footprints, Lightbulb, Library, RefreshCw, CalendarDays, Gamepad2 } from 'lucide-react';
+import { BookOpen, MapPin, ChevronRight, Hash, Sparkles, Footprints, Lightbulb, Library, RefreshCw, CalendarDays, Gamepad2, Lock, LogIn } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { getTranslated } from '../../lib/utils';
 import { Badge } from '../ui/badge';
@@ -13,6 +13,7 @@ import { Game, gamesService } from '../../services/games.service';
 import { PanelBanner } from './shared/PanelBanner';
 import { ToolCard } from '../shared/ToolCard';
 import { DailyQuestion } from '../views/DailyQuestion';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface PaQueSepasPanelProps {
     entries: LearnEntry[];
@@ -22,11 +23,18 @@ interface PaQueSepasPanelProps {
     onInitialConsumed?: () => void;
     dictionaryVisible?: boolean;
     onOpenDictionary?: () => void;
+    /** Abre el diálogo de inicio de sesión (las historias cerradas se leen completas con cuenta). */
+    onRequestAuth?: () => void;
 }
 
-const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, isLoading, initialEntryId, onInitialConsumed, dictionaryVisible, onOpenDictionary }) => {
+const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, isLoading, initialEntryId, onInitialConsumed, dictionaryVisible, onOpenDictionary, onRequestAuth }) => {
     const { language } = useI18n();
+    const { isAuthenticated } = useAuth();
+    const isLocked = (e: LearnEntry) => !isAuthenticated && !e.is_open_sample;
+    const openCount = entries.filter(e => e.is_open_sample).length;
+    const lockedCount = isAuthenticated ? 0 : entries.length - openCount;
     const [selectedEntry, setSelectedEntry] = useState<LearnEntry | null>(null);
+    const selectedLocked = !!selectedEntry && isLocked(selectedEntry);
     const [showDaily, setShowDaily] = useState(false);
     const [relatedGames, setRelatedGames] = useState<Game[]>([]);
     const [factIndex, setFactIndex] = useState(0);
@@ -100,7 +108,8 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
 
                     <h2 className="mb-6 text-balance text-display">{getTranslated(selectedEntry, 'title', language)}</h2>
 
-                    <div className="max-w-none space-y-4">
+                    <div className={`relative max-w-none space-y-4 ${selectedLocked ? 'max-h-56 overflow-hidden' : ''}`}>
+                        {selectedLocked && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background to-transparent" />}
                         {(getTranslated(selectedEntry, 'content_full', language) as string || getTranslated(selectedEntry, 'content_simple', language) as string || '').split('\n\n').map((paragraph, idx) => (
                             <p key={idx} className="whitespace-pre-wrap text-body leading-relaxed">
                                 <TextWithLearnLinks
@@ -112,6 +121,23 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                             </p>
                         ))}
                     </div>
+
+                    {selectedLocked && (
+                        <section className="mt-2 rounded-2xl border bg-accent p-6 text-center">
+                            <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-card text-primary"><Lock className="h-5 w-5" aria-hidden="true" /></span>
+                            <h3 className="text-heading">{language === 'es' ? 'Seguí leyendo con tu cuenta' : 'Keep reading with your account'}</h3>
+                            <p className="mx-auto mt-1.5 max-w-md text-label text-muted-foreground">
+                                {language === 'es'
+                                    ? 'Es gratis. Con tu cuenta leés la historia completa, descubrís sus datos curiosos y ponés a prueba lo que aprendiste con la trivia.'
+                                    : 'It is free. With your account you read the full story, discover its fun facts and test what you learned with the trivia.'}
+                            </p>
+                            {onRequestAuth && (
+                                <Button className="mt-4 rounded-full px-6" onClick={onRequestAuth}>
+                                    <LogIn className="mr-2 h-4 w-4" aria-hidden="true" /> {language === 'es' ? 'Iniciar sesión o registrarme' : 'Log in or sign up'}
+                                </Button>
+                            )}
+                        </section>
+                    )}
 
                     {selectedEntry.sabias_que && selectedEntry.sabias_que.length > 0 && (() => {
                         const facts = selectedEntry.sabias_que!;
@@ -156,7 +182,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                         );
                     })()}
 
-                    {relatedGames.length > 0 && (
+                    {!selectedLocked && relatedGames.length > 0 && (
                         <section className="mt-8 rounded-2xl border bg-card p-5">
                             <h3 className="mb-4 flex items-center gap-2 text-heading text-primary">
                                 <Gamepad2 className="h-5 w-5" aria-hidden="true" />
@@ -213,6 +239,21 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                     <p className="mt-1 text-label text-muted-foreground">{language === 'es' ? 'Relatos, personajes y claves para entender lo que ves mientras andás.' : 'Stories, people and keys to understand what you see as you walk.'}</p>
                 </div>
 
+                {lockedCount > 0 && (
+                    <div className="mb-5 flex flex-col gap-3 rounded-2xl bg-accent/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-label">
+                            {language === 'es'
+                                ? <>Estás viendo <strong>{openCount} de {entries.length}</strong> historias completas. Con tu cuenta (es gratis) desbloqueás las otras {lockedCount}.</>
+                                : <>You are viewing <strong>{openCount} of {entries.length}</strong> full stories. With your (free) account you unlock the other {lockedCount}.</>}
+                        </p>
+                        {onRequestAuth && (
+                            <Button size="sm" className="shrink-0 self-start rounded-full sm:self-auto" onClick={onRequestAuth}>
+                                <LogIn className="mr-1.5 h-4 w-4" aria-hidden="true" /> {language === 'es' ? 'Iniciar sesión' : 'Log in'}
+                            </Button>
+                        )}
+                    </div>
+                )}
+
                 <div ref={storiesRef} className="grid scroll-mt-6 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                     {entries.map(entry => (
                         <button
@@ -251,6 +292,7 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                                         ))}
                                     </div>
                                     <span className="inline-flex shrink-0 items-center gap-1 text-label font-semibold text-primary">
+                                        {isLocked(entry) && <Lock className="mr-0.5 h-3.5 w-3.5 text-muted-foreground" aria-label={language === 'es' ? 'Con cuenta' : 'Account required'} />}
                                         Leer <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                     </span>
                                 </div>

@@ -26,6 +26,25 @@ class LearningService {
         }
     }
 
+    /**
+     * Historias para quien lee la app: las abiertas llegan completas y las demás, recortadas al primer párrafo
+     * si la persona no tiene cuenta registrada. El recorte lo hace la base de datos, no la pantalla.
+     */
+    async getForReader(): Promise<LearnEntry[]> {
+        try {
+            const { data, error } = await supabase.rpc('learn_entries_for_reader');
+            if (error) {
+                console.error("Supabase error fetching learn entries for reader:", error);
+                return learningData;
+            }
+            if (!data || data.length === 0) return learningData;
+            return data as LearnEntry[];
+        } catch (error) {
+            console.error("Failed to fetch learn entries for reader:", error);
+            return learningData;
+        }
+    }
+
     async getById(id: string): Promise<LearnEntry | undefined> {
         try {
             const { data, error } = await supabase

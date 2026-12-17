@@ -7,6 +7,7 @@ import { Textarea } from '../../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { Save, X, Plus, Trash2 } from 'lucide-react';
+import { Switch } from '../../ui/switch';
 import { ImageWithPositionField } from '../../shared/ImageWithPositionField';
 
 interface CuriosidadFormProps {
@@ -176,6 +177,13 @@ export const CuriosidadForm: React.FC<CuriosidadFormProps> = ({ entry, onSave, o
                                     <SelectItem value="published">Publicado</SelectItem>
                                 </SelectContent>
                             </Select>
+                        </div>
+                        <div className="flex items-start gap-3 md:col-span-2">
+                            <Switch checked={!!formData.is_open_sample} onChange={(event) => setFormData(prev => ({ ...prev, is_open_sample: event.target.checked }))} />
+                            <div>
+                                <span className="text-sm font-medium">Historia completa abierta</span>
+                                <p className="text-xs text-muted-foreground">Cualquier persona, sin cuenta, la lee completa. Las demás muestran solo el primer párrafo y piden cuenta. Se recomienda mantener unas 4.</p>
+                            </div>
                         </div>
                         <div className="space-y-2 md:col-span-2">
                             <label className="text-sm font-medium">Fecha y hora de publicación</label>

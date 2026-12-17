@@ -92,6 +92,8 @@ export interface LearnEntry {
   // Editorial status
   status?: 'draft' | 'review' | 'ready' | 'scheduled' | 'published' | 'archived';
   publish_at?: string | null;
+  /** Historia completa abierta a quien no tiene cuenta (las demás muestran solo el primer párrafo). */
+  is_open_sample?: boolean;
   visibility_flags?: {
     show_in_home?: boolean;
     show_as_notification?: boolean;

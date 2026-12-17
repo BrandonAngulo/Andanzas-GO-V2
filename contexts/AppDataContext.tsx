@@ -6,6 +6,7 @@ import { routesService } from '../services/routes.service';
 import { gamificationService } from '../services/gamification.service';
 import { newsService } from '../services/news.service';
 import { learningService } from '../services/learning.service';
+import { useAuth } from './AuthContext';
 
 interface AppDataContextType {
     sites: Site[];
@@ -28,18 +29,25 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     const [feed, setFeed] = useState<FeedItem[]>([]);
     const [learnEntries, setLearnEntries] = useState<LearnEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const { isAuthenticated } = useAuth();
+
+    /** Las historias cambian según haya cuenta o no (las cerradas llegan recortadas), así que se recargan al iniciar o cerrar sesión. */
+    const loadLearnEntries = async () => {
+        const l = await learningService.getForReader();
+        const now = Date.now();
+        setLearnEntries(l.filter((item: LearnEntry) => item.status === 'published' || item.status === undefined || (item.status === 'scheduled' && !!item.publish_at && new Date(item.publish_at).getTime() <= now)));
+    };
 
     const loadStaticData = async (retryCount = 0) => {
         setIsLoading(true);
 
         try {
             // 1. Load critical data
-            const [s, r, i, f, l] = await Promise.all([
+            const [s, r, i, f] = await Promise.all([
                 sitesService.getAll(),
                 routesService.getAll(),
                 gamificationService.getAllBadges(),
-                newsService.getFeed(),
-                learningService.getAll()
+                newsService.getFeed()
             ]);
 
             // Filter out unpublished content so normal users (and even admins in public view) don't see drafts
@@ -47,8 +55,7 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
             setRutasTematicas(r.filter((item: Ruta) => item.status === 'published' || item.publico === true));
             setAllInsignias(i);
             setFeed(f.filter((item: FeedItem) => item.status === 'published' || item.status === undefined));
-            const now = Date.now();
-            setLearnEntries(l.filter((item: LearnEntry) => item.status === 'published' || item.status === undefined || (item.status === 'scheduled' && !!item.publish_at && new Date(item.publish_at).getTime() <= now)));
+            loadLearnEntries();
 
             // Retry if we only got local sites (fallback mode) and we haven't retried yet
             if (s.length <= 40 && retryCount < 2) {
@@ -77,6 +84,10 @@ export const AppDataProvider: React.FC<{ children: ReactNode }> = ({ children })
     useEffect(() => {
         loadStaticData();
     }, []);
+
+    useEffect(() => {
+        loadLearnEntries();
+    }, [isAuthenticated]);
 
     return (
         <AppDataContext.Provider value={{
