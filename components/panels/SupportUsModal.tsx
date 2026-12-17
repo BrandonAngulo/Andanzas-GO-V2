@@ -4,7 +4,8 @@ import { Button } from '../ui/button';
 import { Heart, Share2, Star, Copy, Check, Users, MapPin, Handshake, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { institutionalService } from '../../services/institutional.service';
-
+
+import { useI18n } from '../../i18n';
 interface SupportUsModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -44,6 +45,7 @@ const InfoRow: React.FC<{ icon: React.ElementType; title: string; text: string }
 );
 
 export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsModalProps) {
+    const { t } = useI18n();
     const [accounts, setAccounts] = useState<PaymentAccount[]>([]);
     const [copied, setCopied] = useState<string | null>(null);
 
@@ -70,14 +72,14 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
             try {
                 await navigator.share({
                     title: 'Andanzas GO',
-                    text: '¡Descubrí y enamorate de Cali con Andanzas GO! Explorá lugares, ganá insignias y viví la ciudad.',
+                    text: t('support.descubriYEnamoratefcb'),
                     url: window.location.origin,
                 });
             } catch {
                 /* la persona canceló: no es un error */
             }
         } else {
-            toast.error('Tu navegador no soporta la función de compartir nativa.');
+            toast.error(t('support.tuNavegadorNodf3'));
         }
     };
 
@@ -86,9 +88,9 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
             await navigator.clipboard.writeText(account.number);
             setCopied(account.id);
             setTimeout(() => setCopied(null), 2000);
-            toast.success('Número copiado');
+            toast.success(t('support.numeroCopiadof04'));
         } catch {
-            toast.error('No pudimos copiar el número. Anótalo manualmente.');
+            toast.error(t('support.noPudimosCopiara1c'));
         }
     };
 
@@ -98,11 +100,11 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent pane className="max-w-md">
-                <DialogHeading icon={Heart} title="Apoyá a Andanzas GO" description="Andanzas GO crece con la gente. Hay varias formas de sumar; elegí la que va con vos." />
+                <DialogHeading icon={Heart} title={t('support.apoyaAAndanzasd63')} description={t('support.andanzasGoCrece2b7')} />
 
                 <div className="space-y-6">
                     {accounts.length > 0 && (
-                        <Section title={`${next()}Aporte económico`}>
+                        <Section title={`${next()}${t('support.economic')}`}>
                             <div className="grid gap-2">
                                 {accounts.map((account) => (
                                     <button
@@ -117,7 +119,7 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
                                         </span>
                                         <span className="flex items-center gap-1.5 text-caption font-semibold text-primary">
                                             {copied === account.id ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                                            {copied === account.id ? 'Copiado' : 'Copiar'}
+                                            {copied === account.id ? t('support.copiado928') : t('support.copiar081')}
                                         </span>
                                     </button>
                                 ))}
@@ -125,25 +127,25 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
                         </Section>
                     )}
 
-                    <Section title={`${next()}Difusión`}>
+                    <Section title={`${next()}${t('support.spread')}`}>
                         <Button onClick={handleShare} variant="secondary" className="w-full">
-                            <Share2 className="h-4 w-4" aria-hidden="true" /> Compartir con amigos
+                            <Share2 className="h-4 w-4" aria-hidden="true" /> {t('support.compartirConAmigosc60')}
                         </Button>
                     </Section>
 
-                    <Section title={`${next()}Enriquece el mapa`}>
+                    <Section title={`${next()}${t('support.enrichMap')}`}>
                         <div className="grid gap-2">
-                            <InfoRow icon={Star} title="Reseñas y fotos" text="Compartí tus vivencias en cada lugar y ayuda a que otros descubran la ciudad." />
-                            <InfoRow icon={MapPin} title="Sugiere y corrige" text="Propón lugares que faltan o avísanos de datos por actualizar." />
+                            <InfoRow icon={Star} title={t('support.resenasYFotos275')} text={t('support.compartiTusVivencias7f4')} />
+                            <InfoRow icon={MapPin} title={t('support.sugiereYCorrigea00')} text={t('support.proponLugaresQue395')} />
                         </div>
                     </Section>
 
-                    <Section title={`${next()}Tu talento y tiempo`}>
-                        <InfoRow icon={Users} title="Voluntariado y creación" text="¿Querés ser guía, apoyar eventos o aportar contenido cultural? Contanos desde Alianzas." />
+                    <Section title={`${next()}${t('support.talent')}`}>
+                        <InfoRow icon={Users} title={t('support.voluntariadoYCreacion86a')} text={t('support.queresSerGuiaf93')} />
                     </Section>
 
                     {onOpenAlliances && (
-                        <Section title={`${next()}Alianzas`}>
+                        <Section title={`${next()}${t('support.alliances')}`}>
                             <button
                                 type="button"
                                 onClick={onOpenAlliances}
@@ -153,8 +155,8 @@ export function SupportUsModal({ isOpen, onClose, onOpenAlliances }: SupportUsMo
                                     <Handshake className="h-4 w-4" aria-hidden="true" />
                                 </span>
                                 <span className="flex-1">
-                                    <span className="block text-label font-semibold">¿Representas una organización?</span>
-                                    <span className="block text-caption text-muted-foreground">Colaboración, instituciones, creación o investigación: propón una alianza y te contactamos.</span>
+                                    <span className="block text-label font-semibold">{t('support.representasUnaOrganizacionb24')}</span>
+                                    <span className="block text-caption text-muted-foreground">{t('support.colaboracionInstitucionesCreacion651')}</span>
                                 </span>
                                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                             </button>

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { translate } from '../i18n';
 
 export type SubmissionKind = 'site' | 'experience' | 'event';
 export type SubmissionStatus =
@@ -95,18 +96,18 @@ export const submissionErrorMessage = (error: any): string => {
   const msg: string = error?.message ?? '';
   if (/anticipaci/i.test(msg) || /requieren una fecha/i.test(msg) || /l[ií]mite de propuestas/i.test(msg)) return msg;
   if (/ya no se puede editar/i.test(msg)) return msg;
-  if (error?.code === '42501' || /row-level security/i.test(msg)) return 'Necesitás una cuenta registrada para proponer contenido.';
-  if (/contact_email/.test(msg)) return 'Revisá el correo de contacto.';
-  if (/summary/.test(msg)) return 'La descripción corta debe tener entre 10 y 600 caracteres.';
-  if (/title/.test(msg)) return 'El nombre debe tener entre 3 y 160 caracteres.';
-  return 'No pudimos enviar la propuesta. Probá de nuevo en un momento.';
+  if (error?.code === '42501' || /row-level security/i.test(msg)) return translate('subErr.needAccount');
+  if (/contact_email/.test(msg)) return translate('subErr.email');
+  if (/summary/.test(msg)) return translate('subErr.summary');
+  if (/title/.test(msg)) return translate('subErr.title');
+  return translate('subErr.generic');
 };
 
 export const submissionsService = {
   /** Sube una imagen al espacio privado `submissions/<uid>/…` y devuelve su ruta. */
   async uploadImage(userId: string, file: File): Promise<string> {
-    if (!IMAGE_TYPES.includes(file.type)) throw new Error('Solo se aceptan imágenes JPG, PNG o WebP.');
-    if (file.size > MAX_IMAGE_BYTES) throw new Error('Cada imagen debe pesar menos de 5 MB.');
+    if (!IMAGE_TYPES.includes(file.type)) throw new Error(translate('subErr.imageType'));
+    if (file.size > MAX_IMAGE_BYTES) throw new Error(translate('subErr.imageSize'));
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${userId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });

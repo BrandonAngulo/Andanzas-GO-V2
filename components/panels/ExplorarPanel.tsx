@@ -99,7 +99,7 @@ interface ExplorarPanelProps {
 }
 
 const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, selectedId, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab, onPublish }) => {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const { markMatchingAsConsulted } = useUserData();
 
   // Abre la historia de "Pa' que sepás" ligada al dato curioso; si no hay vínculo,
@@ -333,7 +333,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
         </div>
 
         {onPublish && !filtering && (
-          <PublicaCta className="mt-6" onOpen={onPublish} text="Proponé un lugar que Cali debería conocer." />
+          <PublicaCta className="mt-6" onOpen={onPublish} text={t('publica.proponeUnLugarbf4')} />
         )}
       </div>
     </ScrollArea>

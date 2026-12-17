@@ -7,7 +7,8 @@ import type { Insignia } from '../../types';
 import { BadgeCard } from '../shared/BadgeCard';
 import { BadgeDetailDialog } from '../shared/BadgeDetailDialog';
 import { getBadgeVisual, sortBadges, type BadgeGroup } from '../../lib/badge-system';
-
+
+import { useI18n } from '../../i18n';
 interface InsigniasModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -20,20 +21,20 @@ type Filter = 'all' | 'earned' | 'locked';
 
 const GROUP_TITLES: Record<BadgeGroup, { title: string; description: string }> = {
   progress: {
-    title: 'Tu trayectoria',
-    description: 'Evolucionan con tus acciones: explorar, aportar y completar recorridos.',
+    title: 'badges.g1',
+    description: 'badges.g1d',
   },
   route: {
-    title: 'Recuerdos de ruta',
-    description: 'Cada una conserva el símbolo de una experiencia cultural completada.',
+    title: 'badges.g2',
+    description: 'badges.g2d',
   },
   knowledge: {
-    title: 'Cultura y lenguaje',
-    description: 'Reconocen lo que aprendés y descubrís sobre los territorios.',
+    title: 'badges.g3',
+    description: 'badges.g3d',
   },
   special: {
-    title: 'Logros especiales',
-    description: 'Reconocimientos únicos vinculados a experiencias y campañas.',
+    title: 'badges.g4',
+    description: 'badges.g4d',
   },
 };
 
@@ -45,6 +46,7 @@ export default function InsigniasModal({
   badgeProgress = {},
 }: InsigniasModalProps): JSX.Element {
   const [filter, setFilter] = useState<Filter>('all');
+    const { t } = useI18n();
   const [selectedBadge, setSelectedBadge] = useState<Insignia | null>(null);
   const earnedSet = useMemo(() => new Set(earnedInsigniaIds), [earnedInsigniaIds]);
   const earnedCount = allInsignias.filter((badge) => earnedSet.has(badge.id)).length;
@@ -64,15 +66,15 @@ export default function InsigniasModal({
 
   return (
     <>
-      <DetailPane open={open} onClose={() => onOpenChange(false)} title="Tus insignias">
+      <DetailPane open={open} onClose={() => onOpenChange(false)} title={t('badges.tusInsignias5fc')}>
         <div className="shrink-0 border-b px-4 py-4 md:px-6">
           <p className="text-label text-muted-foreground">
-            Cada insignia está vinculada a una acción real. Consultá el objetivo, seguí tu avance y conservá los símbolos de las rutas que completás.
+            {t('badges.cadaInsigniaEsta33a')}
           </p>
           <div className="mt-3 max-w-xl">
             <div className="mb-1.5 flex justify-between text-caption font-semibold">
-              <span>Colección descubierta</span>
-              <span>{earnedCount} de {totalCount} · {percentage}%</span>
+              <span>{t('badges.coleccionDescubierta62a')}</span>
+              <span>{t('badges.ofTotal', { a: earnedCount, b: totalCount, p: percentage })}</span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-muted">
               <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${percentage}%` }} />
@@ -82,13 +84,13 @@ export default function InsigniasModal({
 
         <div className="flex shrink-0 gap-2 overflow-x-auto border-b bg-background px-4 py-3 scrollbar-none sm:px-6">
           <Button size="sm" variant={filter === 'all' ? 'default' : 'outline'} onClick={() => setFilter('all')} className="shrink-0 rounded-full">
-            <Compass className="mr-1.5 h-4 w-4" /> Todas
+            <Compass className="mr-1.5 h-4 w-4" /> {t('badges.todasf28')}
           </Button>
           <Button size="sm" variant={filter === 'earned' ? 'default' : 'outline'} onClick={() => setFilter('earned')} className="shrink-0 rounded-full">
-            <CheckCircle2 className="mr-1.5 h-4 w-4" /> Conseguidas · {earnedCount}
+            <CheckCircle2 className="mr-1.5 h-4 w-4" /> {t('badges.earnedN', { n: earnedCount })}
           </Button>
           <Button size="sm" variant={filter === 'locked' ? 'default' : 'outline'} onClick={() => setFilter('locked')} className="shrink-0 rounded-full">
-            <LockKeyhole className="mr-1.5 h-4 w-4" /> Por descubrir · {Math.max(0, totalCount - earnedCount)}
+            <LockKeyhole className="mr-1.5 h-4 w-4" /> {t('badges.lockedN', { n: Math.max(0, totalCount - earnedCount) })}
           </Button>
         </div>
 
@@ -101,8 +103,8 @@ export default function InsigniasModal({
               return (
                 <section key={group} aria-labelledby={`badge-group-${group}`}>
                   <div className="mb-3">
-                    <h2 id={`badge-group-${group}`} className="font-heading text-xl font-semibold">{copy.title}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{copy.description}</p>
+                    <h2 id={`badge-group-${group}`} className="font-heading text-xl font-semibold">{t(copy.title)}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{t(copy.description)}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {badges.map((badge) => (
@@ -121,7 +123,7 @@ export default function InsigniasModal({
             {Object.keys(grouped).length === 0 && (
               <div className="rounded-xl bg-card p-6 shadow-sm text-center">
                 <Award className="mx-auto h-10 w-10 text-muted-foreground" />
-                <p className="mt-3 font-bold">Todavía no hay insignias en esta vista.</p>
+                <p className="mt-3 font-bold">{t('badges.todaviaNoHay5c0')}</p>
               </div>
             )}
           </div>

@@ -170,31 +170,31 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-xl font-bold text-primary">Recomendaciones para tu andanza</h3>
-                            <p className="text-sm text-muted-foreground">Andar una ciudad también es un arte. Aquí te dejamos algunas claves para que tus andanzas sean más ricas y seguras:</p>
+                            <h3 className="text-xl font-bold text-primary">{t('onb.recomendacionesParaTu896')}</h3>
+                            <p className="text-sm text-muted-foreground">{t('onb.andarUnaCiudad59b')}</p>
                         </div>
                         
                         <div className="flex bg-muted p-1 rounded-lg mb-4">
-                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(true)}>Soy local</button>
-                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", !isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(false)}>Estoy de visita</button>
+                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(true)}>{t('onb.soyLocal1c1')}</button>
+                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", !isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(false)}>{t('onb.estoyDeVisitabb0')}</button>
                         </div>
 
                         <div className="space-y-3 px-2">
                             {isLocal ? (
                                 <>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Redescubre tu ciudad con ojos de turista: siempre hay algo nuevo en la esquina de siempre.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Cuidá el espacio público, la ciudad es la casa de todos.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Camina alerta pero con curiosidad, sin dar papaya pero sin miedo a explorar.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Apoya el comercio y arte local en tus andanzas.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Compartí tus rutas favoritas con otros andantes.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.redescubreTuCiudad00d')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.cuidaElEspaciocb5')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.caminaAlertaPeroada')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.apoyaElComerciodc9')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.compartiTusRutasf7b')}</p></div>
                                 </>
                             ) : (
                                 <>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Preguntale a los locales si tenés dudas, ¡la hospitalidad es nuestro fuerte!</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Mantené tus pertenencias a la vista en zonas concurridas.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Probá la gastronomía típica en lugares recomendados.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Respeta las dinámicas de los barrios y pide permiso para tomar fotos a personas.</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">Lleva zapatos cómodos, protector solar y agua para tus recorridos.</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.preguntaleALosc7e')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.manteneTusPertenencias4cc')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.probaLaGastronomia316')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.respetaLasDinamicascfa')}</p></div>
+                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.llevaZapatosComodos132')}</p></div>
                                 </>
                             )}
                         </div>

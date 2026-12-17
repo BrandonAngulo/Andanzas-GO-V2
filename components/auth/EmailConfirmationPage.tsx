@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, MailCheck } from 'lucide-react';
 import { Button } from '../ui/button';
 import Logo from '../layout/Logo';
-
+
+import { useI18n } from '../../i18n';
 const readConfirmationError = () => {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const query = new URLSearchParams(window.location.search);
@@ -10,6 +11,7 @@ const readConfirmationError = () => {
 };
 
 export function EmailConfirmationPage() {
+    const { t } = useI18n();
     const [error] = useState(readConfirmationError);
 
     useEffect(() => {
@@ -29,8 +31,8 @@ export function EmailConfirmationPage() {
                         <Logo />
                     </div>
                     <div className="mt-5 max-w-[78%]">
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-300">Tu cuenta está lista</p>
-                        <h1 className="mt-2 text-2xl font-black leading-tight">{error ? 'Revisemos el enlace' : 'Tu correo está confirmado'}</h1>
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-300">{t('emailConf.tuCuentaEstad06')}</p>
+                        <h1 className="mt-2 text-2xl font-black leading-tight">{error ? t('emailConf.revisemosElEnlaceb64') : t('emailConf.tuCorreoEsta2a9')}</h1>
                     </div>
                     <div className="absolute -bottom-16 -right-12 h-44 w-44 rounded-full border-[26px] border-white/10" />
                 </div>
@@ -40,16 +42,16 @@ export function EmailConfirmationPage() {
                         {error ? <AlertTriangle className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
                     </div>
                     <h2 className="text-xl font-black text-emerald-950">
-                        {error ? 'No pudimos validar este enlace' : 'Todo quedó listo'}
+                        {error ? t('emailConf.noPudimosValidar4af') : t('emailConf.todoQuedoListo294')}
                     </h2>
                     <p className="mt-2 leading-relaxed text-muted-foreground">
                         {error
-                            ? 'El enlace puede haber vencido o haber sido utilizado antes. Volvé a la app e iniciá sesión; si tu correo aún está pendiente, solicita un nuevo mensaje.'
-                            : 'Ya podés ingresar, guardar tus rutas, registrar tus descubrimientos y comenzar a explorar Andanzas GO.'}
+                            ? t('emailConf.elEnlacePuede675')
+                            : t('emailConf.yaPodesIngresar4b0')}
                     </p>
                     <Button onClick={goToApp} className="mt-6 h-12 w-full rounded-xl font-black shadow-lg shadow-primary/20">
                         {error ? <MailCheck className="mr-2 h-5 w-5" /> : <CheckCircle2 className="mr-2 h-5 w-5" />}
-                        {error ? 'Volver a Andanzas GO' : 'Entrar a Andanzas GO'}
+                        {error ? t('emailConf.volverAAndanzas633') : t('emailConf.entrarAAndanzas416')}
                     </Button>
                 </div>
             </section>

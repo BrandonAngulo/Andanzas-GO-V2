@@ -109,7 +109,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
 };
 
 const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, selectedId, onPublish }) => {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const es = language === 'es';
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_TYPES);
@@ -375,19 +375,19 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
             <div className="space-y-1 px-4">
               {noFilters && !hasUpcoming ? (
                 <>
-                  <p className="text-lg font-semibold text-foreground">La agenda de esta semana se está preparando</p>
-                  <p className="text-label">Mientras tanto, explorá los sitios del mapa, las rutas y las historias de Aprender: nunca se vencen.</p>
+                  <p className="text-lg font-semibold text-foreground">{t('agenda.laAgendaDed5e')}</p>
+                  <p className="text-label">{t('agenda.mientrasTantoExploraaed')}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-lg font-semibold text-foreground">No hay eventos para esta selección</p>
-                  <p className="text-label">Intentá cambiando las fechas o categorías para descubrir más planes.</p>
+                  <p className="text-lg font-semibold text-foreground">{t('agenda.noHayEventosfe9')}</p>
+                  <p className="text-label">{t('agenda.intentaCambiandoLas841')}</p>
                 </>
               )}
             </div>
             {!(noFilters && !hasUpcoming) && (
               <Button variant="default" className="rounded-xl" onClick={() => { setDateFilter('all'); setCategoryFilter(ALL_TYPES); setSpecificDate(''); }}>
-                Limpiar todos los filtros
+                {t('agenda.limpiarTodosLos3c5')}
               </Button>
             )}
           </div>
@@ -400,13 +400,13 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
               onClick={() => setShowPast(v => !v)}
               className="text-label font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              {showPast ? 'Ocultar eventos pasados' : `Ver eventos pasados (${expiredCount})`}
+              {showPast ? t('agenda.ocultarEventosPasadosf59') : t('agenda.seePast', { n: expiredCount })}
             </button>
           </div>
         )}
 
         {onPublish && (
-          <PublicaCta className="mt-6" onOpen={onPublish} text="Proponé un evento con al menos una semana de anticipación." />
+          <PublicaCta className="mt-6" onOpen={onPublish} text={t('publica.proponeUnEvento162')} />
         )}
       </div>
     </ScrollArea>

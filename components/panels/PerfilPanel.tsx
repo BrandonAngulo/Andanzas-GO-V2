@@ -546,6 +546,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             ...b,
                             image_url: db.image_url || b.image_url,
                             title: db.title || b.title,
+                            title_en: db.title_en || b.title_en,
+                            unlock_condition_en: db.subtitle_en || b.unlock_condition_en,
                             unlock_condition: db.content_text || b.unlock_condition,
                             image_position: (db as any).image_position ?? undefined,
                         };

@@ -5,11 +5,14 @@ import { ArrowLeft, Check, Lock, Image as ImageIcon, Loader2, Move } from 'lucid
 import { userService } from '../../services/user.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'sonner';
+import { useI18n } from '../../i18n';
 import { DEFAULT_IMAGE_POSITION, ImagePosition, ImagePositioner, imagePositionStyle, normalizeImagePosition } from '../shared/ImagePositioner';
 
 interface BannerItem {
     id: string;
     title: string;
+    title_en?: string;
+    unlock_condition_en?: string;
     image_url: string;
     unlock_condition: string;
     image_position?: { x: number; y: number; zoom: number } | null;
@@ -19,38 +22,50 @@ export const AVAILABLE_BANNERS: BannerItem[] = [
     {
         id: 'banner_bulevar_rio',
         title: 'Bulevar del Río',
+        title_en: 'Río Boulevard',
         image_url: '/images/banners/banner_bulevar_rio.png',
-        unlock_condition: 'Deja tu primera reseña'
+        unlock_condition: 'Deja tu primera reseña',
+        unlock_condition_en: 'Leave your first review'
     },
     {
         id: 'banner_la_ermita',
         title: 'La Ermita',
+        title_en: 'La Ermita',
         image_url: '/images/banners/banner_la_ermita.png',
-        unlock_condition: 'Guardá tu primera ruta en "Por Andar"'
+        unlock_condition: 'Guardá tu primera ruta en "Por Andar"',
+        unlock_condition_en: 'Save your first route in "To Walk"'
     },
     {
         id: 'banner_tres_cruces',
         title: 'Cerro Tres Cruces',
+        title_en: 'Tres Cruces Hill',
         image_url: '/images/banners/banner_tres_cruces.png',
-        unlock_condition: 'Alcanza el Nivel 3 de Explorador'
+        unlock_condition: 'Alcanza el Nivel 3 de Explorador',
+        unlock_condition_en: 'Reach Explorer Level 3'
     },
     {
         id: 'banner_torre_cali',
         title: 'Torre de Cali',
+        title_en: 'Cali Tower',
         image_url: '/images/banners/banner_torre_cali.png',
-        unlock_condition: 'Completá tu primera ruta guiada'
+        unlock_condition: 'Completá tu primera ruta guiada',
+        unlock_condition_en: 'Complete your first guided route'
     },
     {
         id: 'banner_bulevar_oriente',
         title: 'Bulevar de Oriente',
+        title_en: 'Oriente Boulevard',
         image_url: '/images/banners/banner_bulevar_oriente.png',
-        unlock_condition: 'Ganá 5 insignias culturales'
+        unlock_condition: 'Ganá 5 insignias culturales',
+        unlock_condition_en: 'Earn 5 cultural badges'
     },
     {
         id: 'banner_san_antonio',
         title: 'Capilla San Antonio',
+        title_en: 'San Antonio Chapel',
         image_url: '/images/banners/banner_san_antonio.png',
-        unlock_condition: 'Invitá a un amigo a usar la app'
+        unlock_condition: 'Invitá a un amigo a usar la app',
+        unlock_condition_en: 'Invite a friend to use the app'
     }
 ];
 
@@ -74,6 +89,8 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
     dynamicBanners
 }) => {
     const { user } = useAuth();
+    const { t, language } = useI18n();
+    const bTitle = (b: BannerItem) => (language === 'en' && b.title_en ? b.title_en : b.title);
     const [saving, setSaving] = useState(false);
     const [previewBanner, setPreviewBanner] = useState<BannerItem | null>(null);
     const [previewPosition, setPreviewPosition] = useState<ImagePosition>(DEFAULT_IMAGE_POSITION);
@@ -100,11 +117,11 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                 banner_position: previewPosition,
             });
             onBannerSelected(previewBanner.id, previewPosition);
-            toast.success('Fondo y encuadre actualizados.');
+            toast.success(t('banners.fondoYEncuadrec26'));
             handleOpenChange(false);
         } catch (error) {
             console.error(error);
-            toast.error('No se pudo actualizar el fondo.');
+            toast.error(t('banners.noSePudoa24'));
         } finally {
             setSaving(false);
         }
@@ -116,12 +133,12 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-2xl">
                         {previewBanner ? <Move className="h-6 w-6 text-primary" /> : <ImageIcon className="h-6 w-6 text-primary" />}
-                        {previewBanner ? 'Previsualizá tu fondo' : 'Elegí el fondo de tu perfil'}
+                        {previewBanner ? t('banners.previsualizaTuFondo5a9') : t('banners.elegiElFondob3d')}
                     </DialogTitle>
                     <DialogDescription>
                         {previewBanner
-                            ? 'Ajusta la imagen tal como querés verla antes de aplicarla.'
-                            : 'Explorá las ilustraciones que desbloqueaste y previsualizá el resultado.'}
+                            ? t('banners.ajustaLaImagen670')
+                            : t('banners.exploraLasIlustraciones2db')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -131,13 +148,13 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                             <div className="relative aspect-[16/6] overflow-hidden">
                                 <img
                                     src={previewBanner.image_url}
-                                    alt={`Previsualización de ${previewBanner.title}`}
+                                    alt={t('banners.previewOf', { title: bTitle(previewBanner) })}
                                     className="absolute inset-0 h-full w-full"
                                     style={imagePositionStyle(previewPosition)}
                                 />
                                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-4 pt-12 text-white">
-                                    <p className="font-bold">{previewBanner.title}</p>
-                                    <p className="text-xs text-white/80">Así se verá en la cabecera de tu perfil.</p>
+                                    <p className="font-bold">{bTitle(previewBanner)}</p>
+                                    <p className="text-xs text-white/80">{t('banners.asiSeVera19e')}</p>
                                 </div>
                             </div>
                         </div>
@@ -156,11 +173,11 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                                 disabled={saving}
                             >
                                 <ArrowLeft className="mr-2 h-4 w-4" />
-                                Volver a la galería
+                                {t('banners.volverALa2ae')}
                             </Button>
                             <Button type="button" className="rounded-full" onClick={handleApply} disabled={saving}>
                                 {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-                                Aplicar fondo
+                                {t('banners.aplicarFondoa94')}
                             </Button>
                         </div>
                     </div>
@@ -178,21 +195,21 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                                     <div className="relative h-32 w-full">
                                         <img
                                             src={banner.image_url}
-                                            alt={banner.title}
+                                            alt={bTitle(banner)}
                                             className={`h-full w-full object-cover transition-all ${!isUnlocked ? 'grayscale blur-[2px]' : ''}`}
                                             style={isSelected ? imagePositionStyle(selectedPosition ?? banner.image_position) : imagePositionStyle(banner.image_position)}
                                         />
                                         {!isUnlocked && (
                                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-4 text-center text-white">
                                                 <Lock className="mb-2 h-7 w-7 opacity-90" />
-                                                <span className="rounded-md bg-black/60 px-2 py-1 text-xs font-medium">{banner.unlock_condition}</span>
+                                                <span className="rounded-md bg-black/60 px-2 py-1 text-xs font-medium">{language === 'en' && banner.unlock_condition_en ? banner.unlock_condition_en : banner.unlock_condition}</span>
                                             </div>
                                         )}
                                     </div>
                                     <div className="flex items-center justify-between gap-3 bg-card p-3">
                                         <div className="min-w-0">
-                                            <p className="truncate text-sm font-semibold">{banner.title}</p>
-                                            {isSelected && <p className="text-[11px] font-medium text-primary">Fondo actual</p>}
+                                            <p className="truncate text-sm font-semibold">{bTitle(banner)}</p>
+                                            {isSelected && <p className="text-[11px] font-medium text-primary">{t('banners.fondoActual7b6')}</p>}
                                         </div>
                                         {isUnlocked ? (
                                             <Button
@@ -202,11 +219,11 @@ export const BannerGalleryModal: React.FC<BannerGalleryModalProps> = ({
                                                 disabled={saving}
                                                 onClick={() => openPreview(banner)}
                                             >
-                                                {isSelected ? 'Ajustar' : 'Previsualizar'}
+                                                {isSelected ? t('banners.ajustare4b') : t('banners.previsualizar696')}
                                             </Button>
                                         ) : (
                                             <Button size="sm" variant="ghost" disabled className="h-8 rounded-full text-xs">
-                                                Bloqueado
+                                                {t('banners.bloqueadoec0')}
                                             </Button>
                                         )}
                                     </div>

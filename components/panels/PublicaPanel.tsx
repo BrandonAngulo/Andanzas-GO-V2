@@ -12,6 +12,7 @@ import { EmptyState } from '../ui/empty-state';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { CATEGORIES } from '../../lib/categories';
 import { cn } from '../../lib/utils';
+import { useI18n } from '../../i18n';
 import {
   ContentSubmission,
   EVENT_LEAD_DAYS,
@@ -31,10 +32,13 @@ interface PublicaPanelProps {
   onRequestAuth: () => void;
 }
 
+const STATUS_KEYS: Record<SubmissionStatus, string> = { received: 'sub.stReceived', in_review: 'sub.stInReview', needs_changes: 'sub.stNeedsChanges', approved: 'sub.stApproved', published: 'sub.stPublished', declined: 'sub.stDeclined', withdrawn: 'sub.stWithdrawn' };
+const KIND_KEYS: Record<SubmissionKind, string> = { site: 'sub.kindSite', experience: 'sub.kindExperience', event: 'sub.kindEvent' };
+
 const KINDS: Array<{ kind: SubmissionKind; icon: React.ElementType; title: string; text: string }> = [
-  { kind: 'site', icon: MapPinned, title: 'Un lugar', text: 'Un museo, mural, teatro, parque, sabor o rincón que la ciudad debería conocer.' },
-  { kind: 'experience', icon: Compass, title: 'Una experiencia', text: 'Un taller, recorrido, clase o visita guiada que se pueda vivir con tu equipo.' },
-  { kind: 'event', icon: CalendarPlus, title: 'Un evento', text: 'Una función, concierto, feria o encuentro con fecha para la agenda.' },
+  { kind: 'site', icon: MapPinned, title: 'sub.k1', text: 'sub.k1d' },
+  { kind: 'experience', icon: Compass, title: 'sub.k2', text: 'sub.k2d' },
+  { kind: 'event', icon: CalendarPlus, title: 'sub.k3', text: 'sub.k3d' },
 ];
 
 const STATUS_TONE: Record<SubmissionStatus, string> = {
@@ -48,6 +52,7 @@ const STATUS_TONE: Record<SubmissionStatus, string> = {
 };
 
 const EXPERIENCE_TYPES = ['Taller', 'Recorrido', 'Clase', 'Visita guiada', 'Experiencia gastronómica', 'Otra'];
+const EXPERIENCE_KEYS: Record<string, string> = { 'Taller': 'sub.e1', 'Recorrido': 'sub.e2', 'Clase': 'sub.e3', 'Visita guiada': 'sub.e4', 'Experiencia gastronómica': 'sub.e5', 'Otra': 'sub.e6' };
 
 const EDITABLE: SubmissionStatus[] = ['received', 'needs_changes'];
 
@@ -62,8 +67,8 @@ const toLocalInput = (iso?: string | null) => {
 
 const minEventInput = () => toLocalInput(new Date(Date.now() + (EVENT_LEAD_DAYS + 1) * 86400000).toISOString());
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+const formatDate = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /* ───────────── Campo con etiqueta ───────────── */
 const Field: React.FC<{ label: string; hint?: string; required?: boolean; children: React.ReactNode; counter?: string }> = ({ label, hint, required, children, counter }) => (
@@ -89,6 +94,7 @@ interface FormProps {
 }
 
 const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, onDone }) => {
+    const { t, language } = useI18n();
   const { user } = useAuth();
   const { userProfile } = useUserData();
   const p = editing?.payload ?? {};
@@ -134,9 +140,9 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
     if (!list) return;
     const next = [...files];
     for (const f of Array.from(list)) {
-      if (!IMAGE_TYPES.includes(f.type)) { toast.error('Solo se aceptan imágenes JPG, PNG o WebP.'); continue; }
-      if (f.size > MAX_IMAGE_BYTES) { toast.error(`«${f.name}» pesa más de 5 MB.`); continue; }
-      if (existing.length + next.length >= MAX_SUBMISSION_IMAGES) { toast.error(`Máximo ${MAX_SUBMISSION_IMAGES} imágenes.`); break; }
+      if (!IMAGE_TYPES.includes(f.type)) { toast.error(t('sub.soloSeAceptana4d')); continue; }
+      if (f.size > MAX_IMAGE_BYTES) { toast.error(t('sub.fileTooBig', { name: f.name })); continue; }
+      if (existing.length + next.length >= MAX_SUBMISSION_IMAGES) { toast.error(t('sub.maxImages', { n: MAX_SUBMISSION_IMAGES })); break; }
       next.push(f);
     }
     setFiles(next);
@@ -144,17 +150,17 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
   };
 
   const validate = (): string => {
-    if (title.trim().length < 3) return 'Escribí un nombre de al menos 3 letras.';
-    if (summary.trim().length < 10) return 'Contanos un poco más: la descripción corta necesita al menos 10 caracteres.';
-    if (summary.trim().length > 600) return 'La descripción corta admite hasta 600 caracteres.';
-    if (contactName.trim().length < 2) return 'Dejanos tu nombre de contacto.';
-    if (!EMAIL_RE.test(contactEmail.trim())) return 'Revisá el correo de contacto.';
-    if (contactPhone.trim() && (contactPhone.trim().length < 7 || contactPhone.trim().length > 30)) return 'Revisá el teléfono (7 a 30 caracteres).';
+    if (title.trim().length < 3) return t('sub.escribiUnNombre23b');
+    if (summary.trim().length < 10) return t('sub.contanosUnPocoedb');
+    if (summary.trim().length > 600) return t('sub.laDescripcionCortada4');
+    if (contactName.trim().length < 2) return t('sub.dejanosTuNombrea26');
+    if (!EMAIL_RE.test(contactEmail.trim())) return t('sub.revisaElCorreo2de');
+    if (contactPhone.trim() && (contactPhone.trim().length < 7 || contactPhone.trim().length > 30)) return t('sub.revisaElTelefono859');
     if (kind === 'event') {
-      if (!date) return 'Elegí la fecha y hora del evento.';
-      if (new Date(date).getTime() < Date.now() + EVENT_LEAD_DAYS * 86400000) return `Recibimos eventos con al menos ${EVENT_LEAD_DAYS} días de anticipación.`;
+      if (!date) return t('sub.elegiLaFecha311');
+      if (new Date(date).getTime() < Date.now() + EVENT_LEAD_DAYS * 86400000) return t('sub.leadError', { n: EVENT_LEAD_DAYS });
     }
-    if (!rights) return 'Necesitamos que confirmes que tenés derecho a compartir este contenido.';
+    if (!rights) return t('sub.necesitamosQueConfirmes9fc');
     return '';
   };
 
@@ -192,98 +198,98 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
     }
   };
 
-  const catKeys = CATEGORIES.map(c => ({ key: c.key as string, label: c.es }));
+  const catKeys = CATEGORIES.map(c => ({ key: c.key as string, label: c.es, en: c.en }));
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <div className="min-w-0">
-        <h2 className="font-heading text-title leading-tight">{editing ? 'Ajustá tu propuesta' : `Proponé ${kind === 'site' ? 'un lugar' : kind === 'event' ? 'un evento' : 'una experiencia'}`}</h2>
-        <p className="text-caption text-muted-foreground">Lo revisa el equipo de Andanzas antes de publicarse.</p>
+        <h2 className="font-heading text-title leading-tight">{editing ? t('sub.adjust') : t(kind === 'site' ? 'sub.proposeSite' : kind === 'event' ? 'sub.proposeEvent' : 'sub.proposeExperience')}</h2>
+        <p className="text-caption text-muted-foreground">{t('sub.loRevisaElb8a')}</p>
       </div>
 
       {editing?.status === 'needs_changes' && editing.public_feedback && (
         <div className="flex gap-2.5 rounded-xl bg-warm/10 p-3 text-label">
           <MessageSquareWarning className="mt-0.5 h-4 w-4 shrink-0 text-warm" aria-hidden="true" />
-          <p><span className="font-medium">El equipo te escribió: </span>{editing.public_feedback}</p>
+          <p><span className="font-medium">{t('sub.elEquipoTea31')} </span>{editing.public_feedback}</p>
         </div>
       )}
 
       <section className="space-y-4 rounded-2xl border bg-card p-4">
-        <h3 className="type-overline text-muted-foreground">Lo esencial</h3>
-        <Field label={kind === 'event' ? 'Nombre del evento' : kind === 'experience' ? 'Nombre de la experiencia' : 'Nombre del lugar'} required counter={`${title.length}/160`}>
+        <h3 className="type-overline text-muted-foreground">{t('sub.loEsencial6c9')}</h3>
+        <Field label={t(kind === 'event' ? 'sub.nameEvent' : kind === 'experience' ? 'sub.nameExperience' : 'sub.nameSite')} required counter={`${title.length}/160`}>
           <Input value={title} onChange={e => setTitle(e.target.value.slice(0, 160))} autoComplete="off" />
         </Field>
-        <Field label="Descripción corta" required hint="Qué es y por qué vale la pena. Es lo primero que va a leer el equipo." counter={`${summary.length}/600`}>
+        <Field label={t('sub.descripcionCortab69')} required hint={t('sub.queEsY12f')} counter={`${summary.length}/600`}>
           <Textarea value={summary} onChange={e => setSummary(e.target.value.slice(0, 600))} rows={4} />
         </Field>
         {kind === 'event' && (
-          <Field label="Fecha y hora" required hint={`Con al menos ${EVENT_LEAD_DAYS} días de anticipación, para alcanzar a revisarlo.`}>
+          <Field label={t('sub.fechaYHora1bc')} required hint={t('sub.leadHint', { n: EVENT_LEAD_DAYS })}>
             <Input type="datetime-local" value={date} min={minEventInput()} onChange={e => setDate(e.target.value)} />
           </Field>
         )}
       </section>
 
       <section className="space-y-4 rounded-2xl border bg-card p-4">
-        <h3 className="type-overline text-muted-foreground">Detalles</h3>
+        <h3 className="type-overline text-muted-foreground">{t('sub.detalles87a')}</h3>
         {kind === 'site' && (
           <>
-            <Field label="Categoría">
+            <Field label={t('sub.categoria624')}>
               <Select value={extra.category ?? ''} onValueChange={setVal('category')}>
-                <SelectTrigger><SelectValue placeholder="Elegí la que más se parezca" /></SelectTrigger>
-                <SelectContent>{catKeys.map(c => <SelectItem key={c.key} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
+                <SelectTrigger><SelectValue placeholder={t('sub.elegiLaQueddf')} /></SelectTrigger>
+                <SelectContent>{catKeys.map(c => <SelectItem key={c.key} value={c.label}>{language === 'es' ? c.label : c.en}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field label="Dirección o cómo llegar" hint="Barrio, calle o referencia. Si tenés el enlace de Google Maps, pegalo abajo.">
+            <Field label={t('sub.direccionOComo78b')} hint={t('sub.barrioCalleOd59')}>
               <Input value={extra.address ?? ''} onChange={set('address')} />
             </Field>
-            <Field label="Enlace de Google Maps"><Input type="url" inputMode="url" value={extra.maps_link ?? ''} onChange={set('maps_link')} placeholder="https://maps.app.goo.gl/…" /></Field>
-            <Field label="Horarios"><Input value={extra.hours ?? ''} onChange={set('hours')} placeholder="Ej.: martes a domingo, 9 a. m. a 5 p. m." /></Field>
-            <Field label="Entrada o costo"><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder="Ej.: gratis, $10.000, a la gorra" /></Field>
-            <Field label="Accesibilidad" hint="Rampas, baños adaptados, señalización, etc."><Input value={extra.accessibility ?? ''} onChange={set('accessibility')} /></Field>
-            <Field label="Página web o redes"><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
-            <Field label="¿Qué lo hace especial para Cali?"><Textarea value={extra.why ?? ''} onChange={set('why')} rows={3} /></Field>
+            <Field label={t('sub.enlaceDeGoogle677')}><Input type="url" inputMode="url" value={extra.maps_link ?? ''} onChange={set('maps_link')} placeholder="https://maps.app.goo.gl/…" /></Field>
+            <Field label={t('sub.horarios40a')}><Input value={extra.hours ?? ''} onChange={set('hours')} placeholder={t('sub.ejMartesA857')} /></Field>
+            <Field label={t('sub.entradaOCosto6a2')}><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder={t('sub.ejGratis10827')} /></Field>
+            <Field label={t('sub.accesibilidad4cb')} hint={t('sub.rampasBanosAdaptadosde2')}><Input value={extra.accessibility ?? ''} onChange={set('accessibility')} /></Field>
+            <Field label={t('sub.paginaWebO855')}><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
+            <Field label={t('sub.queLoHacef45')}><Textarea value={extra.why ?? ''} onChange={set('why')} rows={3} /></Field>
           </>
         )}
         {kind === 'experience' && (
           <>
-            <Field label="Tipo de experiencia">
+            <Field label={t('sub.tipoDeExperiencia5f7')}>
               <Select value={extra.experience_type ?? ''} onValueChange={setVal('experience_type')}>
-                <SelectTrigger><SelectValue placeholder="Elegí una opción" /></SelectTrigger>
-                <SelectContent>{EXPERIENCE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                <SelectTrigger><SelectValue placeholder={t('sub.elegiUnaOpciond61')} /></SelectTrigger>
+                <SelectContent>{EXPERIENCE_TYPES.map(typ => <SelectItem key={typ} value={typ}>{t(EXPERIENCE_KEYS[typ])}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field label="Punto de encuentro"><Input value={extra.meeting_point ?? ''} onChange={set('meeting_point')} /></Field>
-            <Field label="Cuándo se realiza" hint="Días, horarios o frecuencia."><Input value={extra.schedule ?? ''} onChange={set('schedule')} placeholder="Ej.: sábados a las 10 a. m." /></Field>
+            <Field label={t('sub.puntoDeEncuentro90e')}><Input value={extra.meeting_point ?? ''} onChange={set('meeting_point')} /></Field>
+            <Field label={t('sub.cuandoSeRealiza660')} hint={t('sub.diasHorariosO5aa')}><Input value={extra.schedule ?? ''} onChange={set('schedule')} placeholder={t('sub.ejSabadosAd2b')} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Duración"><Input value={extra.duration ?? ''} onChange={set('duration')} placeholder="Ej.: 2 horas" /></Field>
-              <Field label="Cupo"><Input value={extra.capacity ?? ''} onChange={set('capacity')} placeholder="Ej.: 12 personas" /></Field>
+              <Field label={t('sub.duracion91a')}><Input value={extra.duration ?? ''} onChange={set('duration')} placeholder={t('sub.ej2Horasf0e')} /></Field>
+              <Field label={t('sub.cupod54')}><Input value={extra.capacity ?? ''} onChange={set('capacity')} placeholder={t('sub.ej12Personasd51')} /></Field>
             </div>
-            <Field label="Costo"><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder="Ej.: $60.000 por persona" /></Field>
-            <Field label="Cómo se reserva"><Input value={extra.booking_contact ?? ''} onChange={set('booking_contact')} placeholder="WhatsApp, correo o enlace" /></Field>
-            <Field label="Qué hay que saber o llevar"><Textarea value={extra.requirements ?? ''} onChange={set('requirements')} rows={3} /></Field>
-            <Field label="Página web o redes"><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
+            <Field label={t('sub.costo93d')}><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder={t('sub.ej600001f1')} /></Field>
+            <Field label={t('sub.comoSeReserva280')}><Input value={extra.booking_contact ?? ''} onChange={set('booking_contact')} placeholder={t('sub.whatsappCorreoOcb0')} /></Field>
+            <Field label={t('sub.queHayQueb62')}><Textarea value={extra.requirements ?? ''} onChange={set('requirements')} rows={3} /></Field>
+            <Field label={t('sub.paginaWebO855')}><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
           </>
         )}
         {kind === 'event' && (
           <>
-            <Field label="Lugar del evento"><Input value={extra.place_name ?? ''} onChange={set('place_name')} placeholder="Ej.: Teatro Municipal" /></Field>
-            <Field label="Dirección"><Input value={extra.address ?? ''} onChange={set('address')} /></Field>
-            <Field label="Entrada o costo"><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder="Ej.: entrada libre, desde $40.000" /></Field>
-            <Field label="Enlace para boletas o inscripción"><Input type="url" inputMode="url" value={extra.ticket_link ?? ''} onChange={set('ticket_link')} placeholder="https://…" /></Field>
-            <Field label="Página web o redes"><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
+            <Field label={t('sub.lugarDelEvento253')}><Input value={extra.place_name ?? ''} onChange={set('place_name')} placeholder={t('sub.ejTeatroMunicipal2b8')} /></Field>
+            <Field label={t('sub.direccion60d')}><Input value={extra.address ?? ''} onChange={set('address')} /></Field>
+            <Field label={t('sub.entradaOCosto6a2')}><Input value={extra.price_info ?? ''} onChange={set('price_info')} placeholder={t('sub.ejEntradaLibrecd6')} /></Field>
+            <Field label={t('sub.enlaceParaBoletasc3e')}><Input type="url" inputMode="url" value={extra.ticket_link ?? ''} onChange={set('ticket_link')} placeholder="https://…" /></Field>
+            <Field label={t('sub.paginaWebO855')}><Input value={extra.website ?? ''} onChange={set('website')} /></Field>
           </>
         )}
       </section>
 
       <section className="space-y-3 rounded-2xl border bg-card p-4">
-        <h3 className="type-overline text-muted-foreground">Fotos (opcional)</h3>
-        <p className="text-caption text-muted-foreground">Hasta {MAX_SUBMISSION_IMAGES} imágenes JPG, PNG o WebP de máximo 5 MB. Se guardan en un espacio privado hasta que el equipo las revise.</p>
+        <h3 className="type-overline text-muted-foreground">{t('sub.fotosOpcionalc90')}</h3>
+        <p className="text-caption text-muted-foreground">{t('sub.photosHint', { n: MAX_SUBMISSION_IMAGES })}</p>
         {(existing.length > 0 || files.length > 0) && (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {existing.map(path => (
               <li key={path} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
                 {existingUrls[path] && <img src={existingUrls[path]} alt="" className="h-full w-full object-cover" />}
-                <button type="button" aria-label="Quitar foto" onClick={() => setExisting(old => old.filter(x => x !== path))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-background/90 text-foreground shadow">
+                <button type="button" aria-label={t('sub.quitarFotoa9a')} onClick={() => setExisting(old => old.filter(x => x !== path))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-background/90 text-foreground shadow">
                   <X className="h-4 w-4" />
                 </button>
               </li>
@@ -291,7 +297,7 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
             {files.map((f, i) => (
               <li key={`${f.name}-${i}`} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
                 {previews[i] && <img src={previews[i]} alt="" className="h-full w-full object-cover" />}
-                <button type="button" aria-label="Quitar foto" onClick={() => setFiles(old => old.filter((_, idx) => idx !== i))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-background/90 text-foreground shadow">
+                <button type="button" aria-label={t('sub.quitarFotoa9a')} onClick={() => setFiles(old => old.filter((_, idx) => idx !== i))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-background/90 text-foreground shadow">
                   <X className="h-4 w-4" />
                 </button>
               </li>
@@ -302,20 +308,20 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
           <>
             <input ref={fileRef} type="file" accept={IMAGE_TYPES.join(',')} multiple className="sr-only" id="submission-files" onChange={e => addFiles(e.target.files)} />
             <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
-              <ImagePlus className="mr-2 h-4 w-4" aria-hidden="true" /> Agregar fotos
+              <ImagePlus className="mr-2 h-4 w-4" aria-hidden="true" /> {t('sub.agregarFotos415')}
             </Button>
           </>
         )}
       </section>
 
       <section className="space-y-4 rounded-2xl border bg-card p-4">
-        <h3 className="type-overline text-muted-foreground">Cómo te contactamos</h3>
-        <p className="text-caption text-muted-foreground">Solo lo ve el equipo de Andanzas; no se publica.</p>
-        <Field label="Tu nombre" required><Input value={contactName} onChange={e => setContactName(e.target.value)} autoComplete="name" /></Field>
-        <Field label="Correo" required><Input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} autoComplete="email" /></Field>
+        <h3 className="type-overline text-muted-foreground">{t('sub.comoTeContactamos35b')}</h3>
+        <p className="text-caption text-muted-foreground">{t('sub.soloLoVe8e8')}</p>
+        <Field label={t('sub.tuNombre51d')} required><Input value={contactName} onChange={e => setContactName(e.target.value)} autoComplete="name" /></Field>
+        <Field label={t('sub.correofd2')} required><Input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} autoComplete="email" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Teléfono o WhatsApp"><Input type="tel" value={contactPhone ?? ''} onChange={e => setContactPhone(e.target.value)} autoComplete="tel" /></Field>
-          <Field label="Organización o colectivo"><Input value={organization ?? ''} onChange={e => setOrganization(e.target.value)} autoComplete="organization" /></Field>
+          <Field label={t('sub.telefonoOWhatsappa29')}><Input type="tel" value={contactPhone ?? ''} onChange={e => setContactPhone(e.target.value)} autoComplete="tel" /></Field>
+          <Field label={t('sub.organizacionOColectivo02d')}><Input value={organization ?? ''} onChange={e => setOrganization(e.target.value)} autoComplete="organization" /></Field>
         </div>
       </section>
 
@@ -323,7 +329,7 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-accent/60 p-4">
           <Checkbox checked={rights} onChange={e => setRights(e.target.checked)} className="mt-0.5" />
           <span className="text-label text-foreground">
-            Confirmo que tengo derecho a compartir esta información y estas imágenes (soy su autor/a o cuento con autorización) y autorizo a Andanzas a revisarlas, editarlas y publicarlas en Andanzas GO. Entiendo que el equipo puede pedirme ajustes o no publicar la propuesta.
+            {t('sub.confirmoQueTengo807')}
           </span>
         </label>
       )}
@@ -331,10 +337,10 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
       {error && <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-label text-destructive">{error}</p>}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={sending}>Cancelar</Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={sending}>{t('sub.cancelar847')}</Button>
         <Button type="submit" disabled={sending}>
           {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="mr-2 h-4 w-4" aria-hidden="true" />}
-          {editing ? 'Guardar y reenviar' : 'Enviar propuesta'}
+          {editing ? t('sub.guardarYReenviarcb2') : t('sub.enviarPropuestabb2')}
         </Button>
       </div>
     </form>
@@ -343,25 +349,26 @@ const SubmissionForm: React.FC<FormProps> = ({ kind, editing, userId, onCancel, 
 
 /* ───────────── Tarjeta de una propuesta mía ───────────── */
 const SubmissionCard: React.FC<{ s: ContentSubmission; onEdit: () => void; onWithdraw: () => void }> = ({ s, onEdit, onWithdraw }) => {
+    const { t, language } = useI18n();
   const editable = EDITABLE.includes(s.status);
   return (
     <li className="rounded-2xl border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-caption text-muted-foreground">{KIND_LABEL[s.kind]} · enviada el {formatDate(s.created_at)}</p>
+          <p className="text-caption text-muted-foreground">{t('sub.sentOn', { kind: t(KIND_KEYS[s.kind]), date: formatDate(s.created_at, language === 'es' ? 'es-CO' : 'en-US') })}</p>
           <h3 className="mt-0.5 line-clamp-2 text-heading leading-snug">{s.title}</h3>
         </div>
-        <span className={cn('shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold', STATUS_TONE[s.status])}>{STATUS_LABEL[s.status]}</span>
+        <span className={cn('shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold', STATUS_TONE[s.status])}>{t(STATUS_KEYS[s.status])}</span>
       </div>
       {s.public_feedback && (
-        <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-label"><span className="font-medium">Mensaje del equipo: </span>{s.public_feedback}</p>
+        <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-label"><span className="font-medium">{t('sub.mensajeDelEquipo9e3')} </span>{s.public_feedback}</p>
       )}
-      {s.status === 'published' && <p className="mt-3 flex items-center gap-1.5 text-label text-primary"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Ya está publicada en Andanzas GO. ¡Gracias!</p>}
-      {(s.status === 'received' || s.status === 'in_review') && <p className="mt-3 flex items-center gap-1.5 text-caption text-muted-foreground"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> {s.status === 'received' ? 'Esperando revisión del equipo.' : 'El equipo la está revisando.'}</p>}
+      {s.status === 'published' && <p className="mt-3 flex items-center gap-1.5 text-label text-primary"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t('sub.yaEstaPublicada093')}</p>}
+      {(s.status === 'received' || s.status === 'in_review') && <p className="mt-3 flex items-center gap-1.5 text-caption text-muted-foreground"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> {s.status === 'received' ? t('sub.esperandoRevisionDel0d8') : t('sub.elEquipoLaa1d')}</p>}
       {editable && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> {s.status === 'needs_changes' ? 'Ajustar y reenviar' : 'Editar'}</Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onWithdraw}><Undo2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Retirar</Button>
+          <Button type="button" size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> {s.status === 'needs_changes' ? t('sub.ajustarYReenviar21c') : t('sub.editaref4')}</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={onWithdraw}><Undo2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> {t('sub.retirar60e')}</Button>
         </div>
       )}
     </li>
@@ -372,6 +379,7 @@ const SubmissionCard: React.FC<{ s: ContentSubmission; onEdit: () => void; onWit
 type View = { name: 'home' } | { name: 'form'; kind: SubmissionKind; editing: ContentSubmission | null } | { name: 'sent'; kind: SubmissionKind; wasEdit: boolean };
 
 const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
+    const { t } = useI18n();
   const { user, isAuthenticated } = useAuth();
   const [view, setView] = useState<View>({ name: 'home' });
   const [mine, setMine] = useState<ContentSubmission[]>([]);
@@ -400,7 +408,7 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
     if (!toWithdraw) return;
     try {
       await submissionsService.withdraw(toWithdraw.id);
-      toast.success('Propuesta retirada');
+      toast.success(t('sub.propuestaRetiradacaf'));
       await load();
     } catch (err) {
       toast.error(submissionErrorMessage(err));
@@ -426,24 +434,24 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
         {view.name === 'sent' && (
           <EmptyState
             andi
-            title={view.wasEdit ? '¡Listo, reenviamos tu propuesta!' : '¡Gracias por publicar con nosotros!'}
-            description="El equipo la va a revisar y te avisamos en la campanita de la app cuando haya novedades. Podés seguirla en «Mis propuestas»."
-            action={<Button onClick={() => setView({ name: 'home' })}>Ver mis propuestas</Button>}
+            title={view.wasEdit ? t('sub.listoReenviamosTu7eb') : t('sub.graciasPorPublicarfd9')}
+            description={t('sub.elEquipoLa587')}
+            action={<Button onClick={() => setView({ name: 'home' })}>{t('sub.verMisPropuestas590')}</Button>}
           />
         )}
 
         {view.name === 'home' && (
           <>
-            <p className="text-label text-muted-foreground">Si conocés un lugar, organizás una experiencia o tenés un evento para Cali, proponelo acá. El equipo lo revisa, lo ajusta con vos y lo publica.</p>
+            <p className="text-label text-muted-foreground">{t('sub.siConocesUnd38')}</p>
 
             {!isAuthenticated && (
               <div className="flex flex-col gap-3 rounded-2xl bg-accent/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-label">Para proponer contenido necesitás una cuenta: así podemos escribirte y vos seguir tus propuestas.</p>
-                <Button onClick={onRequestAuth} className="shrink-0"><LogIn className="mr-2 h-4 w-4" aria-hidden="true" /> Iniciar sesión</Button>
+                <p className="text-label">{t('sub.paraProponerContenido797')}</p>
+                <Button onClick={onRequestAuth} className="shrink-0"><LogIn className="mr-2 h-4 w-4" aria-hidden="true" /> {t('sub.iniciarSesion2ee')}</Button>
               </div>
             )}
 
-            <section aria-label="Qué querés proponer" className="grid gap-3 sm:grid-cols-3">
+            <section aria-label={t('sub.queQueresProponerbba')} className="grid gap-3 sm:grid-cols-3">
               {KINDS.map(k => (
                 <button
                   key={k.kind}
@@ -453,36 +461,36 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-primary"><k.icon className="h-5 w-5" aria-hidden="true" /></span>
                   <span className="min-w-0">
-                    <span className="block text-heading">{k.title}</span>
-                    <span className="mt-0.5 block text-label text-muted-foreground">{k.text}</span>
+                    <span className="block text-heading">{t(k.title)}</span>
+                    <span className="mt-0.5 block text-label text-muted-foreground">{t(k.text)}</span>
                   </span>
                 </button>
               ))}
             </section>
 
-            <section aria-label="Cómo funciona" className="rounded-2xl border bg-card p-4">
-              <h3 className="type-overline text-muted-foreground">Cómo funciona</h3>
+            <section aria-label={t('sub.comoFunciona36c')} className="rounded-2xl border bg-card p-4">
+              <h3 className="type-overline text-muted-foreground">{t('sub.comoFunciona36c')}</h3>
               <ol className="mt-3 space-y-2.5 text-label">
                 {[
-                  ['1', 'Enviás tu propuesta', 'con la información y, si tenés, fotos.'],
-                  ['2', 'La revisamos', 'verificamos datos y derechos de las imágenes; si falta algo, te lo pedimos.'],
-                  ['3', 'La publicamos', 'y la ves en Andanzas GO. Los eventos se reciben con al menos una semana de anticipación.'],
-                ].map(([n, t, d]) => (
+                  ['1', t('sub.enviasTuPropuestaba1'), t('sub.conLaInformacion59f')],
+                  ['2', t('sub.laRevisamos2d2'), t('sub.verificamosDatosY2d0')],
+                  ['3', t('sub.laPublicamos76a'), t('sub.yLaVes883')],
+                ].map(([n, ttl, d]) => (
                   <li key={n} className="flex gap-3">
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-caption font-semibold text-primary-foreground">{n}</span>
-                    <span><span className="font-medium">{t}</span> <span className="text-muted-foreground">{d}</span></span>
+                    <span><span className="font-medium">{ttl}</span> <span className="text-muted-foreground">{d}</span></span>
                   </li>
                 ))}
               </ol>
             </section>
 
             {isAuthenticated && (
-              <section aria-label="Mis propuestas" className="space-y-3">
-                <h3 className="font-heading text-heading">Mis propuestas</h3>
+              <section aria-label={t('sub.misPropuestas586')} className="space-y-3">
+                <h3 className="font-heading text-heading">{t('sub.misPropuestas586')}</h3>
                 {loading && mine.length === 0 ? (
                   <div className="h-24 animate-pulse rounded-2xl bg-muted" />
                 ) : active.length === 0 ? (
-                  <EmptyState icon={PartyPopper} title="Todavía no enviaste propuestas" description="Elegí arriba qué querés compartir con Cali. Acá vas a ver cómo avanza cada una." />
+                  <EmptyState icon={PartyPopper} title={t('sub.todaviaNoEnviastef26')} description={t('sub.elegiArribaQued6b')} />
                 ) : (
                   <ul className="space-y-3">
                     {active.map(s => (
@@ -499,9 +507,9 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
       <ConfirmDialog
         open={!!toWithdraw}
         onOpenChange={o => { if (!o) setToWithdraw(null); }}
-        title="¿Retirar esta propuesta?"
-        description="El equipo dejará de revisarla. Si cambiás de opinión, podés enviar una nueva."
-        confirmText="Retirar"
+        title={t('sub.retirarEstaPropuesta060')}
+        description={t('sub.elEquipoDejaraeb3')}
+        confirmText={t('sub.retirar60e')}
         destructive
         onConfirm={confirmWithdraw}
       />
