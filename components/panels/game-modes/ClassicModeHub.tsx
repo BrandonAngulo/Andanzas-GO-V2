@@ -5,7 +5,8 @@ import { Button } from '../../ui/button';
 import { InfoTooltip } from '../../ui/tooltip';
 import { ModeLobbyShell } from './ModeLobbyShell';
 import { useLiveEconomy } from '../../../hooks/useLiveEconomy';
-
+
+import { useI18n } from '../../../i18n';
 interface Props {
     game: Game;
     onClose: () => void;
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export const ClassicModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
+    const { t, language } = useI18n();
+    const numLocale = language === 'es' ? 'es-CO' : 'en-US';
     const [summary, setSummary] = useState<GameModeSessionSummary | null>(null);
     const { economy } = useLiveEconomy();
     const [questionCount, setQuestionCount] = useState(0);
@@ -38,61 +41,61 @@ export const ClassicModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
         ? Math.round((summary.total_correct / summary.total_answered) * 100)
         : 0;
 
-    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Partida clásica" subtitle="Revisá tu recorrido y comenzá cuando estés listo." onClose={onClose}>
+    return <ModeLobbyShell eyebrow={t('mode.eyebrow')} title={t('classic.title')} subtitle={t('classic.subtitle')} onClose={onClose}>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
             <div className="space-y-3">
                 <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#063f46] via-[#08705d] to-[#17a875] px-5 py-5 text-white shadow-xl sm:px-7 sm:py-6">
                     <Globe2 className="absolute -right-9 -top-12 h-56 w-56 text-white/[0.07]" />
                     <div className="relative z-10 grid items-center gap-3 sm:grid-cols-[1fr_9rem]">
                         <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-amber-950"><Sparkles className="h-3 w-3" /> El banco completo</span>
-                            <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">Una ronda.<br />Todo el banco.</h2>
-                            <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/75 sm:text-sm">Mezcla temas, formatos, categorías y territorios en una partida general distinta cada vez.</p>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-amber-950"><Sparkles className="h-3 w-3" /> {t('classic.fullBank')}</span>
+                            <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">{t('classic.oneRound')}<br />{t('classic.wholeBank')}</h2>
+                            <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/75 sm:text-sm">{t('classic.mixDesc')}</p>
                         </div>
-                        <img src="/brand/andi/andi-app-mark-512.png" alt="Andi te invita a una partida clásica" className="mx-auto hidden h-32 w-32 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
+                        <img src="/brand/andi/andi-app-mark-512.png" alt={t('classic.andiAlt')} className="mx-auto hidden h-32 w-32 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
                     </div>
                 </section>
 
                 <section className="grid grid-cols-3 gap-2">
-                    <Rule icon={<Target />} value={String(perRound)} label="preguntas" />
-                    <Rule icon={<Brain />} value={questionCount ? questionCount.toLocaleString('es-CO') : '—'} label="en el banco" />
-                    <Rule icon={<RotateCcw />} value="Siempre" label="podés repetir" />
+                    <Rule icon={<Target />} value={String(perRound)} label={t('mode.questions')} />
+                    <Rule icon={<Brain />} value={questionCount ? questionCount.toLocaleString(numLocale) : '—'} label={t('classic.inBank')} />
+                    <Rule icon={<RotateCcw />} value={t('classic.always')} label={t('classic.canRepeat')} />
                 </section>
 
                 <section className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 shadow-sm">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Así se juega</p><h3 className="text-sm font-black">Reglas claras antes de empezar</h3></div><HelpCircle className="h-5 w-5 text-emerald-600" /></div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">{t('mode.howItWorks')}</p><h3 className="text-sm font-black">{t('classic.clearRules')}</h3></div><HelpCircle className="h-5 w-5 text-emerald-600" /></div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                        <Copy title="Avanzá a tu ritmo" body="Cada pregunta usa su propio tiempo. La ronda no tiene un reloj global." />
-                        <Copy title="Sumá por acertar" body="Los aciertos, la rapidez y las rachas construyen tu puntaje final." />
-                        <Copy title="Aprendé al responder" body="Después de cada respuesta podés revisar la explicación disponible." />
+                        <Copy title={t('classic.ownPace')} body={t('classic.ownPaceBody')} />
+                        <Copy title={t('classic.scoreByHits')} body={t('classic.scoreByHitsBody')} />
+                        <Copy title={t('classic.learnAnswering')} body={t('classic.learnAnsweringBody')} />
                     </div>
                 </section>
             </div>
 
             <aside className="space-y-3">
                 <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-lg">
-                    <div className="flex items-center justify-between"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Tu historial clásico</p><h3 className="text-lg font-black">Tu mejor recorrido</h3></div>{loading ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Trophy className="h-6 w-6 text-amber-500" />}</div>
+                    <div className="flex items-center justify-between"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">{t('classic.history')}</p><h3 className="text-lg font-black">{t('classic.bestRun')}</h3></div>{loading ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Trophy className="h-6 w-6 text-amber-500" />}</div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                        <Metric value={loading ? '…' : String(summary?.completed || 0)} label="completadas" />
-                        <Metric value={loading ? '…' : (summary?.best_score || 0).toLocaleString('es-CO')} label="mejor puntaje" />
-                        <Metric value={loading ? '…' : `${overallAccuracy}%`} label="precisión total" />
-                        <Metric value={loading ? '…' : String(summary?.best_streak || 0)} label="mejor racha" />
+                        <Metric value={loading ? '…' : String(summary?.completed || 0)} label={t('mode.completed')} />
+                        <Metric value={loading ? '…' : (summary?.best_score || 0).toLocaleString(numLocale)} label={t('mode.bestScore')} />
+                        <Metric value={loading ? '…' : `${overallAccuracy}%`} label={t('mode.totalAccuracy')} />
+                        <Metric value={loading ? '…' : String(summary?.best_streak || 0)} label={t('mode.bestStreak')} />
                     </div>
-                    {!loading && !summary?.completed ? <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900">Tu historial comenzará con la primera partida clásica que completes desde esta actualización.</p> : null}
+                    {!loading && !summary?.completed ? <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900">{t('classic.historyEmpty')}</p> : null}
                 </section>
 
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">Tus recursos reales</p><h3 className="text-sm font-black text-emerald-950">Saldo de TRIVIA GO</h3></div><InfoTooltip title="Recursos en Partida clásica" body="Comenzar no descuenta monedas, gemas ni vidas. Al terminar, el servidor calcula las recompensas generales según tu resultado."><button type="button" aria-label="Cómo se usan los recursos" className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">{t('mode.realResources')}</p><h3 className="text-sm font-black text-emerald-950">{t('mode.balance')}</h3></div><InfoTooltip title={t('classic.resourcesTitle')} body={t('classic.resourcesBody')}><button type="button" aria-label={t('mode.howResourcesWork')} className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
                     <div className="mt-2 grid grid-cols-3 gap-2">
-                        <Balance icon={<Coins />} value={loading ? '…' : String(economy?.coins ?? '—')} label="monedas" color="amber" />
-                        <Balance icon={<Gem />} value={loading ? '…' : String(economy?.gems ?? '—')} label="gemas" color="cyan" />
-                        <Balance icon={<Heart />} value={loading ? '…' : economy ? `${economy.lives}/${economy.max_lives}` : '—'} label="vidas" color="rose" />
+                        <Balance icon={<Coins />} value={loading ? '…' : String(economy?.coins ?? '—')} label={t('mode.coins')} color="amber" />
+                        <Balance icon={<Gem />} value={loading ? '…' : String(economy?.gems ?? '—')} label={t('mode.gems')} color="cyan" />
+                        <Balance icon={<Heart />} value={loading ? '…' : economy ? `${economy.lives}/${economy.max_lives}` : '—'} label={t('mode.lives')} color="rose" />
                     </div>
-                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-800/70">Entrar a esta modalidad no consume recursos.</p>
+                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-800/70">{t('classic.freeEntry')}</p>
                 </section>
 
-                <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-black text-white shadow-lg hover:from-emerald-500 hover:to-teal-500">Comenzar partida clásica <Play className="ml-2 h-4 w-4 fill-current" /></Button>
-                <p className="text-center text-[9px] text-slate-500">{game.title} · selección variada del banco publicado</p>
+                <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-black text-white shadow-lg hover:from-emerald-500 hover:to-teal-500">{t('classic.start')} <Play className="ml-2 h-4 w-4 fill-current" /></Button>
+                <p className="text-center text-[9px] text-slate-500">{game.title} · {t('classic.variedSelection')}</p>
             </aside>
         </div>
     </ModeLobbyShell>;

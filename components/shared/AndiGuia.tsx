@@ -3,7 +3,8 @@ import { Sparkles, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-
+
+import { useI18n } from '../../i18n';
 interface AndiGuiaProps {
   message: string;
   variant?: 'default' | 'tip' | 'warning' | 'celebration';
@@ -45,23 +46,24 @@ const VARIANT_STYLES = {
 } as const;
 
 const DEFAULT_TITLES = {
-  default: 'Andi te acompaña',
-  tip: 'Una pista de Andi',
-  warning: 'Andi te avisa',
-  celebration: '¡Andi celebra con vos!',
+  default: 'play.andiWithYou',
+  tip: 'andi.tip',
+  warning: 'andi.warning',
+  celebration: 'andi.celebration',
 } as const;
 
 export function AndiGuia({
   message,
   variant = 'default',
   title,
-  actionLabel = 'Seguir explorando',
+  actionLabel,
   onClose,
   className,
 }: AndiGuiaProps) {
   const [open, setOpen] = useState(false);
+    const { t } = useI18n();
   const styles = VARIANT_STYLES[variant];
-  const resolvedTitle = title || DEFAULT_TITLES[variant];
+  const resolvedTitle = title || t(DEFAULT_TITLES[variant]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -75,7 +77,7 @@ export function AndiGuia({
           <Button
             variant="outline"
             size="icon"
-            aria-label={`Abrir guía: ${resolvedTitle}`}
+            aria-label={t('andi.openGuide', { title: resolvedTitle })}
             className={cn(
               'group relative h-14 w-14 shrink-0 overflow-visible !rounded-full border p-0.5 shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl',
               styles.button,
@@ -105,7 +107,7 @@ export function AndiGuia({
             <button
               type="button"
               onClick={() => handleOpenChange(false)}
-              aria-label="Cerrar guía de Andi"
+              aria-label={t('andi.closeGuide')}
               className="absolute right-4 top-4 z-20 rounded-full bg-black/15 p-1.5 text-white/90 transition-colors hover:bg-black/25 hover:text-white"
             >
               <X className="h-5 w-5" />
@@ -114,14 +116,14 @@ export function AndiGuia({
               <div className="h-[5.25rem] w-[5.25rem] overflow-hidden rounded-full border-4 border-white/90 bg-emerald-800 shadow-xl">
                 <img
                   src="/brand/andi/andi-app-mark-512.png"
-                  alt="Andi, guía de Andanzas GO"
+                  alt={t('andi.guideAlt')}
                   className="h-full w-full object-cover"
                 />
               </div>
               <div>
                 <p className={cn('mb-1 flex items-center gap-1.5 text-[0.68rem] font-black uppercase tracking-[0.18em]', styles.eyebrow)}>
                   <Sparkles className="h-3.5 w-3.5" />
-                  Andi te acompaña
+                  {t('play.andiWithYou')}
                 </p>
                 <DialogTitle className="text-2xl font-black leading-tight text-white">
                   {resolvedTitle}
@@ -137,13 +139,13 @@ export function AndiGuia({
             <div className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <span className={cn('h-2.5 w-2.5 rounded-full', styles.detail)} />
-                Pista de viaje
+                {t('andi.travelHint')}
               </span>
               <Button
                 onClick={() => handleOpenChange(false)}
                 className="min-w-[9.5rem] whitespace-nowrap rounded-full px-5 shadow-md"
               >
-                {actionLabel}
+                {actionLabel ?? t('andi.keepExploring')}
               </Button>
             </div>
           </div>

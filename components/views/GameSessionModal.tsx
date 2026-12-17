@@ -17,6 +17,7 @@ import { TextWithDictionaryLinks } from '../shared/TextWithDictionaryLinks';
 import type { DictionaryEntry } from '../../types';
 import { isTriviaGo } from '../../lib/gameIdentity';
 
+import { useI18n } from '../../i18n';
 interface GameSessionModalProps {
     gameId: string;
     onClose: () => void;
@@ -29,15 +30,17 @@ interface GameSessionModalProps {
 
 const QUESTION_ANDI_IMAGE = '/images/games/trivia-go/characters/andi-thinking-question-v1.png';
 const SESSION_MODE_LABELS: Record<GameSessionMode, string> = {
-    reto: 'Reto',
-    clasica: 'Partida clásica',
-    contrarreloj: 'Contrarreloj',
-    lugar: 'Jugar por lugar',
-    vocabulario: 'Vocabulario caleño',
-    historia: 'Historia',
+    reto: 'session.modeReto',
+    clasica: 'classic.title',
+    contrarreloj: 'play.timed',
+    lugar: 'play.playByPlace',
+    vocabulario: 'vocab.title',
+    historia: 'session.modeHistoria',
 };
 
 export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onClose, onNavigate, onRetry, mode = 'levels', theme, sessionMode = 'reto' }) => {
+    const { t, language } = useI18n();
+    const numLocale = language === 'es' ? 'es-CO' : 'en-US';
     const isLegend = mode === 'legend';
     const isTimed = mode === 'timed';
     const { userProfile } = useUserData();
@@ -73,10 +76,10 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
         setPurchasingOffer(offerKey);
         try {
             const updated = await purchaseLives(offerKey);
-            toast.success(`¡Listo! Ahora tenés ${updated.lives} vidas.`);
+            toast.success(t('session.livesRefilled', { lives: updated.lives }));
         } catch (error: any) {
             const message = String(error?.message || '');
-            toast.error(message.includes('INSUFFICIENT') ? 'No tenés saldo suficiente para esta compra.' : 'No fue posible comprar las vidas.');
+            toast.error(message.includes('INSUFFICIENT') ? t('session.insufficient') : t('session.buyFailed'));
         } finally {
             setPurchasingOffer(null);
         }
@@ -220,7 +223,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                     <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[100px]" />
                 </div>
                 <Trophy className="w-16 h-16 text-primary mb-6 animate-bounce drop-shadow-[0_0_15px_rgba(34,197,94,0.5)]" />
-                <p className="text-xl font-bold text-white tracking-widest uppercase">Cargando desafío...</p>
+                <p className="text-xl font-bold text-white tracking-widest uppercase">{t('session.loading')}</p>
             </div>
         );
     }
@@ -230,9 +233,9 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
             <div className="fixed inset-0 flex flex-col bg-slate-950 items-center justify-center p-4" style={{ zIndex: 99999 }}>
                 <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-slate-900/80 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
                     <XCircle className="w-16 h-16 text-red-500 mx-auto mb-6 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]" />
-                    <h3 className="text-2xl font-bold mb-3 text-white">Error al cargar</h3>
-                    <p className="text-white/60 mb-8 leading-relaxed">{error || 'No se pudo cargar el juego.'}</p>
-                    <Button onClick={onClose} className="w-full bg-white text-slate-900 hover:bg-white/90 rounded-xl h-14 font-bold text-lg">Cerrar</Button>
+                    <h3 className="text-2xl font-bold mb-3 text-white">{t('session.loadError')}</h3>
+                    <p className="text-white/60 mb-8 leading-relaxed">{error || t('session.loadErrorBody')}</p>
+                    <Button onClick={onClose} className="w-full bg-white text-slate-900 hover:bg-white/90 rounded-xl h-14 font-bold text-lg">{t('mode.close')}</Button>
                 </div>
             </div>
         );
@@ -244,18 +247,18 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
             <div className="fixed inset-0 bg-slate-950 text-white grid place-items-center p-5 overflow-y-auto" style={{ zIndex: 99999 }}>
                 <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-slate-900 p-5 text-center shadow-2xl sm:p-7">
                     <Heart className="w-16 h-16 mx-auto text-red-500 mb-4" />
-                    <h2 className="text-3xl font-black mb-2">Tus vidas se agotaron</h2>
-                    <p className="text-white/60 mb-2">Recuperas una vida cada 4 horas, hasta completar {economy?.max_lives || 3}.</p>
-                    {economy?.next_life_at && <p className="text-sm text-primary mb-6">Próxima vida: {new Date(economy.next_life_at).toLocaleString('es-CO')}</p>}
+                    <h2 className="text-3xl font-black mb-2">{t('session.livesOut')}</h2>
+                    <p className="text-white/60 mb-2">{t('session.recoverLife', { max: economy?.max_lives || 3 })}</p>
+                    {economy?.next_life_at && <p className="text-sm text-primary mb-6">{t('session.nextLife')}: {new Date(economy.next_life_at).toLocaleString(numLocale)}</p>}
                     <div className="flex justify-center gap-5 mb-5 text-sm"><span className="flex gap-1"><Coins className="w-4 h-4 text-yellow-400" /> {economy?.coins || 0}</span><span className="flex gap-1"><Gem className="w-4 h-4 text-emerald-400" /> {economy?.gems || 0}</span></div>
                     <div className="grid grid-cols-2 gap-3">
                         {(economy?.shop_offers || []).map(offer => (
                             <Button key={offer.key} disabled={!!purchasingOffer || offer.quantity > ((economy?.max_lives || 3) - (economy?.lives || 0))} onClick={() => buyLives(offer.key)} className="h-auto py-4 rounded-xl flex-col">
-                                <span>{offer.title}</span><small>{offer.price} {offer.currency === 'coin' ? 'monedas' : 'gemas'}</small>
+                                <span>{offer.title}</span><small>{offer.price} {offer.currency === 'coin' ? t('session.coinsUnit') : t('session.gemsUnit')}</small>
                             </Button>
                         ))}
                     </div>
-                    <Button variant="ghost" onClick={onClose} className="mt-5 text-white/70">Volver a juegos</Button>
+                    <Button variant="ghost" onClick={onClose} className="mt-5 text-white/70">{t('session.backToGames')}</Button>
                 </div>
             </div>
         );
@@ -268,7 +271,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
     const timerTotal = isTimed ? TIMED_ROUND_SECONDS : Math.max(1, currentQuestion?.time_limit_sec || 30);
     const timerPercent = Math.max(0, Math.min(100, (timeRemaining / timerTotal) * 100));
     const timerCritical = isTimed ? timeRemaining <= 10 : timeRemaining <= 5;
-    const modeLabel = SESSION_MODE_LABELS[sessionMode] || game.title;
+    const modeLabel = SESSION_MODE_LABELS[sessionMode] ? t(SESSION_MODE_LABELS[sessionMode]) : game.title;
 
     if (isFinished) {
         return (
@@ -295,7 +298,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                         <Trophy className="h-11 w-11 drop-shadow-md sm:h-14 sm:w-14" style={{ color: accent }} />
                     </motion.div>
 
-                    <h2 className="text-2xl font-black tracking-tight text-white drop-shadow-lg sm:text-3xl">¡Desafío completado!</h2>
+                    <h2 className="text-2xl font-black tracking-tight text-white drop-shadow-lg sm:text-3xl">{t('session.completed')}</h2>
 
                     {/* Tarjeta unificada: puntaje + precisión + categorías, todo en un bloque cohesivo. */}
                     <div className="w-full overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-xl">
@@ -303,13 +306,13 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             <div className="flex flex-col items-center gap-0.5 p-4">
                                 <Star className="mb-1 h-5 w-5 fill-yellow-400 text-yellow-400" />
                                 <span className="text-3xl font-black leading-none text-white">{score}</span>
-                                <span className="text-[11px] font-bold uppercase tracking-widest text-white/45">Puntos</span>
+                                <span className="text-[11px] font-bold uppercase tracking-widest text-white/45">{t('play.points')}</span>
                             </div>
                             {game?.type !== 'quiz' && (
                                 <div className="flex flex-col items-center gap-0.5 p-4">
                                     <Target className="mb-1 h-5 w-5 text-emerald-400" />
                                     <span className="text-3xl font-black leading-none text-white">{accuracyPercent.toFixed(0)}%</span>
-                                    <span className="text-[11px] font-bold uppercase tracking-widest text-white/45">Precisión</span>
+                                    <span className="text-[11px] font-bold uppercase tracking-widest text-white/45">{t('session.accuracy')}</span>
                                 </div>
                             )}
                         </div>
@@ -327,13 +330,13 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
 
                     {rewards && (
                         <div className="w-full rounded-2xl border border-white/10 bg-slate-900/50 p-3 sm:p-4">
-                            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/45">Recompensas de la partida</p>
+                            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/45">{t('session.rewards')}</p>
                             <div className="grid grid-cols-2 gap-2 min-[390px]:grid-cols-4">
                                 {[
-                                    { Icon: Zap, val: rewards.xp, label: 'XP de perfil', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
-                                    { Icon: Sparkles, val: rewards.appPoints, label: 'Puntos Andanzas', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
-                                    { Icon: Coins, val: rewards.coins, label: 'Monedas', bg: 'bg-yellow-500/15', text: 'text-yellow-300' },
-                                    { Icon: Gem, val: rewards.gems, label: 'Gemas', bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
+                                    { Icon: Zap, val: rewards.xp, label: t('session.profileXp'), bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
+                                    { Icon: Sparkles, val: rewards.appPoints, label: t('session.andanzasPoints'), bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
+                                    { Icon: Coins, val: rewards.coins, label: t('mode.coinsCap'), bg: 'bg-yellow-500/15', text: 'text-yellow-300' },
+                                    { Icon: Gem, val: rewards.gems, label: t('mode.gemsCap'), bg: 'bg-emerald-500/15', text: 'text-emerald-300' },
                                 ].map(({ Icon, val, label, bg, text }) => (
                                     <div key={label} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-white/[0.025] px-1.5 py-2 min-[390px]:bg-transparent min-[390px]:px-0 min-[390px]:py-0">
                                         <div className={`flex h-8 w-8 items-center justify-center rounded-full ${bg}`}><Icon className={`h-4 w-4 ${text}`} /></div>
@@ -347,7 +350,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
 
                     {categoryProgress.length > 0 && (
                         <div className="w-full rounded-2xl border border-white/5 bg-slate-900/40 p-3.5 text-left backdrop-blur-md sm:p-4">
-                            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/45">Tu progreso por categoría</p>
+                            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/45">{t('session.categoryProgress')}</p>
                             <div className="space-y-2.5">
                                 {categoryProgress.map(progress => (
                                     <div key={progress.category} className="space-y-1">
@@ -368,8 +371,8 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             <span className="flex items-center gap-2.5">
                                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20"><Star className="h-4 w-4 text-primary" /></span>
                                 <span className="flex flex-col">
-                                    <span className="text-sm font-bold text-white">Sigue explorando</span>
-                                    <span className="text-xs text-white/50">Leer más en Pa' que sepás</span>
+                                    <span className="text-sm font-bold text-white">{t('session.keepExploring')}</span>
+                                    <span className="text-xs text-white/50">{t('session.readMore')}</span>
                                 </span>
                             </span>
                             <ArrowUpRight className="h-5 w-5 shrink-0 text-primary" />
@@ -384,7 +387,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                 onClick={onRetry}
                             >
                                 <RotateCcw className="mr-2.5 h-5 w-5" />
-                                Reintentar
+                                {t('session.retry')}
                             </Button>
                         )}
                         <Button
@@ -393,10 +396,10 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             disabled={isCreatingChallenge}
                         >
                             <Users className="mr-2.5 h-5 w-5" />
-                            {isCreatingChallenge ? "Generando Reto..." : "Retar a un amigo"}
+                            {isCreatingChallenge ? t('session.generatingChallenge') : t('session.challengeFriend')}
                         </Button>
                         <Button variant="outline" className="h-11 w-full rounded-xl border-white/20 bg-transparent font-bold text-white hover:bg-white/10" onClick={onClose}>
-                            Volver a Inicio
+                            {t('session.backHome')}
                         </Button>
                     </div>
                 </div>
@@ -418,7 +421,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
             {/* HUD compacto: identidad de la partida y estado del jugador. */}
             <div className="relative z-20 px-2.5 pt-2.5 sm:px-4 sm:pt-3">
                 <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center gap-2 rounded-2xl border border-white/15 bg-[#063c40]/78 px-2 py-1.5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:gap-3 sm:px-3">
-                    <Button variant="ghost" size="icon" aria-label="Salir de la partida" className="h-9 w-9 shrink-0 rounded-xl text-white/75 transition-colors hover:bg-white/10 hover:text-white" onClick={() => setShowExitConfirm(true)}>
+                    <Button variant="ghost" size="icon" aria-label={t('session.exit')} className="h-9 w-9 shrink-0 rounded-xl text-white/75 transition-colors hover:bg-white/10 hover:text-white" onClick={() => setShowExitConfirm(true)}>
                         <X className="h-5 w-5" />
                     </Button>
                     <div className="min-w-0 flex-1 border-l border-white/10 pl-2.5 sm:pl-3">
@@ -448,7 +451,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             <motion.div
                                 initial={{ scale: 0 }} animate={{ scale: 1 }}
                                 className="flex h-9 items-center gap-1 rounded-xl bg-orange-400/10 px-2 text-xs font-black text-orange-300"
-                                aria-label={`Racha de ${streak}`}
+                                aria-label={t('session.streakOf', { n: streak })}
                             >
                                 <Flame className="h-4 w-4 fill-orange-300" /> x{game?.mechanic_type === 'multiplier' ? Math.min(streak, 5) : streak}
                             </motion.div>
@@ -465,23 +468,23 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                         className="absolute inset-0 z-[10000] bg-black/60 backdrop-blur-md flex items-center justify-center p-4"
                     >
                         <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-slate-900/90 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
-                            <h3 className="text-2xl font-bold mb-3 text-white">¿Terminar la ronda?</h3>
+                            <h3 className="text-2xl font-bold mb-3 text-white">{t('session.endRoundQ')}</h3>
                             <p className="text-white/60 mb-8 leading-relaxed">
                                 {isTimed
-                                    ? 'Verás tu resumen. Conservás los puntos según hasta dónde llegaste (la racha se asegura desde la pregunta 11).'
+                                    ? t('session.endTimed')
                                     : (!game?.mechanic_type || game.mechanic_type === 'safe_zones')
-                                        ? 'Verás tu resumen. Conservás los puntos hasta tu última zona segura.'
-                                        : 'Verás tu resumen con los puntos que llevás acumulados.'}
+                                        ? t('session.endSafeZone')
+                                        : t('session.endDefault')}
                             </p>
                             <div className="flex flex-col gap-3">
                                 <Button
                                     className="w-full bg-red-500 hover:bg-red-600 text-white rounded-xl h-14 text-lg font-bold border-none"
                                     onClick={async () => { setShowExitConfirm(false); await finishGame(true); }}
                                 >
-                                    Terminar y ver resumen
+                                    {t('session.endAndSummary')}
                                 </Button>
                                 <Button variant="outline" className="w-full bg-transparent border-white/20 text-white hover:bg-white/10 rounded-xl h-14 text-lg font-bold" onClick={() => setShowExitConfirm(false)}>
-                                    Continuar jugando
+                                    {t('session.keepPlaying')}
                                 </Button>
                             </div>
                         </div>
@@ -505,8 +508,8 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             exit={{ opacity: 0, scale: 1.2 }}
                             className="my-auto flex flex-col items-center justify-center space-y-2 py-8"
                         >
-                            <motion.img src={QUESTION_ANDI_IMAGE} alt="Andi piensa en la próxima categoría" className="h-40 w-40 object-contain drop-shadow-2xl sm:h-52 sm:w-52" animate={{ y: [0, -6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }} />
-                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">Preparando tu pregunta</span>
+                            <motion.img src={QUESTION_ANDI_IMAGE} alt={t('session.andiNextCategory')} className="h-40 w-40 object-contain drop-shadow-2xl sm:h-52 sm:w-52" animate={{ y: [0, -6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }} />
+                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">{t('session.preparing')}</span>
                             <h2 className="animate-pulse text-2xl font-black text-white sm:text-3xl">{shuffledCategory}</h2>
                         </motion.div>
                     ) : (
@@ -522,23 +525,23 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                     <div className="flex items-center gap-2.5">
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="rounded-full px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-white" style={{ backgroundColor: `${accent}CC` }}>{currentQuestion?.category || 'Cultura general'}</span>
-                                                <span className="text-[8px] font-black uppercase tracking-[0.17em] text-white/50">{isLegend ? `Pregunta ${currentQuestionIndex + 1}` : `${currentQuestionIndex + 1} de ${questions.length}`}</span>
+                                                <span className="rounded-full px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-white" style={{ backgroundColor: `${accent}CC` }}>{currentQuestion?.category || t('session.generalCulture')}</span>
+                                                <span className="text-[8px] font-black uppercase tracking-[0.17em] text-white/50">{isLegend ? t('session.questionN', { n: currentQuestionIndex + 1 }) : t('session.nOfTotal', { n: currentQuestionIndex + 1, total: questions.length })}</span>
                                             </div>
                                         </div>
 
-                                        {game?.type !== 'quiz' ? <div className={`w-36 shrink-0 rounded-xl border px-2.5 py-2 sm:w-44 ${timerCritical ? 'border-red-300/35 bg-red-500/[0.12]' : 'border-white/10 bg-black/15'}`} aria-label={`${timeRemaining} segundos restantes`}>
+                                        {game?.type !== 'quiz' ? <div className={`w-36 shrink-0 rounded-xl border px-2.5 py-2 sm:w-44 ${timerCritical ? 'border-red-300/35 bg-red-500/[0.12]' : 'border-white/10 bg-black/15'}`} aria-label={t('session.secondsLeft', { n: timeRemaining })}>
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className={`flex items-center gap-1 text-[7px] font-black uppercase tracking-[0.12em] ${timerCritical ? 'text-red-200' : 'text-white/55'}`}><Clock className="h-3.5 w-3.5" />{isTimed ? 'Ronda' : 'Tiempo'}</span>
+                                                <span className={`flex items-center gap-1 text-[7px] font-black uppercase tracking-[0.12em] ${timerCritical ? 'text-red-200' : 'text-white/55'}`}><Clock className="h-3.5 w-3.5" />{isTimed ? t('session.round') : t('session.time')}</span>
                                                 <strong className={`text-sm font-black tabular-nums ${timerCritical ? 'text-red-300' : 'text-white'}`}>{timeRemaining}s</strong>
                                             </div>
                                             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/30">
                                                 <motion.div className={`h-full rounded-full ${timerCritical ? 'bg-gradient-to-r from-red-500 to-orange-400' : 'bg-gradient-to-r from-amber-300 to-emerald-400'}`} animate={{ width: `${timerPercent}%` }} transition={{ duration: 0.8, ease: 'linear' }} />
                                             </div>
-                                        </div> : <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[8px] font-black uppercase tracking-wider text-white/60">Sin reloj</span>}
+                                        </div> : <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[8px] font-black uppercase tracking-wider text-white/60">{t('session.noClock')}</span>}
                                     </div>
 
-                                    {!isLegend ? <div className="mt-3 flex gap-1" aria-label={`Progreso: pregunta ${currentQuestionIndex + 1} de ${questions.length}`}>
+                                    {!isLegend ? <div className="mt-3 flex gap-1" aria-label={t('session.progressAria', { n: currentQuestionIndex + 1, total: questions.length })}>
                                         {questions.map((question, idx) => {
                                             const isPast = idx < currentQuestionIndex;
                                             const isCurrent = idx === currentQuestionIndex;
@@ -552,10 +555,10 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
 
                                 <div className="relative grid items-stretch lg:grid-cols-[9.5rem_minmax(0,1fr)]">
                                     {triviaGo ? <aside className="relative hidden min-h-[24rem] overflow-hidden border-r border-white/10 bg-gradient-to-b from-emerald-400/10 to-transparent lg:flex lg:items-end lg:justify-center">
-                                        <div className="absolute left-3 top-4 rounded-2xl border border-white/10 bg-black/15 px-3 py-2 text-[9px] font-bold leading-relaxed text-white/70">Andi está pensando<br /><strong className="text-amber-200">¿Cuál elegirías?</strong></div>
+                                        <div className="absolute left-3 top-4 rounded-2xl border border-white/10 bg-black/15 px-3 py-2 text-[9px] font-bold leading-relaxed text-white/70">{t('session.andiThinking')}<br /><strong className="text-amber-200">{t('session.whichWouldYouPick')}</strong></div>
                                         <motion.img
                                             src={QUESTION_ANDI_IMAGE}
-                                            alt="Andi piensa mientras elegís una respuesta"
+                                            alt={t('session.andiThinkingAlt')}
                                             className="h-56 w-56 max-w-none translate-y-5 object-contain drop-shadow-[0_15px_24px_rgba(0,0,0,0.38)]"
                                             animate={mascotState === 'correct' ? { y: [0, -10, 0], rotate: [0, -2, 2, 0] } : mascotState === 'wrong' ? { x: [0, -5, 5, -3, 3, 0] } : { y: [0, -4, 0] }}
                                             transition={mascotState === 'idle' ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.55 }}
@@ -563,14 +566,14 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                     </aside> : null}
 
                                     <div className="min-w-0 p-3 sm:p-5 lg:p-6">
-                                        {triviaGo ? <div className="mb-2 flex items-center gap-2 lg:hidden"><img src={QUESTION_ANDI_IMAGE} alt="" aria-hidden="true" className="h-11 w-11 object-contain drop-shadow-lg" /><span className="rounded-2xl rounded-bl-sm bg-white/[0.08] px-3 py-2 text-[9px] font-semibold text-white/70">Pensá con calma y elegí tu mejor respuesta.</span></div> : null}
+                                        {triviaGo ? <div className="mb-2 flex items-center gap-2 lg:hidden"><img src={QUESTION_ANDI_IMAGE} alt="" aria-hidden="true" className="h-11 w-11 object-contain drop-shadow-lg" /><span className="rounded-2xl rounded-bl-sm bg-white/[0.08] px-3 py-2 text-[9px] font-semibold text-white/70">{t('session.thinkCalmly')}</span></div> : null}
                                         <h2 className="mx-auto max-w-4xl text-center text-xl font-black leading-tight text-white sm:text-2xl lg:text-3xl">
                                             {currentQuestion?.question_text}
                                         </h2>
 
                                         {currentQuestion?.prompt_image_url && (
                                             <div className="mx-auto mb-4 mt-4 flex max-h-[25vh] w-full max-w-md items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/20 p-1 shadow-xl">
-                                                <LazyImage src={currentQuestion.prompt_image_url} alt="Referencia visual de la pregunta" className="max-h-[23vh] w-auto rounded-xl object-contain" />
+                                                <LazyImage src={currentQuestion.prompt_image_url} alt={t('session.visualRef')} className="max-h-[23vh] w-auto rounded-xl object-contain" />
                                             </div>
                                         )}
 
@@ -604,7 +607,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                         >
                             <h3 className={`mb-2 flex items-center text-xl font-black ${game?.type === 'quiz' ? 'text-primary' : (isCorrect ? 'text-emerald-400' : (hasTimedOut ? 'text-orange-400' : 'text-red-400'))}`}>
                                 {game?.type === 'quiz' ? <CheckCircle2 className="mr-2 h-6 w-6" /> : (isCorrect ? <CheckCircle2 className="mr-2 h-6 w-6" /> : (hasTimedOut ? <Clock className="mr-2 h-6 w-6" /> : <XCircle className="mr-2 h-6 w-6" />))}
-                                {game?.type === 'quiz' ? '¡Respuesta registrada!' : (isCorrect ? '¡Correcto!' : (hasTimedOut ? '¡Tiempo Agotado!' : 'Incorrecto'))}
+                                {game?.type === 'quiz' ? t('session.answerSaved') : (isCorrect ? t('session.correct') : (hasTimedOut ? t('session.timeUp') : t('session.incorrect')))}
                             </h3>
                             
                             {(() => {
@@ -621,13 +624,13 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                     return (
                                         <>
                                             <p className="mb-5 text-sm font-medium leading-relaxed text-white/80 sm:text-base">
-                                                {hasTimedOut ? 'Se agotó el tiempo.' : 'Respuesta incorrecta.'} {isTimed ? 'Se acabó tu carrera contrarreloj.' : isLegend ? 'Te quedaste sin vidas.' : 'Has perdido la partida.'}
-                                                {!isLegend && !isTimed && (!game?.mechanic_type || game.mechanic_type === 'safe_zones') && ' Tu racha se guardará hasta la última zona segura.'}
+                                                {hasTimedOut ? t('session.endTimeOut') : t('session.endWrong')} {isTimed ? t('session.endTimedRun') : isLegend ? t('session.endNoLives') : t('session.endLost')}
+                                                {!isLegend && !isTimed && (!game?.mechanic_type || game.mechanic_type === 'safe_zones') && ` ${t('session.streakSavedSafe')}`}
                                             </p>
                                             {/* Aun al perder, mostramos la respuesta correcta y la explicación: el momento de mayor aprendizaje. */}
                                             {typeof currentQuestion?.correct_answer === 'string' && currentQuestion.correct_answer && (
                                                 <p className="mb-2 text-sm text-white/90 sm:text-base">
-                                                    <span className="font-bold text-emerald-300">Respuesta correcta:</span> {currentQuestion.correct_answer}
+                                                    <span className="font-bold text-emerald-300">{t('session.correctAnswer')}</span> {currentQuestion.correct_answer}
                                                 </p>
                                             )}
                                             {currentQuestion?.explanation && (
@@ -645,7 +648,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                                     <div className="w-full grid grid-cols-2 gap-2 mb-2 sm:col-span-2">
                                                         {economy.shop_offers.map(offer => (
                                                             <Button key={offer.key} variant="outline" disabled={!!purchasingOffer || offer.quantity > (economy.max_lives - economy.lives)} onClick={() => buyLives(offer.key)} className="h-auto py-3 border-white/20 text-white">
-                                                                +{offer.quantity} {offer.quantity === 1 ? 'vida' : 'vidas'} · {offer.price} {offer.currency === 'coin' ? 'monedas' : 'gemas'}
+                                                                +{offer.quantity} {offer.quantity === 1 ? 'vida' : 'vidas'} · {offer.price} {offer.currency === 'coin' ? t('session.coinsUnit') : t('session.gemsUnit')}
                                                             </Button>
                                                         ))}
                                                     </div>
@@ -656,14 +659,14 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                                         className="h-11 flex-1 rounded-xl border-white/20 font-bold text-white hover:bg-white/10"
                                                         onClick={() => onNavigate?.('paquesepas')}
                                                     >
-                                                        Saber más
+                                                        {t('session.learnMore')}
                                                     </Button>
                                                 )}
                                                 <Button
                                                     className="h-11 flex-1 rounded-xl border-none bg-white font-bold text-slate-900 shadow-lg hover:bg-white/90"
                                                     onClick={() => finishGame(true)}
                                                 >
-                                                    Ver Resultados Finales
+                                                    {t('session.seeFinal')}
                                                 </Button>
                                             </div>
                                         </>
@@ -689,14 +692,14 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                                                 className="h-11 flex-1 rounded-xl border-white/20 font-bold text-white hover:bg-white/10"
                                                 onClick={() => onNavigate?.('paquesepas')}
                                             >
-                                                Saber más
+                                                {t('session.learnMore')}
                                             </Button>
                                         )}
                                         <Button 
                                             className="h-11 flex-1 rounded-xl border-none bg-white font-bold text-slate-900 shadow-lg hover:bg-white/90"
                                             onClick={handleNext}
                                         >
-                                            Siguiente
+                                            {t('session.next')}
                                         </Button>
                                     </div>
                                 </>

@@ -4,7 +4,8 @@ import { LazyImage } from '../ui/lazy-image';
 import { Check, X as XIcon, ArrowRight } from 'lucide-react';
 import { GameQuestion } from '../../services/games.service';
 import { deriveOptionPalette } from './colorUtils';
-
+
+import { useI18n } from '../../i18n';
 const optionLabel = (index: number) => String.fromCharCode(65 + index);
 
 interface QuestionRendererProps {
@@ -18,16 +19,17 @@ interface QuestionRendererProps {
 }
 
 // Etiqueta de encabezado según la variante cosmética (question_format) de una pregunta multiple_choice.
-const formatLabel = (q: GameQuestion): string | null => {
+const formatLabel = (q: GameQuestion, t: (key: string) => string): string | null => {
     switch (q.question_format) {
-        case 'true_false': return 'Verdadero o falso';
-        case 'fill_blank': return 'Completá la frase';
-        case 'elimination': return '¿Cuál no pertenece?';
+        case 'true_false': return t('qr.trueFalse');
+        case 'fill_blank': return t('qr.fillBlank');
+        case 'elimination': return t('qr.odd');
         default: return null;
     }
 };
 
 export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, gameType, isChecking, hasTimedOut, selectedAnswer, onSubmit, accent }) => {
+    const { t } = useI18n();
     // Estado local de "borrador" para los tipos que requieren construir la respuesta antes de confirmarla
     const [draftMulti, setDraftMulti] = useState<string[]>([]);
     const [draftOrder, setDraftOrder] = useState<string[]>([]);
@@ -42,7 +44,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
         setActiveLeft(null);
     }, [question?.id]);
 
-    const label = formatLabel(question);
+    const label = formatLabel(question, t);
 
     const stateClassFor = (isThisCorrect: boolean, isThisSelected: boolean) => {
         if (!isChecking || hasTimedOut) {
@@ -124,7 +126,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
 
         return (
             <div className="w-full">
-                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-widest text-white/40">Seleccioná todas las que correspondan</p>
+                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-widest text-white/40">{t('qr.selectAll')}</p>
                 <div className="mb-4 grid w-full grid-cols-1 gap-3 md:grid-cols-2">
                     {opts.map((opt, idx) => {
                         const isSelected = isChecking ? submittedSet.includes(opt) : draftMulti.includes(opt);
@@ -155,7 +157,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
                         disabled={draftMulti.length === 0}
                         onClick={() => onSubmit(draftMulti)}
                     >
-                        Confirmar respuesta
+                        {t('qr.confirmAnswer')}
                     </Button>
                 )}
             </div>
@@ -181,10 +183,10 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
 
         return (
             <div className="w-full">
-                <p className="text-xs uppercase tracking-widest font-bold text-white/40 mb-4">Tocá los elementos en el orden correcto</p>
+                <p className="text-xs uppercase tracking-widest font-bold text-white/40 mb-4">{t('qr.tapOrder')}</p>
 
                 <div className="w-full min-h-[64px] rounded-2xl border-2 border-dashed border-white/20 bg-white/5 p-3 mb-4 flex flex-wrap gap-2">
-                    {displayOrder.length === 0 && <span className="text-white/30 text-sm px-2 py-2">Tu orden aparecerá aquí…</span>}
+                    {displayOrder.length === 0 && <span className="text-white/30 text-sm px-2 py-2">{t('qr.yourOrder')}</span>}
                     {displayOrder.map((item, idx) => {
                         const isRight = isChecking && correctOrder[idx] === item;
                         const isWrong = isChecking && correctOrder[idx] !== item;
@@ -221,7 +223,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
                         disabled={remaining.length > 0}
                         onClick={() => onSubmit(draftOrder)}
                     >
-                        Confirmar orden
+                        {t('qr.confirmOrder')}
                     </Button>
                 )}
             </div>
@@ -258,7 +260,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
         return (
             <div className="w-full">
                 <p className="text-xs uppercase tracking-widest font-bold text-white/40 mb-4">
-                    {activeLeft ? `Ahora tocá la pareja de "${activeLeft}"` : 'Tocá un elemento de la izquierda y luego su pareja'}
+                    {activeLeft ? t('qr.matchActive', { item: activeLeft }) : t('qr.tapLeft')}
                 </p>
                 <div className="mb-5 grid w-full grid-cols-2 gap-2 sm:mb-6 sm:gap-4">
                     <div className="space-y-2">
@@ -302,7 +304,7 @@ export const QuestionRenderer: React.FC<QuestionRendererProps> = ({ question, ga
                         disabled={Object.keys(draftMatch).length < left.length}
                         onClick={() => onSubmit(draftMatch)}
                     >
-                        Confirmar parejas
+                        {t('qr.confirmMatches')}
                     </Button>
                 )}
             </div>

@@ -21,7 +21,8 @@ import {
 import { Game } from '../../services/games.service';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { isTriviaGo } from '../../lib/gameIdentity';
-
+
+import { useI18n } from '../../i18n';
 interface GameInstructionsDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -36,30 +37,31 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
     onPlay,
 }) => {
     const triviaGo = isTriviaGo(game);
+    const { t } = useI18n();
     
     // Determine mechanic configuration
     let mechanicIcon = <Flag className="w-8 h-8 text-green-500" />;
-    let mechanicTitle = "Zonas Seguras";
-    let mechanicDesc = "Tu progreso se asegura cada 5 preguntas. Si perdés antes de llegar a una zona segura, tu racha y puntaje vuelven al último punto guardado.";
+    let mechanicTitle = t('instr.safeZones');
+    let mechanicDesc = t('instr.safeZonesDesc');
     let mechanicBg = "bg-green-500/10";
     let mechanicBorder = "border-green-500/30";
 
     if (game.mechanic_type === 'lives') {
         mechanicIcon = <Heart className="w-8 h-8 text-red-500 fill-red-500" />;
-        mechanicTitle = `Tenés ${game.lives_count || 3} Vidas`;
-        mechanicDesc = "Cada respuesta incorrecta o tiempo agotado te restará una vida. ¡Si las perdés todas, se acabó el juego!";
+        mechanicTitle = t('instr.livesTitle', { n: game.lives_count || 3 });
+        mechanicDesc = t('instr.livesDesc');
         mechanicBg = "bg-red-500/10";
         mechanicBorder = "border-red-500/30";
     } else if (game.mechanic_type === 'multiplier') {
         mechanicIcon = <Flame className="w-8 h-8 text-orange-500" />;
-        mechanicTitle = "Multiplicador Arcade";
-        mechanicDesc = "Encadená respuestas correctas para multiplicar tus puntos (hasta x5). Si fallás, no perdés puntos base, ¡pero tu racha vuelve a cero!";
+        mechanicTitle = t('instr.multiplier');
+        mechanicDesc = t('instr.multiplierDesc');
         mechanicBg = "bg-orange-500/10";
         mechanicBorder = "border-orange-500/30";
     } else if (game.mechanic_type === 'sudden_death') {
         mechanicIcon = <Skull className="w-8 h-8 text-emerald-500" />;
-        mechanicTitle = "Muerte Súbita";
-        mechanicDesc = "No hay margen de error. Una sola respuesta incorrecta o tiempo agotado y tu partida terminará instantáneamente.";
+        mechanicTitle = t('instr.suddenDeath');
+        mechanicDesc = t('instr.suddenDeathDesc');
         mechanicBg = "bg-emerald-500/10";
         mechanicBorder = "border-emerald-500/30";
     }
@@ -73,22 +75,22 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
         const steps = [
             {
                 icon: CheckCircle2,
-                title: 'Elegí tu respuesta',
-                description: 'Leé la pregunta y confiá en lo que sabés.',
+                title: t('instr.step1'),
+                description: t('instr.step1Desc'),
                 color: 'text-emerald-600',
                 surface: 'bg-emerald-50',
             },
             {
                 icon: Lightbulb,
-                title: 'Descubrí algo nuevo',
-                description: 'Cada respuesta te cuenta algo que vale la pena recordar.',
+                title: t('instr.step2'),
+                description: t('instr.step2Desc'),
                 color: 'text-amber-600',
                 surface: 'bg-amber-50',
             },
             {
                 icon: Trophy,
-                title: 'Sumá y avanzá',
-                description: 'Encadená aciertos, avanzá y descubrí hasta dónde podés llegar.',
+                title: t('instr.step3'),
+                description: t('instr.step3Desc'),
                 color: 'text-emerald-600',
                 surface: 'bg-emerald-50',
             },
@@ -102,18 +104,18 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                         <div className="pointer-events-none absolute left-28 top-12 h-28 w-28 rounded-full border border-amber-300/20" />
                         <DialogHeader className="relative z-10 mb-0 max-w-[64%] text-left sm:max-w-[67%]">
                             <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
-                                Andi te acompaña
+                                {t('play.andiWithYou')}
                             </p>
                             <DialogTitle className="mt-1.5 text-2xl font-black leading-tight text-white sm:mt-2 sm:text-3xl">
-                                Jugar es descubrir
+                                {t('instr.playIsDiscover')}
                             </DialogTitle>
                             <DialogDescription className="mt-2 text-sm font-medium leading-relaxed text-white/85">
-                                Elegí tu ritmo, recorré nuevos lugares y dejá que cada pregunta te lleve más lejos.
+                                {t('instr.headerDesc')}
                             </DialogDescription>
                         </DialogHeader>
                         <img
                             src="/brand/andi/andi-frontal-512-transparent-v2.png"
-                            alt="Andi presenta las instrucciones de TRIVIA GO."
+                            alt={t('instr.andiAlt')}
                             className="absolute -bottom-3 right-0 h-[9rem] w-auto object-contain drop-shadow-2xl sm:right-7 sm:h-[11.5rem]"
                             loading="eager"
                             decoding="async"
@@ -124,13 +126,13 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                         <Tabs defaultValue="como" className="w-full">
                             <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl bg-emerald-950/5 p-1">
                                 <TabsTrigger value="como" className="rounded-xl px-1.5 py-2.5 text-[11px] font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-900 sm:px-2 sm:text-xs">
-                                    Cómo funciona
+                                    {t('instr.tabHow')}
                                 </TabsTrigger>
                                 <TabsTrigger value="modos" className="rounded-xl px-1.5 py-2.5 text-[11px] font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-900 sm:px-2 sm:text-xs">
-                                    Modos
+                                    {t('instr.tabModes')}
                                 </TabsTrigger>
                                 <TabsTrigger value="lugares" className="rounded-xl px-1.5 py-2.5 text-[11px] font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-900 sm:px-2 sm:text-xs">
-                                    Lugares y temas
+                                    {t('instr.tabPlaces')}
                                 </TabsTrigger>
                             </TabsList>
 
@@ -145,7 +147,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                                         <Icon className={`h-5 w-5 ${step.color}`} />
                                                     </div>
                                                     <div className="sm:mt-3">
-                                                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Paso {index + 1}</p>
+                                                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('instr.step')} {index + 1}</p>
                                                         <h4 className="mt-0.5 text-sm font-black text-emerald-950">{step.title}</h4>
                                                     </div>
                                                 </div>
@@ -159,9 +161,9 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                             <TabsContent value="modos" className="mt-4">
                                 <div className="grid gap-3 sm:grid-cols-3">
                                     {[
-                                        { icon: Flame, title: 'Historia', text: 'Avanzá capítulo a capítulo, protegé tus 3 vidas y enfrentá preguntas cada vez más exigentes.', style: 'bg-orange-50 text-orange-600' },
-                                        { icon: Timer, title: 'Contrarreloj', text: 'Tenés 2 minutos y 15 preguntas. Un error termina la carrera: pensá rápido.', style: 'bg-emerald-50 text-emerald-600' },
-                                        { icon: Swords, title: 'Duelo', text: 'Respondé 10 preguntas, compartí el reto y descubrí quién conoce más.', style: 'bg-emerald-50 text-emerald-600' },
+                                        { icon: Flame, title: t('session.modeHistoria'), text: t('instr.modeHistory'), style: 'bg-orange-50 text-orange-600' },
+                                        { icon: Timer, title: t('play.timed'), text: t('instr.modeTimed'), style: 'bg-emerald-50 text-emerald-600' },
+                                        { icon: Swords, title: t('play.duel'), text: t('play.duelHint'), style: 'bg-emerald-50 text-emerald-600' },
                                     ].map(mode => {
                                         const Icon = mode.icon;
                                         return (
@@ -182,9 +184,9 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                                     <div className="flex items-start gap-3">
                                         <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700"><MapPinned className="h-5 w-5" /></div>
                                         <div>
-                                            <h4 className="font-black text-emerald-950">Explorá el mundo por territorios</h4>
+                                            <h4 className="font-black text-emerald-950">{t('instr.worldTitle')}</h4>
                                             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                                                Mundo organiza tus destinos: elegí Colombia, el Valle del Cauca o Cali. Cada recorrido usa preguntas propias del territorio seleccionado.
+                                                {t('instr.worldDesc')}
                                             </p>
                                         </div>
                                     </div>
@@ -199,14 +201,14 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
 
                         <div className="flex flex-col gap-3 border-t border-emerald-950/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-sm font-semibold text-emerald-950">
-                                No necesitás saberlo todo: la curiosidad también suma.
+                                {t('instr.curiosity')}
                             </p>
                             <Button
                                 onClick={handlePlay}
                                 className="h-11 shrink-0 rounded-xl bg-primary px-6 font-black text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90"
                             >
                                 <PlayCircle className="mr-2 h-5 w-5" />
-                                Listo, quiero jugar
+                                {t('instr.ready')}
                             </Button>
                         </div>
                     </div>
@@ -240,7 +242,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                     <DialogHeader className="text-center mb-6">
                         <DialogTitle className="text-2xl font-bold">{game.title}</DialogTitle>
                         <DialogDescription className="text-base mt-2">
-                            {game.description || "Preparate para poner a prueba tus conocimientos en este desafío cultural."}
+                            {game.description || t('instr.defaultDesc')}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -259,7 +261,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                     {game.instructions && (
                         <div className="mb-6 p-4 rounded-2xl bg-muted/50 border border-border">
                             <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground mb-2 flex items-center">
-                                <ShieldAlert className="w-4 h-4 mr-2" /> Regla Especial
+                                <ShieldAlert className="w-4 h-4 mr-2" /> {t('instr.specialRule')}
                             </h4>
                             <p className="text-sm">{game.instructions}</p>
                         </div>
@@ -267,10 +269,10 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
 
                     <div className="grid grid-cols-2 gap-4 mb-6">
                         <div className="flex items-center justify-center gap-2 text-sm font-medium p-3 bg-muted/50 rounded-xl">
-                            <Clock className="w-4 h-4 text-primary" /> Contrarreloj
+                            <Clock className="w-4 h-4 text-primary" /> {t('play.timed')}
                         </div>
                         <div className="flex items-center justify-center gap-2 text-sm font-medium p-3 bg-muted/50 rounded-xl">
-                            <Flame className="w-4 h-4 text-orange-500" /> Racha de Puntos
+                            <Flame className="w-4 h-4 text-orange-500" /> {t('instr.streakPoints')}
                         </div>
                     </div>
 
@@ -278,7 +280,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                         onClick={onPlay ? handlePlay : () => onOpenChange(false)}
                         className="w-full h-12 rounded-xl font-bold text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25"
                     >
-                        ¡Entendido, a jugar!
+                        {t('instr.gotIt')}
                     </Button>
                 </div>
             </DialogContent>

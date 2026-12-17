@@ -4,7 +4,8 @@ import { Game } from '../../services/games.service';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { LazyImage } from '../ui/lazy-image';
-
+
+import { useI18n } from '../../i18n';
 interface GamePresentationCardProps {
     game: Game;
     imageSrc: string;
@@ -23,11 +24,12 @@ export const GamePresentationCard: React.FC<GamePresentationCardProps> = ({
     onPlay,
 }) => {
     const isUpcoming = game.status === 'coming_soon' || game.status === 'scheduled';
+    const { t } = useI18n();
     return (
         <Card className="group relative isolate h-[23.5rem] w-full max-w-[23rem] self-start justify-self-center overflow-hidden rounded-[1.45rem] border border-emerald-950/10 bg-emerald-950 text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 sm:h-[24rem]">
             <LazyImage
                 src={imageSrc}
-                alt="ANDI piensa frente a una pregunta y tres opciones culturales."
+                alt={t('card.alt')}
                 className="absolute inset-0 h-full w-full bg-emerald-950 [&_img]:object-cover [&_img]:object-center [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-[1.025]"
             />
 
@@ -39,12 +41,12 @@ export const GamePresentationCard: React.FC<GamePresentationCardProps> = ({
                     {game.show_countdown && game.release_at ? (
                         <>
                             <Clock className="h-3.5 w-3.5" />
-                            Faltan {Math.max(1, Math.ceil((new Date(game.release_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))} días
+                            {t('play.daysLeft', { count: Math.max(1, Math.ceil((new Date(game.release_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))) })}
                         </>
                     ) : (
                         <>
                             <CalendarDays className="h-3.5 w-3.5" />
-                            Próximamente
+                            {t('play.comingSoon')}
                         </>
                     )}
                 </div>
@@ -63,11 +65,11 @@ export const GamePresentationCard: React.FC<GamePresentationCardProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-[0.7rem] font-semibold text-white/90">
                     <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1.5 backdrop-blur-md">
                         <Gamepad2 className="h-3.5 w-3.5 text-amber-300" />
-                        <span>5 formas de jugar</span>
+                        <span>{t('card.fiveWays')}</span>
                     </div>
                     <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1.5 backdrop-blur-md">
                         <MapPinned className="h-3.5 w-3.5 text-amber-300" />
-                        <span>Cali y el mundo</span>
+                        <span>{t('card.caliWorld')}</span>
                     </div>
                 </div>
 
@@ -77,24 +79,24 @@ export const GamePresentationCard: React.FC<GamePresentationCardProps> = ({
                             variant="outline"
                             className="h-9 border-white/25 bg-white/95 px-2.5 text-sm font-bold text-emerald-950 shadow-lg hover:bg-white"
                             onClick={onInstructions}
-                            title="Cómo jugar"
-                            aria-label={`Cómo jugar ${title}`}
+                            title={t('play.howToPlay')}
+                            aria-label={t('card.howToPlayAria', { title })}
                         >
                             <Info className="mr-2 h-4 w-4 text-primary" />
-                            Cómo jugar
+                            {t('play.howToPlay')}
                         </Button>
                         <Button
                             className="h-9 bg-primary px-2.5 text-sm font-bold text-primary-foreground shadow-lg hover:bg-primary/90"
                             onClick={onPlay}
-                            aria-label={`Jugar ${title}`}
+                            aria-label={t('card.playAria', { title })}
                         >
                             <PlayCircle className="mr-2 h-5 w-5" />
-                            Jugar
+                            {t('play.play')}
                         </Button>
                     </div>
                 ) : (
                     <Button className="h-10 w-full shadow-lg" disabled variant="secondary">
-                        En preparación
+                        {t('card.inPreparation')}
                     </Button>
                 )}
             </CardContent>

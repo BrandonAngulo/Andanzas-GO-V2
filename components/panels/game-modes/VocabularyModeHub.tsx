@@ -5,7 +5,8 @@ import { Button } from '../../ui/button';
 import { InfoTooltip } from '../../ui/tooltip';
 import { ModeLobbyShell } from './ModeLobbyShell';
 import { useLiveEconomy } from '../../../hooks/useLiveEconomy';
-
+
+import { useI18n } from '../../../i18n';
 interface Props {
     game: Game;
     onClose: () => void;
@@ -15,6 +16,8 @@ interface Props {
 const EMPTY_STATS: ThemeQuestionStats = { total: 0, direct: 0, inverse: 0, trueFalse: 0, other: 0 };
 
 export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
+    const { t, language } = useI18n();
+    const numLocale = language === 'es' ? 'es-CO' : 'en-US';
     const [progress, setProgress] = useState<UserCategoryProgress | null>(null);
     const [stats, setStats] = useState<ThemeQuestionStats>(EMPTY_STATS);
     const [summary, setSummary] = useState<GameModeSessionSummary | null>(null);
@@ -45,12 +48,12 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
     const levelPercent = atMaxLevel ? 100 : Math.round((levelXp / 250) * 100);
     const accuracy = progress?.attempts ? Math.round((progress.correct_answers / progress.attempts) * 100) : 0;
     const exerciseTypes = [
-        { icon: <BookOpenText />, label: 'Descubrí el significado', count: stats.direct, tone: 'from-emerald-500 to-emerald-500' },
-        { icon: <Languages />, label: 'Encuentra la palabra', count: stats.inverse, tone: 'from-emerald-500 to-emerald-500' },
-        { icon: <CheckCircle2 />, label: 'Verdadero o falso', count: stats.trueFalse, tone: 'from-emerald-500 to-teal-500' },
+        { icon: <BookOpenText />, label: t('vocab.exMeaning'), count: stats.direct, tone: 'from-emerald-500 to-emerald-500' },
+        { icon: <Languages />, label: t('vocab.exFind'), count: stats.inverse, tone: 'from-emerald-500 to-emerald-500' },
+        { icon: <CheckCircle2 />, label: t('vocab.exTrueFalse'), count: stats.trueFalse, tone: 'from-emerald-500 to-teal-500' },
     ];
 
-    return <ModeLobbyShell eyebrow="TRIVIA GO · Antesala de modo" title="Vocabulario caleño" subtitle="Conocé tus retos y tu avance antes de practicar." onClose={onClose}>
+    return <ModeLobbyShell eyebrow={t('mode.eyebrow')} title={t('vocab.title')} subtitle={t('vocab.subtitle')} onClose={onClose}>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
             <div className="space-y-3">
                 <section className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-[#42136f] via-[#7525a9] to-[#d82c91] px-5 py-5 text-white shadow-xl sm:px-7 sm:py-6">
@@ -60,60 +63,60 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
                     <MessageCircleQuestion className="absolute -right-7 -top-6 h-44 w-44 text-white/[0.06]" />
                     <div className="relative z-10 grid items-center gap-2 sm:grid-cols-[1fr_8rem]">
                         <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-emerald-950"><Sparkles className="h-3 w-3" /> Habla como en Cali</span>
-                            <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">Palabras que<br />también cuentan historias.</h2>
-                            <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">Practica significados y expresiones del habla caleña con combinaciones distintas en cada ronda.</p>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-emerald-950"><Sparkles className="h-3 w-3" /> {t('play.speakLikeCali')}</span>
+                            <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">{t('vocab.wordsThat')}<br />{t('vocab.alsoTell')}</h2>
+                            <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">{t('vocab.intro')}</p>
                         </div>
-                        <img src="/brand/andi/andi-app-mark-512.png" alt="Andi te invita a practicar vocabulario caleño" className="mx-auto hidden h-28 w-28 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
+                        <img src="/brand/andi/andi-app-mark-512.png" alt={t('vocab.andiAlt')} className="mx-auto hidden h-28 w-28 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
                     </div>
                 </section>
 
                 <section className="grid grid-cols-3 gap-2">
                     {exerciseTypes.map(item => <div key={item.label} className="overflow-hidden rounded-xl border border-emerald-900/10 bg-white shadow-sm">
                         <div className={`flex h-8 items-center gap-1.5 bg-gradient-to-r ${item.tone} px-2 text-white`}><span className="[&>svg]:h-4 [&>svg]:w-4">{item.icon}</span><strong className="truncate text-[9px] sm:text-[10px]">{item.label}</strong></div>
-                        <div className="px-2 py-2 text-center"><strong className="block text-lg font-black text-[#42136f]">{loading ? '…' : item.count}</strong><span className="text-[7px] font-black uppercase tracking-wide text-slate-500">retos disponibles</span></div>
+                        <div className="px-2 py-2 text-center"><strong className="block text-lg font-black text-[#42136f]">{loading ? '…' : item.count}</strong><span className="text-[7px] font-black uppercase tracking-wide text-slate-500">{t('vocab.challengesAvailable')}</span></div>
                     </div>)}
                 </section>
 
                 <section className="rounded-2xl border border-emerald-900/10 bg-white/90 p-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
-                        <div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Tu próxima práctica</p><h3 className="text-sm font-black">{loading ? 'Preparando tus retos…' : `${stats.total.toLocaleString('es-CO')} retos para seguir descubriendo palabras`}</h3></div>
+                        <div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">{t('vocab.nextPractice')}</p><h3 className="text-sm font-black">{loading ? t('vocab.preparing') : t('vocab.challengesToDiscover', { count: stats.total.toLocaleString(numLocale) })}</h3></div>
                         {loading ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Sparkles className="h-5 w-5 text-emerald-600" />}
                     </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                        <PracticeBenefit icon={<Shuffle />} title="Cada ronda cambia" body="Se mezclan palabras y tipos de reto para que siempre tengas algo por descubrir." />
-                        <PracticeBenefit icon={<Lightbulb />} title="Aprendés al responder" body="Las explicaciones te ayudan a entender el uso y el significado de cada expresión." />
-                        <PracticeBenefit icon={<RefreshCw />} title="Practicá cuantas veces quieras" body="Volvé a jugar para mejorar tus aciertos y fortalecer tu avance." />
+                        <PracticeBenefit icon={<Shuffle />} title={t('vocab.eachRound')} body={t('vocab.eachRoundBody')} />
+                        <PracticeBenefit icon={<Lightbulb />} title={t('vocab.learnAnswering')} body={t('vocab.explainBody')} />
+                        <PracticeBenefit icon={<RefreshCw />} title={t('vocab.practiceMore')} body={t('vocab.practiceMoreBody')} />
                     </div>
                 </section>
             </div>
 
             <aside className="space-y-3">
                 <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-lg">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">Tu avance</p><h3 className="text-lg font-black">Nivel {level} de 10</h3></div>{loading ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Trophy className="h-6 w-6 text-amber-500" />}</div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-emerald-700">{t('vocab.progress')}</p><h3 className="text-lg font-black">{t('vocab.level', { level })}</h3></div>{loading ? <Loader2 className="h-5 w-5 animate-spin text-emerald-600" /> : <Trophy className="h-6 w-6 text-amber-500" />}</div>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 transition-all" style={{ width: `${levelPercent}%` }} /></div>
-                    <div className="mt-1 flex justify-between text-[8px] font-bold text-slate-500"><span>{atMaxLevel ? 'Dominio máximo alcanzado' : `${levelXp}/250 XP del nivel`}</span><span>{levelPercent}%</span></div>
+                    <div className="mt-1 flex justify-between text-[8px] font-bold text-slate-500"><span>{atMaxLevel ? t('vocab.maxMastery') : t('vocab.xpOfLevel', { xp: levelXp })}</span><span>{levelPercent}%</span></div>
                     <div className="mt-3 grid grid-cols-3 gap-2">
-                        <Metric value={loading ? '…' : String(progress?.attempts || 0)} label="respondidas" />
-                        <Metric value={loading ? '…' : `${accuracy}%`} label="tus aciertos" />
-                        <Metric value={loading ? '…' : `${Math.round((progress?.mastery || 0) * 100)}%`} label="avance reciente" />
+                        <Metric value={loading ? '…' : String(progress?.attempts || 0)} label={t('vocab.answered')} />
+                        <Metric value={loading ? '…' : `${accuracy}%`} label={t('vocab.yourHits')} />
+                        <Metric value={loading ? '…' : `${Math.round((progress?.mastery || 0) * 100)}%`} label={t('vocab.recent')} />
                     </div>
-                    {!loading && !progress ? <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900">Tu recorrido comenzará con la primera respuesta de vocabulario. Cada intento alimentará este progreso.</p> : null}
-                    <p className="mt-2 text-[9px] text-slate-500">Partidas completadas en esta modalidad: <strong className="text-emerald-900">{loading ? '…' : summary?.completed || 0}</strong></p>
+                    {!loading && !progress ? <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900">{t('vocab.emptyProgress')}</p> : null}
+                    <p className="mt-2 text-[9px] text-slate-500">{t('vocab.completedHere')}: <strong className="text-emerald-900">{loading ? '…' : summary?.completed || 0}</strong></p>
                 </section>
 
                 <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
-                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">Tus recursos</p><h3 className="text-sm font-black text-emerald-950">Saldo de TRIVIA GO</h3></div><InfoTooltip title="Recursos en Vocabulario" body="Comenzar no descuenta monedas, gemas ni vidas. Al terminar podés recibir recompensas según tu resultado."><button type="button" aria-label="Cómo se usan los recursos" className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
+                    <div className="flex items-center justify-between gap-2"><div><p className="text-[8px] font-black uppercase tracking-wide text-emerald-700">{t('vocab.resources')}</p><h3 className="text-sm font-black text-emerald-950">{t('mode.balance')}</h3></div><InfoTooltip title={t('vocab.resourcesTitle')} body={t('vocab.resourcesBody')}><button type="button" aria-label={t('mode.howResourcesWork')} className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-emerald-700 shadow"><HelpCircle className="h-4 w-4" /></button></InfoTooltip></div>
                     <div className="mt-2 grid grid-cols-3 gap-2">
-                        <Balance icon={<Coins />} value={loading ? '…' : String(economy?.coins ?? '—')} label="monedas" tone="bg-amber-100 text-amber-700" />
-                        <Balance icon={<Gem />} value={loading ? '…' : String(economy?.gems ?? '—')} label="gemas" tone="bg-emerald-100 text-emerald-700" />
-                        <Balance icon={<Heart />} value={loading ? '…' : economy ? `${economy.lives}/${economy.max_lives}` : '—'} label="vidas" tone="bg-rose-100 text-rose-700" />
+                        <Balance icon={<Coins />} value={loading ? '…' : String(economy?.coins ?? '—')} label={t('mode.coins')} tone="bg-amber-100 text-amber-700" />
+                        <Balance icon={<Gem />} value={loading ? '…' : String(economy?.gems ?? '—')} label={t('mode.gems')} tone="bg-emerald-100 text-emerald-700" />
+                        <Balance icon={<Heart />} value={loading ? '…' : economy ? `${economy.lives}/${economy.max_lives}` : '—'} label={t('mode.lives')} tone="bg-rose-100 text-rose-700" />
                     </div>
-                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-900/70">Practicar vocabulario no consume recursos al comenzar.</p>
+                    <p className="mt-2 text-center text-[9px] font-semibold text-emerald-900/70">{t('vocab.freeStart')}</p>
                 </section>
 
-                <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 font-black text-white shadow-lg hover:from-emerald-600 hover:to-emerald-500">Practicar vocabulario <Play className="ml-2 h-4 w-4 fill-current" /></Button>
-                <p className="text-center text-[9px] text-slate-500">Aprendé, practicá y descubrí cómo se habla en Cali.</p>
+                <Button onClick={onPlay} className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 font-black text-white shadow-lg hover:from-emerald-600 hover:to-emerald-500">{t('vocab.practiceButton')} <Play className="ml-2 h-4 w-4 fill-current" /></Button>
+                <p className="text-center text-[9px] text-slate-500">{t('vocab.footer')}</p>
             </aside>
         </div>
     </ModeLobbyShell>;

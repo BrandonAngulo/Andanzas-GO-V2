@@ -6,11 +6,13 @@ import { CalendarDays, Flame, Check, X, Share2, Loader2, AlertTriangle, Coins, G
 import { toast } from 'sonner';
 import { useUserData } from '../../contexts/UserDataContext';
 import { notifyUserProgressUpdated } from '../../lib/user-progress';
-
+
+import { useI18n } from '../../i18n';
 const optionValue = (opt: any): string => (typeof opt === 'string' ? opt : (opt?.label ?? String(opt)));
 const asText = (v: any): string => (v == null ? '' : (typeof v === 'string' ? v : String(v)));
 
 export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useI18n();
     const { markMatchingAsConsulted } = useUserData();
     const [data, setData] = useState<DailyQuestionData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -33,9 +35,9 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             }
             catch (e: any) {
                 const m = String(e?.message || '');
-                setError(m.includes('AUTH_REQUIRED') ? 'Iniciá sesión para responder la pregunta del día.'
-                    : m.includes('NO_QUESTIONS') ? 'Aún no hay pregunta del día disponible.'
-                    : 'No se pudo cargar la pregunta del día.');
+                setError(m.includes('AUTH_REQUIRED') ? t('daily.signIn')
+                    : m.includes('NO_QUESTIONS') ? t('daily.none')
+                    : t('daily.loadFail'));
             }
             finally { setLoading(false); }
         })();
@@ -56,7 +58,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 notifyUserProgressUpdated('daily_question');
             }
         }
-        catch { toast.error('No se pudo registrar tu respuesta.'); setPicked(null); }
+        catch { toast.error(t('daily.answerFail')); setPicked(null); }
         finally { setAnswering(false); }
     };
 
@@ -66,19 +68,19 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
         try {
             await dailyService.setProtector(!armed);
             setArmed(!armed);
-            toast.success(!armed ? 'Protector armado 🛡️ Si te saltás un día, tu racha se salva.' : 'Protector desarmado.');
+            toast.success(!armed ? t('daily.armedToast') : t('daily.disarmedToast'));
         } catch (e: any) {
-            toast.error(String(e?.message || '').includes('NO_PROTECTORS') ? 'No tenés protectores. Completá una semana de racha para ganar uno.' : 'No se pudo cambiar el protector.');
+            toast.error(String(e?.message || '').includes('NO_PROTECTORS') ? t('daily.noProtectors') : t('daily.protectorFail'));
         } finally { setToggling(false); }
     };
 
     const streak = result?.streak ?? data?.streak ?? 0;
 
     const share = async () => {
-        const text = `Respondí la Pregunta del día en Andanzas GO 🎯 — racha de ${streak} día${streak === 1 ? '' : 's'} 🔥 ¡Jugá vos también!`;
+        const text = t('daily.shareText', { streak, unit: streak === 1 ? t('daily.day') : t('daily.days') });
         try {
             if (navigator.share) await navigator.share({ title: 'Andanzas GO', text, url: window.location.origin });
-            else { await navigator.clipboard.writeText(`${text}\n\n${window.location.origin}`); toast.success('¡Copiado!'); }
+            else { await navigator.clipboard.writeText(`${text}\n\n${window.location.origin}`); toast.success(t('daily.copied')); }
         } catch { /* cancelado */ }
     };
 
@@ -96,7 +98,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                             <CalendarDays className="h-5 w-5" />
                         </span>
-                        Pregunta del día
+                        {t('play.dailyQuestion')}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -105,14 +107,14 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 ) : error || !data ? (
                     <div className="flex flex-col items-center gap-4 py-8 text-center">
                         <AlertTriangle className="h-10 w-10 text-orange-500" />
-                        <p className="font-medium">{error || 'Sin datos.'}</p>
-                        <Button className="rounded-xl" onClick={onClose}>Volver</Button>
+                        <p className="font-medium">{error || t('daily.noData')}</p>
+                        <Button className="rounded-xl" onClick={onClose}>{t('daily.back')}</Button>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         <div className="flex items-center justify-between gap-2">
                             {data.question?.category ? <span className="text-xs font-semibold uppercase tracking-wider text-primary">{data.question.category}</span> : <span />}
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-2.5 py-1 text-xs font-bold text-orange-500"><Flame className="h-3.5 w-3.5" /> Racha {streak}</span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-2.5 py-1 text-xs font-bold text-orange-500"><Flame className="h-3.5 w-3.5" /> {t('daily.streakN', { n: streak })}</span>
                         </div>
 
                         {/* Protector de racha: reserva + armar/desarmar (debe estar armado ANTES de la falta). */}
@@ -120,7 +122,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                             <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
                                 <span className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                                     {armed ? <ShieldCheck className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
-                                    Protector ×{protectors}{armed ? ' · Armado' : ''}
+                                    {t('daily.protectorN', { n: protectors })}{armed ? t('daily.armedSuffix') : ''}
                                 </span>
                                 <button
                                     type="button"
@@ -128,11 +130,11 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                                     onClick={toggleProtector}
                                     className={`rounded-full px-3 py-1 text-xs font-bold transition-colors disabled:opacity-60 ${armed ? 'bg-muted text-muted-foreground hover:bg-muted/70' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
                                 >
-                                    {armed ? 'Desarmar' : 'Armar'}
+                                    {armed ? t('daily.disarm') : t('daily.arm')}
                                 </button>
                             </div>
                         ) : (
-                            <p className="text-[11px] text-muted-foreground"><Shield className="mr-1 inline h-3 w-3" /> Completá una semana de racha y ganá un protector: armado, salva tu racha si te saltás un día.</p>
+                            <p className="text-[11px] text-muted-foreground"><Shield className="mr-1 inline h-3 w-3" /> {t('daily.protectorHint')}</p>
                         )}
 
                         <h2 className="text-lg font-bold leading-snug">{data.question?.question_text}</h2>
@@ -166,7 +168,7 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                         {resolved && (
                             <div className="space-y-3 pt-1">
                                 <div className={`rounded-2xl p-3 text-center text-sm font-semibold ${review?.is_correct ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
-                                    {review?.is_correct ? '¡Correcto! 🎉' : 'Casi… la respuesta correcta está marcada.'}
+                                    {review?.is_correct ? t('daily.correct') : t('daily.almost')}
                                 </div>
                                 {result?.reward && (
                                     <div className="flex items-center justify-center gap-5 font-bold">
@@ -175,17 +177,17 @@ export const DailyQuestion: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                                     </div>
                                 )}
                                 {result?.reward && result.reward.weekly_bonus > 0 && (
-                                    <p className="text-center text-xs font-medium text-amber-600 dark:text-amber-400">🔥 ¡Bonus semanal! +{result.reward.weekly_bonus} monedas.</p>
+                                    <p className="text-center text-xs font-medium text-amber-600 dark:text-amber-400">{t('daily.weeklyBonus', { n: result.reward.weekly_bonus })}</p>
                                 )}
                                 {result?.protector_used && (
-                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><ShieldCheck className="h-4 w-4" /> ¡Tu protector salvó la racha!</div>
+                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><ShieldCheck className="h-4 w-4" /> {t('daily.protectorSaved')}</div>
                                 )}
                                 {result?.protector_earned && (
-                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><Shield className="h-4 w-4" /> ¡Ganaste un protector de racha! Armalo para proteger tus días.</div>
+                                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><Shield className="h-4 w-4" /> {t('daily.protectorEarned')}</div>
                                 )}
                                 {review?.explanation && <p className="text-sm italic text-muted-foreground">{review.explanation}</p>}
-                                <p className="text-center text-xs text-muted-foreground">Ya respondiste hoy. ¡Volvé mañana para tu racha! 🔥</p>
-                                <Button className="w-full rounded-xl" onClick={share}><Share2 className="mr-2 h-4 w-4" /> Compartir (sin spoiler)</Button>
+                                <p className="text-center text-xs text-muted-foreground">{t('daily.answeredToday')}</p>
+                                <Button className="w-full rounded-xl" onClick={share}><Share2 className="mr-2 h-4 w-4" /> {t('daily.share')}</Button>
                             </div>
                         )}
                     </div>

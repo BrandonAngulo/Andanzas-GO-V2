@@ -5,6 +5,7 @@ import { Coins, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 
+import { useI18n } from '../../i18n';
 interface WeeklyGoalRewardModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -15,6 +16,7 @@ interface WeeklyGoalRewardModalProps {
 // Entrega celebratoria del premio de una meta semanal: confeti, moneda que "aterriza"
 // con rebote y conteo animado del botín. Pensado para que reclamar se sienta gratificante.
 export const WeeklyGoalRewardModal: React.FC<WeeklyGoalRewardModalProps> = ({ open, onOpenChange, coins, goalTitle }) => {
+    const { t } = useI18n();
     const [confetti, setConfetti] = useState(false);
     const [shown, setShown] = useState(0); // conteo animado de monedas
     const confettiWidth = typeof window === 'undefined'
@@ -59,7 +61,7 @@ export const WeeklyGoalRewardModal: React.FC<WeeklyGoalRewardModalProps> = ({ op
                         <Coins className="h-10 w-10 text-white drop-shadow sm:h-12 sm:w-12" />
                     </motion.div>
 
-                    <DialogTitle className="mt-4 text-xl font-black tracking-tight text-white sm:mt-5 sm:text-2xl">¡Meta cumplida!</DialogTitle>
+                    <DialogTitle className="mt-4 text-xl font-black tracking-tight text-white sm:mt-5 sm:text-2xl">{t('weekly.done')}</DialogTitle>
                     <p className="mt-1 text-sm font-medium text-white/90">{goalTitle}</p>
 
                     <motion.div
@@ -70,7 +72,7 @@ export const WeeklyGoalRewardModal: React.FC<WeeklyGoalRewardModalProps> = ({ op
                     >
                         <Coins className="h-5 w-5 text-amber-500 sm:h-6 sm:w-6" />
                         <span className="text-xl font-black text-amber-600 sm:text-2xl">+{shown}</span>
-                        <span className="text-sm font-bold text-amber-700/80">monedas</span>
+                        <span className="text-sm font-bold text-amber-700/80">{t('mode.coins')}</span>
                     </motion.div>
                 </div>
 
@@ -79,7 +81,7 @@ export const WeeklyGoalRewardModal: React.FC<WeeklyGoalRewardModalProps> = ({ op
                         onClick={() => onOpenChange(false)}
                         className="h-11 w-full rounded-full bg-gradient-to-r from-amber-500 to-orange-600 font-bold text-white hover:from-amber-600 hover:to-orange-700"
                     >
-                        ¡Genial!
+                        {t('weekly.great')}
                     </Button>
                 </div>
             </DialogContent>
