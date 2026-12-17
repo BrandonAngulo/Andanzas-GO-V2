@@ -427,7 +427,7 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
           <EmptyState
             andi
             title={view.wasEdit ? '¡Listo, reenviamos tu propuesta!' : '¡Gracias por publicar con nosotros!'}
-            description="El equipo la va a revisar y te avisamos por acá y por correo cuando haya novedades. Podés seguirla en «Mis propuestas»."
+            description="El equipo la va a revisar y te avisamos en la campanita de la app cuando haya novedades. Podés seguirla en «Mis propuestas»."
             action={<Button onClick={() => setView({ name: 'home' })}>Ver mis propuestas</Button>}
           />
         )}

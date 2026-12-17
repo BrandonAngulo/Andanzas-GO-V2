@@ -798,6 +798,10 @@ export default function App() {
                                   detail: { gameId: notif.target_id },
                               })), 250);
                           }
+                      } else if (notif.target_type === 'submission') {
+                          setActivePanel('publica');
+                      } else if (notif.target_type === 'submission_admin') {
+                          setActivePanel('admin');
                       } else if (notif.target_type === 'weekly_goals' || notif.tipo === 'weekly_goal') {
                           setActivePanel('juegos');
                       } else if (notif.target_type === 'url' && notif.target_id) {
