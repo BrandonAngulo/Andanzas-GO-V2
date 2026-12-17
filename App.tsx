@@ -18,6 +18,7 @@ import { DiscoverTabs, DISCOVER_PANELS } from "./components/layout/DiscoverTabs"
 import MapaGoogle from "./components/map/MapaGoogle";
 import { weeklyPicks } from "./lib/imperdibles";
 import { openHashRoute, closeHashRoute, panelHistoryState, cleanUrl } from './lib/navigation';
+import { handleOverlayPopstate, runAfterBack } from './lib/backStack';
 import ExplorarPanel from "./components/panels/ExplorarPanel";
 import HoyPanel from "./components/panels/HoyPanel";
 import EventosPanel from "./components/panels/EventosPanel";
@@ -195,11 +196,13 @@ export default function App() {
     // (saldría de la app) y el estado guardado de una visita anterior no devuelve a un panel que ya no se ve.
     window.history.replaceState(panelHistoryState('hoy'), '', window.location.href);
     const handlePopState = (event: PopStateEvent) => {
+      // Si «atrás» era para cerrar una ventana (diálogo, juego…), se cierra y el panel de fondo no cambia.
+      if (handleOverlayPopstate(event) === 'skip') return;
       const destination = event.state?.andanzasPanel as ActivePanelType | undefined;
       // Al cerrar un overlay de detalle (sitio/evento/ruta) la entrada de historial no
       // lleva panel: conservar el panel actual (el de origen) en vez de saltar al mapa.
+      // Los detalles se abren/cierran con el hash (hashchange) y al cambiar de panel (efecto de abajo).
       setActivePanel(destination ?? activePanelRef.current);
-      setFullView(null);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -207,9 +210,11 @@ export default function App() {
   useEffect(() => {
     // Cada panel nuevo es una entrada sin hash: así «volver» regresa al panel desde el que se llegó,
     // y no reabre un detalle que se dejó atrás.
-    if (window.history.state?.andanzasPanel !== activePanel) {
-      window.history.pushState(panelHistoryState(activePanel), '', cleanUrl());
-    }
+    runAfterBack(() => {
+      if (window.history.state?.andanzasPanel !== activePanel) {
+        window.history.pushState(panelHistoryState(activePanel), '', cleanUrl());
+      }
+    });
   }, [activePanel]);
   // Navegar a otro panel cierra cualquier detalle (sitio/evento/ruta) abierto, para que no
   // quede como overlay encima/por debajo del panel nuevo. Abrir un detalle NO cambia

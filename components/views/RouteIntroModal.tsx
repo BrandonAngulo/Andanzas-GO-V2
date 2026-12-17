@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import React, { useEffect, useState } from 'react';
+import { useBackToClose } from '../../lib/backStack';
 import { X, PlayCircle, Clock, MapPin, Award, ChevronRight, Footprints, Navigation, Sparkles, Flag } from 'lucide-react';
 import { Insignia, Ruta, Site } from '../../types';
 import { Button } from '../ui/button';
@@ -26,6 +27,7 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
     const { language } = useI18n();
     const { isAuthenticated, user } = useAuth();
     const [isVisible, setIsVisible] = useState(false);
+    useBackToClose(isVisible, () => handleClose());
     const [registrationStatus, setRegistrationStatus] = useState<'confirmed' | 'waitlist' | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackToClose } from '../../lib/backStack';
 import { useGameEngine, checkAnswerCorrectness, TIMED_ROUND_SECONDS } from '../../hooks/useGameEngine';
 import { Button } from '../ui/button';
 import { X, CheckCircle2, XCircle, Trophy, Flame, Clock, Star, Users, Heart, Target, Flag, RotateCcw, Coins, Gem, Zap, Sparkles, TrendingUp, ArrowUpRight } from 'lucide-react';
@@ -122,21 +123,26 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
         }
     }, [isChecking, isCorrect, streak]);
 
+    // Escape y «atrás» (botón o gesto): durante la partida piden confirmar la salida; nunca la cierran de golpe.
+    const handleBack = () => {
+        if (!isFinished && !loading && !error && !showExitConfirm) {
+            setShowExitConfirm(true);
+        } else if (showExitConfirm) {
+            setShowExitConfirm(false);
+        } else if (isFinished || error) {
+            onClose();
+        } else {
+            onClose();
+        }
+    };
     React.useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                if (!isFinished && !loading && !error && !showExitConfirm) {
-                    setShowExitConfirm(true);
-                } else if (showExitConfirm) {
-                    setShowExitConfirm(false);
-                } else if (isFinished || error) {
-                    onClose();
-                }
-            }
+            if (e.key === 'Escape' && !(loading && !error && !isFinished)) handleBack();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isFinished, loading, error, showExitConfirm, onClose]);
+    useBackToClose(true, handleBack);
 
     // Atajo post-partida: inicia un DUELO nuevo (modo propio) sobre este mismo juego.
     // El duelo congela su propio set/reglas; no reutiliza esta partida casual.

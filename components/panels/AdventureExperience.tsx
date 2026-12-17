@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useBackToClose } from '../../lib/backStack';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Check, ChevronRight, Coins, Gem, Heart, HelpCircle, Lock, MapPinned, Play, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -89,6 +90,8 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
         finally { setSubmitting(false); }
     };
 
+    // «Atrás»: dentro de un nivel vuelve al mapa de la aventura; en el mapa, cierra la aventura.
+    useBackToClose(true, () => { if (activeLevel || introLevel) void returnToMap(); else onClose(); });
     const returnToMap = async () => {
         setIntroLevel(null); setActiveLevel(null); setResult(null); setQuestions([]);
         const refreshedEconomy = refreshEconomy();

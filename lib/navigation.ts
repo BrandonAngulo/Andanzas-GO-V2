@@ -7,12 +7,18 @@
  * así que la entrada se reemplaza quitando el hash.
  */
 
+import { runAfterBack } from './backStack';
+
 const notifyHashChange = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 const cleanUrl = () => window.location.pathname + window.location.search;
 const isDesktopDetail = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /** Abre un detalle (p. ej. `#/site/s12`) agregando una entrada propia al historial. */
 export function openHashRoute(next: string) {
+  runAfterBack(() => openHashRouteNow(next));
+}
+
+function openHashRouteNow(next: string) {
   if (window.location.hash === next) return;
   const state = window.history.state ?? {};
   const alreadyInDetail = /^#\/(site|event|route)\//.test(window.location.hash);
@@ -30,6 +36,10 @@ export function openHashRoute(next: string) {
  * (p. ej. «ver en el mapa»): el historial queda [origen, mapa] y «volver» regresa al origen.
  */
 export function closeHashRoute(nextPanel?: string) {
+  runAfterBack(() => closeHashRouteNow(nextPanel));
+}
+
+function closeHashRouteNow(nextPanel?: string) {
   if (!window.location.hash) return;
   const state = window.history.state ?? {};
   // Si el detalle se abrió desde ese mismo panel, basta con volver: no se duplica la entrada.

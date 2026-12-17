@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { openHashRoute } from '../../lib/navigation';
+import { useBackToClose } from '../../lib/backStack';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -31,6 +32,12 @@ const fmtSecs = (ms: number) => `${Math.round((ms || 0) / 1000)}s`;
 export const DuelSession: React.FC<Props> = ({ play, role, onExit }) => {
     const engine = useDuelEngine(play);
     const [confirmExit, setConfirmExit] = useState(false);
+    // «Atrás»: cierra la confirmación, o pide confirmar la salida (nunca abandona la ronda sin preguntar).
+    useBackToClose(true, () => {
+        if (confirmExit) setConfirmExit(false);
+        else if (engine.phase === 'review') onExit(true, engine.result);
+        else setConfirmExit(true);
+    });
 
     const options: any[] = Array.isArray(engine.question?.options) ? engine.question.options : [];
     const perQSecs = Math.ceil(engine.perQMs / 1000);

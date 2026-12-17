@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useBackToClose } from '../../../lib/backStack';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, X } from 'lucide-react';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export const ModeLobbyShell: React.FC<Props> = ({ eyebrow, title, subtitle, onClose, children }) => {
+    useBackToClose(true, onClose);
     useEffect(() => {
         const previous = document.body.style.overflow;
         document.body.style.overflow = 'hidden';

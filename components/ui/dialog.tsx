@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useId, useRef } 
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/utils';
 import { X } from 'lucide-react';
+import { useBackToClose } from '../../lib/backStack';
 
 interface DialogContextProps {
   open: boolean;
@@ -28,6 +29,8 @@ const useDialog = () => {
 
 const Dialog: React.FC<React.PropsWithChildren<DialogContextProps>> = ({ open, onOpenChange, children }) => {
   const titleId = useId();
+  // «Atrás» (botón o gesto) cierra el diálogo en vez de cambiar la pantalla de fondo.
+  useBackToClose(open, () => onOpenChange(false));
   return (
     <DialogContext.Provider value={{ open, onOpenChange, titleId }}>
       {children}

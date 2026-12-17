@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { cn } from '../../lib/utils';
 import { X } from 'lucide-react';
+import { useBackToClose } from '../../lib/backStack';
 
 interface SheetContextProps {
   open: boolean;
@@ -17,6 +18,7 @@ const useSheet = () => {
 };
 
 const Sheet: React.FC<React.PropsWithChildren<SheetContextProps>> = ({ open, onOpenChange, side = 'left', children }) => {
+  useBackToClose(open, () => onOpenChange(false));
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onOpenChange(false);
