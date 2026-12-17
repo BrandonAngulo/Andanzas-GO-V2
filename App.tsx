@@ -58,6 +58,7 @@ import AprenderHub from './components/panels/AprenderHub';
 import PaQueSepasPanel from './components/panels/PaQueSepasPanel';
 import PublicaPanel from './components/panels/PublicaPanel';
 import { AUTH_REASONS, type AuthReason } from './lib/authReasons';
+import { setHeaderSlotElement } from './lib/headerSlot';
 import AdminDashboard from './components/panels/admin/AdminDashboard';
 import { GameSessionModal } from './components/views/GameSessionModal';
 import { JuegosPanel } from './components/panels/JuegosPanel';
@@ -738,6 +739,9 @@ export default function App() {
 
           {/* Escritorio: Lugares · Agenda · Aprender junto al buscador (en celular van bajo la cabecera). */}
           {DISCOVER_PANELS.includes(activePanel) && <DiscoverTabs inline activePanel={activePanel} onChange={setActivePanel} />}
+
+          {/* Escritorio: otras pantallas (Rutas, Perfil) ponen aquí su selector de secciones. */}
+          <div ref={setHeaderSlotElement} className="hidden shrink-0 md:block empty:hidden" />
 
           <div className="flex-1" />
 

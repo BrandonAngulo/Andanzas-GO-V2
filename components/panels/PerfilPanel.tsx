@@ -1,4 +1,6 @@
 
+import { createPortal } from 'react-dom';
+import { useDesktopHeaderSlot } from '../../lib/headerSlot';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '../ui/card';
 import { Input } from '../ui/input';
@@ -519,6 +521,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const [dynamicBanners, setDynamicBanners] = useState(AVAILABLE_BANNERS);
     const [myReviews, setMyReviews] = useState<Review[]>([]);
     const [activeTab, setActiveTab] = useState("overview");
+    const headerSlot = useDesktopHeaderSlot();
 
     useEffect(() => {
         const loadBanners = async () => {
@@ -1110,17 +1113,28 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
 
                 {/* Tabs Navigation */}
                 <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab} className="w-full">
+                    {headerSlot ? createPortal(
+                        <TabsList aria-label="Secciones del perfil" className="inline-flex h-auto gap-1 rounded-full bg-muted p-1">
+<TabsTrigger value="overview" className="h-9 flex-none rounded-full px-4 text-label font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Cuaderno</TabsTrigger>
+<TabsTrigger value="rutas" className="h-9 flex-none rounded-full px-4 text-label font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Rutas</TabsTrigger>
+<TabsTrigger value="badges" className="h-9 flex-none rounded-full px-4 text-label font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Insignias</TabsTrigger>
+<TabsTrigger value="activity" className="h-9 flex-none rounded-full px-4 text-label font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Guardados</TabsTrigger>
+{more && <TabsTrigger value="more" className="h-9 flex-none rounded-full px-4 text-label font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Ajustes</TabsTrigger>}
+                        </TabsList>,
+                        headerSlot,
+                    ) : (
                     <ScrollArea className="relative w-full whitespace-nowrap mb-6">
                         <TabsList className="inline-flex h-12 w-full justify-start rounded-xl bg-muted/50 p-1">
-                            <TabsTrigger value="overview" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Cuaderno</TabsTrigger>
-                            <TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
-                            <TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
-                            <TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
-                            {more && <TabsTrigger value="more" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Ajustes</TabsTrigger>}
+<TabsTrigger value="overview" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Cuaderno</TabsTrigger>
+<TabsTrigger value="rutas" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Rutas</TabsTrigger>
+<TabsTrigger value="badges" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Insignias</TabsTrigger>
+<TabsTrigger value="activity" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Guardados</TabsTrigger>
+{more && <TabsTrigger value="more" className="rounded-lg px-4 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm flex-shrink-0">Ajustes</TabsTrigger>}
                         </TabsList>
                         <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background pointer-events-none" />
                     </ScrollArea>
-                    <p className="-mt-4 mb-6 px-2 text-sm text-muted-foreground">
+                    )}
+                    <p className={cn(headerSlot ? "mb-6" : "-mt-4 mb-6", "px-2 text-sm text-muted-foreground")}>
                         {activeTab === 'overview' && 'Tu cuaderno reúne la memoria de tus recorridos y los sellos que representan territorios explorados.'}
                         {activeTab === 'rutas' && 'Consultá las rutas que guardaste, empezaste o completaste y elegí tu próxima andanza.'}
                         {activeTab === 'badges' && 'Las insignias reconocen acciones y constancia; algunas evolucionan de bronce a plata y oro.'}

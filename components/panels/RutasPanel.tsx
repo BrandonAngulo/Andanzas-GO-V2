@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { useDesktopHeaderSlot } from '../../lib/headerSlot';
 import { Bookmark, Plus, Search, Trash2, Compass, PenTool, ChevronUp, ChevronDown, Clock3, Gamepad2, Map, ChevronRight, Sparkles } from 'lucide-react';
 import { Ruta, Site } from '../../types';
 
@@ -71,6 +73,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
     const [editedDescription, setEditedDescription] = useState('');
     const [editedPoints, setEditedPoints] = useState<Site[]>([]);
     const [activeTab, setActiveTab] = useState("sugeridas");
+    const headerSlot = useDesktopHeaderSlot();
     const [routeFilter, setRouteFilter] = useState<'all' | 'short' | 'challenges'>('all');
     
     const [enableCustomRouteRequest, setEnableCustomRouteRequest] = useState(false);
@@ -250,29 +253,35 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                     </section>
                 )}
 
-                <nav id="route-discovery" aria-label={language === 'es' ? 'Secciones de Rutas' : 'Route sections'} className="relative z-10 mb-5 scroll-mt-2">
-                    <div className="flex max-w-xl gap-1 rounded-full bg-muted p-1">
-                        {([
-                            { id: 'sugeridas', label: language === 'es' ? 'Descubrir' : 'Discover', count: rutasSugeridas.length },
-                            { id: 'por-andar', label: language === 'es' ? 'Por andar' : 'To walk', count: savedSuggestedRoutes.length },
-                            { id: 'mis-rutas', label: language === 'es' ? 'Mis rutas' : 'My routes', count: misRutas.length },
-                        ] as const).map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => setActiveTab(tab.id)}
-                                aria-current={activeTab === tab.id ? 'page' : undefined}
-                                className={cn(
-                                    'flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                    activeTab === tab.id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                                )}
-                            >
-                                {tab.label}
-                                <span className="text-caption text-muted-foreground">{tab.count}</span>
-                            </button>
-                        ))}
-                    </div>
-                </nav>
+                {(() => {
+                    const sectionTabs = (
+                        <nav id="route-discovery" aria-label={language === 'es' ? 'Secciones de Rutas' : 'Route sections'} className={cn('relative z-10 scroll-mt-2', headerSlot ? '' : 'mb-5')}>
+                            <div className={cn('flex gap-1 rounded-full bg-muted p-1', headerSlot ? 'w-[24rem]' : 'max-w-xl')}>
+                                {([
+                                    { id: 'sugeridas', label: language === 'es' ? 'Descubrir' : 'Discover', count: rutasSugeridas.length },
+                                    { id: 'por-andar', label: language === 'es' ? 'Por andar' : 'To walk', count: savedSuggestedRoutes.length },
+                                    { id: 'mis-rutas', label: language === 'es' ? 'Mis rutas' : 'My routes', count: misRutas.length },
+                                ] as const).map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        onClick={() => setActiveTab(tab.id)}
+                                        aria-current={activeTab === tab.id ? 'page' : undefined}
+                                        className={cn(
+                                            'flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                            activeTab === tab.id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                                        )}
+                                    >
+                                        {tab.label}
+                                        <span className="text-caption text-muted-foreground">{tab.count}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </nav>
+                    );
+                    // Escritorio: el selector va en la cabecera, junto al buscador. Celular: fila propia aquí.
+                    return headerSlot ? createPortal(sectionTabs, headerSlot) : sectionTabs;
+                })()}
 
                 <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="sugeridas" className="w-full">
                     <TabsContent value="sugeridas" className="mt-0 animate-in fade-in duration-300">
