@@ -10,6 +10,7 @@ import ExpandableText from '../shared/ExpandableText';
 import AddReviewInline from '../shared/AddReviewInline';
 import { getTranslated, getMacroCategory, getCategoryIcon, getCategoryColor, cn, formatDuration } from '../../lib/utils';
 import { useI18n } from '../../i18n';
+import type { AuthReason } from '../../lib/authReasons';
 import { useAuth } from '../../contexts/AuthContext';
 import { LazyImage } from '../ui/lazy-image';
 import { DetailPane } from '../ui/detail-pane';
@@ -33,7 +34,7 @@ interface FullViewProps {
     activeRoute?: Ruta | null;
     visitedPoints?: string[];
     onVisitPoint?: () => void;
-    onAuthRequired: () => void;
+    onAuthRequired: (reason?: AuthReason) => void;
     onNavigateToAprende?: () => void;
 }
 
@@ -46,16 +47,16 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
 
     const viewTitle = getTranslated(data, type === 'event' ? 'titulo' : 'nombre', language);
 
-    const handleAuthAction = (action: () => void) => {
+    const handleAuthAction = (action: () => void, reason?: AuthReason) => {
         if (!user) {
-            onAuthRequired();
+            onAuthRequired(reason);
             return;
         }
         action();
     };
 
     const favAction = type === 'site' ? (
-        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" aria-label={isFav(data.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'} onClick={() => handleAuthAction(() => toggleFav(data.id))}>
+        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" aria-label={isFav(data.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'} onClick={() => handleAuthAction(() => toggleFav(data.id), 'favorite')}>
             <Heart className={cn("h-5 w-5", isFav(data.id) ? "fill-warm text-warm" : "text-muted-foreground")} aria-hidden="true" />
         </Button>
     ) : undefined;
@@ -83,7 +84,7 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                         </div>
                     )}
 
-                    {type === 'site' && <SiteDetail data={data} sites={sites} addReview={(id: string, txt: string, rat: number, fotos: File[]) => handleAuthAction(() => addReview(id, txt, rat, fotos))} addToRoute={(s: Site) => handleAuthAction(() => addToRoute(s))} goToPlaceInMap={goToPlaceInMap} activeRoute={activeRoute} visitedPoints={visitedPoints} onVisitPoint={onVisitPoint ? () => handleAuthAction(onVisitPoint) : undefined} onClose={onClose} onNavigateToAprende={onNavigateToAprende} />}
+                    {type === 'site' && <SiteDetail data={data} sites={sites} addReview={(id: string, txt: string, rat: number, fotos: File[]) => handleAuthAction(() => addReview(id, txt, rat, fotos), 'review')} addToRoute={(s: Site) => handleAuthAction(() => addToRoute(s))} goToPlaceInMap={goToPlaceInMap} activeRoute={activeRoute} visitedPoints={visitedPoints} onVisitPoint={onVisitPoint ? () => handleAuthAction(onVisitPoint) : undefined} onClose={onClose} onNavigateToAprende={onNavigateToAprende} />}
                     {type === 'event' && <EventDetail data={data} sites={sites} addToRoute={(s: Site) => handleAuthAction(() => addToRoute(s))} goToPlaceInMap={goToPlaceInMap} />}
                     {type === 'route' && <RouteDetail data={data} goToPlaceInMap={goToPlaceInMap} onStartRoute={onStartRoute} onCompleteRoute={onCompleteRoute} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} />}
 

@@ -57,6 +57,7 @@ import { analyticsService } from './services/analytics.service';
 import AprenderHub from './components/panels/AprenderHub';
 import PaQueSepasPanel from './components/panels/PaQueSepasPanel';
 import PublicaPanel from './components/panels/PublicaPanel';
+import { AUTH_REASONS, type AuthReason } from './lib/authReasons';
 import AdminDashboard from './components/panels/admin/AdminDashboard';
 import { GameSessionModal } from './components/views/GameSessionModal';
 import { JuegosPanel } from './components/panels/JuegosPanel';
@@ -264,12 +265,15 @@ export default function App() {
   }, [activePanel, dictionaryVisible]);
   // Cualquier pantalla puede pedir abrir el inicio de sesión / registro (p. ej. la ficha del diccionario).
   useEffect(() => {
-    const open = () => setAuthDialogOpen(true);
+    const open = (e: Event) => askAuth((e as CustomEvent).detail?.reason);
     window.addEventListener('open-auth-dialog', open);
     return () => window.removeEventListener('open-auth-dialog', open);
   }, []);
   const [showNotifications, setShowNotifications] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  /** Por qué se pide la cuenta: cambia el texto del diálogo para explicar qué gana la persona en ese momento. */
+  const [authReason, setAuthReason] = useState<AuthReason | null>(null);
+  const askAuth = (reason?: AuthReason) => { setAuthReason(reason ?? null); setAuthDialogOpen(true); };
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showInsigniasModal, setShowInsigniasModal] = useState(false);
   const [showSupportModal, setShowSupportModal] = useState(false);
@@ -551,7 +555,7 @@ export default function App() {
   const firstLetter = user?.email ? user.email.charAt(0).toUpperCase() : '?';
 
   const startNewRoute = () => {
-    if (!isAuthenticated) { setAuthDialogOpen(true); return; }
+    if (!isAuthenticated) { askAuth('createRoute'); return; }
     setNewRoutePoints([]); setActivePanel("rutas");
   };
 
@@ -659,6 +663,8 @@ export default function App() {
       <AuthRequiredDialog
         open={authDialogOpen}
         onOpenChange={setAuthDialogOpen}
+        title={authReason ? AUTH_REASONS[authReason][language === 'es' ? 'es' : 'en'].title : undefined}
+        description={authReason ? AUTH_REASONS[authReason][language === 'es' ? 'es' : 'en'].description : undefined}
         onLogin={async (email, password, isSignUp) => {
           if (isSignUp) {
             const result = await signUp(email, password, email.split('@')[0]);
@@ -888,14 +894,14 @@ export default function App() {
               {activePanel === 'tendencias' && <TendenciasPanel items={tendencias} query={query} onOpenSite={openSite} />}
               {activePanel === 'favoritos' && <FavoritosPanel ids={favIds} query={query} onOpen={(id) => openSite(getSiteById(id)!)} onToggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} sites={sites} />}
               {activePanel === 'reseñas' && <ResenasPanel reviews={reviews} sites={sites} />}
-              {activePanel === 'rutas' && <RutasPanel query={query} rutas={userRoutes} suggestedRoutes={rutasTematicas} newPoints={newRoutePoints} allSites={sites} onAddPoint={(p) => setNewRoutePoints(prev => (prev.find(x => x.id === p.id) ? prev : [...prev, p]))} onRemovePoint={(id) => setNewRoutePoints(prev => prev.filter(x => x.id !== id))} onReorderPoints={setNewRoutePoints} onSave={saveNewRoute} onOpenDetail={openRoute} onTogglePrivacy={toggleRutaPrivacy} onDelete={deleteRoute} onUpdateDetails={updateRouteDetails} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else if (res === 'started') { setActivePanel('mapa'); } }} onCompleteRoute={completeRouteById} routesInProgress={routesInProgress} routesCompleted={routesCompleted} />}
+              {activePanel === 'rutas' && <RutasPanel query={query} rutas={userRoutes} suggestedRoutes={rutasTematicas} newPoints={newRoutePoints} allSites={sites} onAddPoint={(p) => setNewRoutePoints(prev => (prev.find(x => x.id === p.id) ? prev : [...prev, p]))} onRemovePoint={(id) => setNewRoutePoints(prev => prev.filter(x => x.id !== id))} onReorderPoints={setNewRoutePoints} onSave={saveNewRoute} onOpenDetail={openRoute} onTogglePrivacy={toggleRutaPrivacy} onDelete={deleteRoute} onUpdateDetails={updateRouteDetails} onStartRoute={(r) => { const res = startRoute(r); if (!res) { askAuth('route'); } else if (res === 'started') { setActivePanel('mapa'); } }} onCompleteRoute={completeRouteById} routesInProgress={routesInProgress} routesCompleted={routesCompleted} />}
               {activePanel === 'perfil' && <PerfilPanel favCount={favIds.length} reviewsCount={reviews.length} rutasCount={userRoutes.length} insigniasCount={earnedInsignias.length} onOpenInsigniasModal={() => setShowInsigniasModal(true)} routesInProgressCount={routesInProgress.length} routesCompletedCount={routesCompleted.length} favoriteSiteIds={favIds} sites={sites} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} onOpenSite={openSite} onNavigate={setActivePanel} more={{ onOpenSupport: () => setShowSupportModal(true), onOpenAlliances: () => setShowAlliancesModal(true), onShare: handleShare, onOpenAccessibility: () => handleShowAccessibilityMenu(true), onOpenPane: (k) => setMenuPane(k), onNavigate: setActivePanel }} />}
               {activePanel === 'configuracion' && <ConfiguracionPanel theme={theme} setTheme={setTheme} />}
-              {activePanel === 'publica' && <PublicaPanel onRequestAuth={() => setAuthDialogOpen(true)} />}
+              {activePanel === 'publica' && <PublicaPanel onRequestAuth={() => askAuth('publish')} />}
               {activePanel === 'sobre' && <SobrePanel />}
               {activePanel === 'soporte' && <SoportePanel />}
               {activePanel === 'noticias' && <NoticiasPanel feed={feed} onOpenSite={openSite} sites={sites} />}
-              {activePanel === 'paquesepas' && <PaQueSepasPanel entries={learnEntries} isLoading={isLoading} onOpenSite={(id) => openSite(getSiteById(id)!)} initialEntryId={pendingLearnEntryId} onInitialConsumed={() => setPendingLearnEntryId(null)} dictionaryVisible={dictionaryVisible} onOpenDictionary={() => setActivePanel('diccionario')} onRequestAuth={() => setAuthDialogOpen(true)} />}
+              {activePanel === 'paquesepas' && <PaQueSepasPanel entries={learnEntries} isLoading={isLoading} onOpenSite={(id) => openSite(getSiteById(id)!)} initialEntryId={pendingLearnEntryId} onInitialConsumed={() => setPendingLearnEntryId(null)} dictionaryVisible={dictionaryVisible} onOpenDictionary={() => setActivePanel('diccionario')} onRequestAuth={() => askAuth('story')} />}
               {activePanel === 'juegos' && !hasGameAccess && <GuestPlayGate onRequestAccount={() => setAuthDialogOpen(true)} />}
               {activePanel === 'juegos' && hasGameAccess && <JuegosPanel onRequestAccount={() => setAuthDialogOpen(true)} onPlayGame={(gameId, mode, theme, sessionMode) => window.dispatchEvent(new CustomEvent('open-game', { detail: { gameId, mode, theme, sessionMode } }))} />}
               {activePanel === 'diccionario' && dictionaryVisible && (
@@ -909,7 +915,7 @@ export default function App() {
               {/* Full View: overlay que cubre el panel dentro del CardContent (no debajo). */}
               {/* Detalle de sitio, evento o ruta: hoja inferior en celular, panel lateral en PC. */}
               {fullView && ["site", "event", "route"].includes(fullView.type) && (
-                <FullView view={fullView} onClose={closeFull} isFav={(id) => favIds.includes(id)} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} addReview={addReview} addToRoute={(site) => setNewRoutePoints(prev => (prev.find(p => p.id === site.id) ? prev : [...prev, site]))} goToPlaceInMap={goToPlaceInMap} onStartRoute={(r) => { const res = startRoute(r); if (!res) { setAuthDialogOpen(true); } else { if (res === 'started') { setActivePanel('mapa'); } closeFull(); } }} onCompleteRoute={() => { }} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} onAuthRequired={() => setAuthDialogOpen(true)} onNavigateToAprende={() => setActivePanel('aprender')} />
+                <FullView view={fullView} onClose={closeFull} isFav={(id) => favIds.includes(id)} toggleFav={(id) => toggleFav(id, getSiteById(id)?.nombre || '')} addReview={addReview} addToRoute={(site) => setNewRoutePoints(prev => (prev.find(p => p.id === site.id) ? prev : [...prev, site]))} goToPlaceInMap={goToPlaceInMap} onStartRoute={(r) => { const res = startRoute(r); if (!res) { askAuth('route'); } else { if (res === 'started') { setActivePanel('mapa'); } closeFull(); } }} onCompleteRoute={() => { }} routesInProgress={routesInProgress} routesCompleted={routesCompleted} sites={sites} onAuthRequired={(r) => askAuth(r)} onNavigateToAprende={() => setActivePanel('aprender')} />
               )}
               {fullView && fullView.type === 'challenge_lobby' && <ChallengeLobby challengeId={fullView.data.id} onClose={closeFull} isAuthenticated={isAuthenticated} onAccept={(_gameId, challengeId) => {
                 if (!isAuthenticated) { setAuthDialogOpen(true); return; }
@@ -1020,7 +1026,7 @@ export default function App() {
         </DialogContent>
       </Dialog>
 
-      {previewRoute && <RouteIntroModal route={previewRoute} sites={sites} badges={allInsignias} onStart={() => { confirmStartRoute(); setActivePanel('mapa'); }} onClose={() => setPreviewRoute(null)} onAuthRequired={() => setAuthDialogOpen(true)} />}
+      {previewRoute && <RouteIntroModal route={previewRoute} sites={sites} badges={allInsignias} onStart={() => { confirmStartRoute(); setActivePanel('mapa'); }} onClose={() => setPreviewRoute(null)} onAuthRequired={() => askAuth('route')} />}
       <OnboardingModal isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
       <AppTutorialModal />
       <LegalAcceptanceModal />

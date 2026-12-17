@@ -25,7 +25,7 @@ interface DictionaryDetailProps {
 const tagName = (tag: DictionaryTag | string): string => (typeof tag === 'string' ? tag : tag.name);
 
 /** Pide al App abrir el diálogo de inicio de sesión / registro. */
-const requestAccount = () => window.dispatchEvent(new CustomEvent('open-auth-dialog'));
+const requestAccount = () => window.dispatchEvent(new CustomEvent('open-auth-dialog', { detail: { reason: 'dictionary' } }));
 
 const Field = ({ label, value }: { label: string; value?: string | null }) =>
   value ? (
