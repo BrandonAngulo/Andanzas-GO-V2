@@ -6,6 +6,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { AppDataProvider } from './contexts/AppDataContext';
 import { UserDataProvider } from './contexts/UserDataContext';
 import { FeatureProvider } from './contexts/FeatureContext';
+import UpdatePrompt from './components/layout/UpdatePrompt';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -34,6 +35,7 @@ root.render(
           <AppDataProvider>
             <UserDataProvider>
               <App />
+              <UpdatePrompt />
             </UserDataProvider>
           </AppDataProvider>
         </FeatureProvider>

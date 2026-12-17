@@ -46,6 +46,9 @@ self.addEventListener('fetch', (event) => {
 
   const requestUrl = new URL(event.request.url);
 
+  // El aviso de «versión nueva» siempre consulta a la red (nunca una copia guardada).
+  if (requestUrl.pathname === '/version.json') return;
+
   // Determine origins to handle
   const isSelf = requestUrl.origin === self.location.origin;
   const isSupabase = requestUrl.hostname.includes('supabase.co');
