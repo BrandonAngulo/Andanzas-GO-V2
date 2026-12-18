@@ -215,20 +215,6 @@ export const gamificationService = {
         }, {});
     },
 
-    async getGlobalLeaderboard(limit: number = 10): Promise<any[]> {
-        const { data, error } = await supabase
-            .from('user_profiles')
-            .select('id, full_name, avatar_url, total_points')
-            .order('total_points', { ascending: false })
-            .limit(limit);
-
-        if (error) {
-            console.error('Error fetching leaderboard:', error);
-            return [];
-        }
-        return data;
-    },
-
     async getUserPassportStamps(userId: string): Promise<PassportStamp[]> {
         if (!userId) return [];
         const { data, error } = await supabase

@@ -11,8 +11,6 @@ export const challengesService = {
         .from('game_challenges')
         .select(`
           *,
-          challenger:user_profiles!game_challenges_challenger_id_fkey(full_name, avatar_url),
-          challenged:user_profiles!game_challenges_challenged_id_fkey(full_name, avatar_url),
           game:games(title, logo_url)
         `)
         .or(`challenger_id.eq.${userId},challenged_id.eq.${userId}`)

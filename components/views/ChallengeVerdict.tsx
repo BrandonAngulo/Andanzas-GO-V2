@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Hourglass, Map, Share2, Swords, TimerOff, Trophy, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { supabase } from '../../lib/supabaseClient';
 import { challengeService, type GameChallenge } from '../../services/challenge.service';
 import { Button } from '../ui/button';
 import { GameScreen } from '../layout/GameScreen';
@@ -11,8 +10,6 @@ import { useI18n } from '../../i18n';
 export const ChallengeVerdict: React.FC<{ challengeId: string; onClose: () => void }> = ({ challengeId, onClose }) => {
     const { t } = useI18n();
     const [challenge, setChallenge] = useState<GameChallenge | null>(null);
-    const [challengerUser, setChallengerUser] = useState<any>(null);
-    const [challengedUser, setChallengedUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -26,17 +23,7 @@ export const ChallengeVerdict: React.FC<{ challengeId: string; onClose: () => vo
         void (async () => {
             const current = await challengeService.getChallenge(challengeId);
             if (!alive) return;
-            if (current) {
-                setChallenge(current);
-                const [challenger, challenged] = await Promise.all([
-                    supabase.from('user_profiles').select('*').eq('id', current.challenger_id).maybeSingle(),
-                    current.challenged_id ? supabase.from('user_profiles').select('*').eq('id', current.challenged_id).maybeSingle() : Promise.resolve({ data: null } as any),
-                ]);
-                if (alive) {
-                    setChallengerUser(challenger.data);
-                    setChallengedUser(challenged.data);
-                }
-            }
+            if (current) setChallenge(current);
             if (alive) setLoading(false);
         })();
         return () => { alive = false; };
@@ -77,9 +64,9 @@ export const ChallengeVerdict: React.FC<{ challengeId: string; onClose: () => vo
             </div>
 
             <div className="relative grid grid-cols-2 items-stretch gap-3">
-                <PlayerSide t={t} label={t('verdict.challenger')} user={challengerUser} correct={challenge.challenger_correct} score={challenge.challenger_score} time={challenge.challenger_time_ms} total={questionCount} isWinner={winner === 'challenger'} forfeited={challenge.challenger_forfeited} />
+                <PlayerSide t={t} label={t('verdict.challenger')} user={null} correct={challenge.challenger_correct} score={challenge.challenger_score} time={challenge.challenger_time_ms} total={questionCount} isWinner={winner === 'challenger'} forfeited={challenge.challenger_forfeited} />
                 <span className="absolute left-1/2 top-1/2 z-10 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-card shadow-sm"><Swords className="h-4 w-4" aria-hidden="true" /></span>
-                <PlayerSide t={t} label={t('verdict.challenged')} user={challengedUser} correct={challenge.challenged_correct} score={challenge.challenged_score} time={challenge.challenged_time_ms} total={questionCount} isWinner={winner === 'challenged'} forfeited={challenge.challenged_forfeited} />
+                <PlayerSide t={t} label={t('verdict.challenged')} user={null} correct={challenge.challenged_correct} score={challenge.challenged_score} time={challenge.challenged_time_ms} total={questionCount} isWinner={winner === 'challenged'} forfeited={challenge.challenged_forfeited} />
             </div>
 
             <div className="flex flex-col gap-2">

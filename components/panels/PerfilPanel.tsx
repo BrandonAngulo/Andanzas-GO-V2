@@ -40,6 +40,7 @@ import { EmptyState } from '../ui/empty-state';
 import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useLiveEconomy } from '../../hooks/useLiveEconomy';
 import { DetailPane } from '../ui/detail-pane';
+import { TuRecorrido } from '../profile/TuRecorrido';
 
 // Hardcoded avatars for immediate rendering in UI
 const HARDCODED_AVATARS = [
@@ -1172,23 +1173,10 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     </p>
 
                     <TabsContent value="overview" className="space-y-6 mt-0">
-                        {/* Experiencias Vividas */}
-                        <div className="grid grid-cols-2 gap-3">
-                            <Card className="overflow-hidden bg-card border shadow-sm">
-                                <CardContent className="p-4 flex flex-col gap-2">
-                                    <Map className="h-5 w-5 text-primary" />
-                                    <span className="text-2xl font-bold">{routesCompletedCount}</span>
-                                    <span className="text-xs opacity-70">{t('prof.routesCompleted')}</span>
-                                </CardContent>
-                            </Card>
-                            <Card className="overflow-hidden bg-card border-none shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab('badges')}>
-                                <CardContent className="p-4 flex flex-col gap-2">
-                                    <Award className="h-5 w-5 text-gold" />
-                                    <span className="text-2xl font-bold">{insigniasCount}</span>
-                                    <span className="text-xs opacity-70">{t('prof.badgesEarned')}</span>
-                                </CardContent>
-                            </Card>
-                        </div>
+                        {/* Tu recorrido: crecimiento propio por verbo (sin compararte con nadie) */}
+                        {user?.id && (
+                            <TuRecorrido userId={user.id} reviewsCount={myReviews.length} favoritesCount={myFavorites.length} onNavigate={onNavigate} />
+                        )}
 
                         {/* Sellos: viven dentro del Cuaderno para mantener la coherencia del concepto */}
                         <div className="space-y-3">

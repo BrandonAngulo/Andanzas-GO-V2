@@ -4,9 +4,8 @@ import { Card, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Gamepad2, Clock, Trophy, PlayCircle, CalendarDays, Info, Timer, ChevronRight, ChevronLeft, Swords, Sparkles, MapPinned, Zap, Globe2, Languages } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { Tabs, TabsContent } from '../ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog';
-import { LeaderboardPanel } from './LeaderboardPanel';
 import { GuestPlayBanner } from '../shared/GuestPlay';
 import { useAuth } from '../../contexts/AuthContext';
 import GameInstructionsDialog from '../shared/GameInstructionsDialog';
@@ -125,18 +124,8 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
             {isGuest && onRequestAccount && <GuestPlayBanner onRequestAccount={onRequestAccount} />}
 
             <Tabs defaultValue="juegos" className="relative z-10 w-full">
-                <div className="mb-4 grid items-center gap-3 rounded-xl bg-card p-2.5 shadow-sm dark:border lg:grid-cols-[minmax(0,1fr)_auto]">
-                    <ScrollArea className="w-full">
-                        <TabsList className="inline-flex h-auto w-max items-center gap-1 rounded-xl bg-muted p-1">
-                            <TabsTrigger value="juegos" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Gamepad2 className="h-4 w-4" /> {t('play.tabGames')}
-                            </TabsTrigger>
-                            <TabsTrigger value="podio" className="flex-none gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Trophy className="h-4 w-4" /> {t('play.tabHallOfFame')}
-                            </TabsTrigger>
-                        </TabsList>
-                    </ScrollArea>
-                    <div className="shrink-0 self-end lg:self-auto">
+                <div className="mb-4 flex items-center justify-end gap-3 rounded-xl bg-card p-2.5 shadow-sm dark:border">
+                    <div className="min-w-0 flex-1">
                         <AndiGuia
                             title={t('play.guideTitle')}
                             message={t('play.guideMessage')}
@@ -302,11 +291,6 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                             </button>
                         </aside>
                     </div>
-                </TabsContent>
-                
-                <TabsContent value="podio">
-                    {isGuest && <p className="mb-3 rounded-xl border bg-card px-4 py-3 text-label text-muted-foreground">{t('play.hallGuestNote')}</p>}
-                    <LeaderboardPanel />
                 </TabsContent>
             </Tabs>
 
