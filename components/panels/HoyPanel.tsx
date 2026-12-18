@@ -137,6 +137,21 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   const es = language === 'es';
 
   const [view, setView] = useState<HoyView | null>(null);
+  // Con el detalle acoplado a la derecha (html[data-docked-pane]) el panel pierde ~650 px: dos columnas no caben.
+  // Se apila (solo la columna de contenido) salvo que la pantalla sea muy ancha, donde la izquierda se estrecha.
+  const [layoutMode, setLayoutMode] = useState<'full' | 'slim' | 'stacked'>('full');
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => {
+      const docked = root.dataset.dockedPane !== undefined;
+      setLayoutMode(!docked ? 'full' : window.innerWidth >= 1720 ? 'slim' : 'stacked');
+    };
+    update();
+    const mo = new MutationObserver(update);
+    mo.observe(root, { attributes: true, attributeFilter: ['data-docked-pane'] });
+    window.addEventListener('resize', update);
+    return () => { mo.disconnect(); window.removeEventListener('resize', update); };
+  }, []);
   const [mood, setMood] = useState<MoodId>(defaultMood);
   const [seed, setSeed] = useState(rnd);
   const [wordEntry, setWordEntry] = useState<DictionaryEntry | null>(null);
@@ -548,9 +563,14 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
   return (
     <div ref={scroller} className="h-full overflow-y-auto overflow-x-hidden bg-background">
-      <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-5 md:grid md:max-w-5xl md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-8 md:pt-8 lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-14">
+      <div className={cn(
+        "mx-auto w-full max-w-xl px-4 pb-10 pt-5",
+        layoutMode === 'full' && "md:grid md:max-w-5xl md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-8 md:pt-8 lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-14",
+        layoutMode === 'slim' && "md:grid md:max-w-6xl md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:items-start md:gap-8 md:px-6 md:pt-8",
+        layoutMode === 'stacked' && "md:max-w-3xl md:px-6 md:pt-8",
+      )}>
         {/* Opciones: en celular son la portada; en escritorio, la columna izquierda fija. */}
-        <div className={cn(view !== null && 'hidden md:block')}>{home}</div>
+        <div className={cn(view !== null && (layoutMode === 'stacked' ? 'hidden' : 'hidden md:block'))}>{home}</div>
 
         {view !== null && (
           <section className="min-w-0 md:pt-1" aria-live="polite">
