@@ -24,7 +24,7 @@ interface RouteIntroModalProps {
 }
 
 const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges, onStart, onClose, onAuthRequired }) => {
-    const { language } = useI18n();
+    const { t, language } = useI18n();
     const { isAuthenticated, user } = useAuth();
     const [isVisible, setIsVisible] = useState(false);
     useBackToClose(isVisible, () => handleClose());
@@ -67,9 +67,9 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
         setIsRegistering(false);
         if (result.success && result.status) {
             setRegistrationStatus(result.status);
-            toast.success(result.status === 'confirmed' ? 'Inscripción confirmada.' : 'Te agregamos a la lista de espera.');
+            toast.success(result.status === 'confirmed' ? t('routeIntro.inscripcionConfirmada302') : t('routeIntro.teAgregamosA4f6'));
         } else {
-            toast.error('Error al inscribirse a la ruta.');
+            toast.error(t('routeIntro.errorAlInscribirsecd4'));
         }
     };
 
@@ -79,9 +79,9 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
         setIsRegistering(false);
         if (cancelled) {
             setRegistrationStatus(null);
-            toast.success('Inscripción cancelada.');
+            toast.success(t('routeIntro.inscripcionCanceladac8b'));
         } else {
-            toast.error('No fue posible cancelar la inscripción.');
+            toast.error(t('routeIntro.noFuePosiblebb9'));
         }
     };
 

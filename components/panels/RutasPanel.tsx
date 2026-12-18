@@ -100,7 +100,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
 
     const handleToggleSaveRoute = async (routeId: string) => {
         if (!user) {
-            toast.error("Debés iniciar sesión para guardar rutas.");
+            toast.error(t('routes.debesIniciarSesion6f1'));
             return;
         }
         setSavingRoute(true);
@@ -108,18 +108,18 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
             const isSaved = savedRouteIds.includes(routeId);
             if (isSaved) {
                 const removed = await userService.unsaveRoute(user.id, routeId);
-                if (!removed) throw new Error('No se pudo eliminar la ruta guardada');
+                if (!removed) throw new Error(t('routes.noSePudodc0'));
                 setSavedRouteIds(prev => prev.filter(id => id !== routeId));
-                toast.success("Ruta eliminada de 'Por Andar'");
+                toast.success(t('routes.rutaEliminadaDe4c2'));
             } else {
                 const saved = await userService.saveRoute(user.id, routeId);
-                if (!saved) throw new Error('No se pudo guardar la ruta');
+                if (!saved) throw new Error(t('routes.noSePudo20c'));
                 setSavedRouteIds(prev => [...prev, routeId]);
-                toast.success("✅ Ruta guardada en 'Por Andar'");
+                toast.success(t('routes.rutaGuardadaEnaeb'));
             }
         } catch (error) {
             console.error(error);
-            toast.error("Error al guardar la ruta. Intentá de nuevo.");
+            toast.error(t('routes.errorAlGuardarc7b'));
         } finally {
             setSavingRoute(false);
         }
@@ -405,7 +405,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 {/* Search Section */}
                                 <div className="space-y-3">
                                     <label className="text-sm font-medium flex items-center gap-2">
-                                        <Search className="h-4 w-4" /> Buscar sitios para añadir
+                                        <Search className="h-4 w-4" /> {t('routes.buscarSitiosParaa8e')}
                                     </label>
                                     <div className="relative">
                                         <Input
@@ -506,7 +506,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                     </div>
                                     <div className="grid gap-2">
                                         <label className="text-sm font-medium flex items-center gap-2">
-                                            <span>Personalidad visual de la ruta</span>
+                                            <span>{t('routes.personalidadVisualDe0a4')}</span>
                                         </label>
                                         <div className="flex flex-wrap gap-2 p-3 bg-muted/30 rounded-xl border">
                                             {ROUTE_EMOJIS.map(emoji => (
@@ -581,7 +581,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 </div>
                                 <div className="grid gap-2 mt-2">
                                     <label className="text-sm font-medium flex items-center gap-2">
-                                        <span>Personalidad visual de la ruta</span>
+                                        <span>{t('routes.personalidadVisualDe0a4')}</span>
                                     </label>
                                     <div className="flex flex-wrap gap-2 p-3 bg-muted/30 rounded-xl border">
                                         {ROUTE_EMOJIS.map(emoji => (
@@ -603,14 +603,14 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 <div className="space-y-3">
                                     <h4 className="text-sm font-bold flex items-center gap-2">
                                         <Map className="h-4 w-4" />
-                                        Gestionar Puntos de la Ruta
+                                        {t('routes.gestionarPuntosDe932')}
                                     </h4>
                                     <div className="space-y-2">
                                         <label className="text-xs text-muted-foreground flex items-center gap-2">
-                                            <Search className="h-3 w-3" /> Añadir nuevos puntos
+                                            <Search className="h-3 w-3" /> {t('routes.anadirNuevosPuntosfca')}
                                         </label>
                                         <Input
-                                            placeholder="Buscar sitios..."
+                                            placeholder={t('routes.buscarSitios14a')}
                                             value={editSearchQuery}
                                             onChange={(e) => setEditSearchQuery(e.target.value)}
                                             className="h-9 text-sm"
@@ -660,7 +660,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                             ))}
                                         </div>
                                         {editedPoints.length === 0 && (
-                                            <p className="text-xs text-center text-muted-foreground italic py-2">Sin puntos seleccionados</p>
+                                            <p className="text-xs text-center text-muted-foreground italic py-2">{t('routes.sinPuntosSeleccionados499')}</p>
                                         )}
                                     </div>
                                 </div>

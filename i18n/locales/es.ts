@@ -1,8 +1,8 @@
 
 import esMore from './es.more';
+import { deepMerge } from './deepMerge';
 
-const es = {
-    ...esMore,
+const esBase = {
     // General
     loading: "Cargando...",
     close: "Cerrar",
@@ -464,6 +464,8 @@ const es = {
 
 
 };
+
+const es = deepMerge(esMore, esBase) as typeof esBase & typeof esMore;
 
 export type Translations = typeof es;
 

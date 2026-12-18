@@ -28,7 +28,7 @@ interface PaQueSepasPanelProps {
 }
 
 const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, isLoading, initialEntryId, onInitialConsumed, dictionaryVisible, onOpenDictionary, onRequestAuth }) => {
-    const { language } = useI18n();
+    const { t, language } = useI18n();
     const { isAuthenticated } = useAuth();
     const isLocked = (e: LearnEntry) => !isAuthenticated && !e.is_open_sample;
     const openCount = entries.filter(e => e.is_open_sample).length;
@@ -307,13 +307,13 @@ const PaQueSepasPanel: React.FC<PaQueSepasPanelProps> = ({ entries, onOpenSite, 
                             <Footprints className="h-12 w-12 animate-[bounce_2s_infinite_-1s] text-primary" aria-hidden="true" />
                             <Footprints className="mt-8 h-12 w-12 scale-x-[-1] animate-[bounce_2s_infinite] text-primary" aria-hidden="true" />
                         </div>
-                        <p className="animate-pulse text-heading text-foreground">Andando por las calles...</p>
-                        <p className="mt-1 text-label">Recopilando historias y saberes</p>
+                        <p className="animate-pulse text-heading text-foreground">{t('stories.andandoPorLasbe7')}</p>
+                        <p className="mt-1 text-label">{t('stories.recopilandoHistoriasY649')}</p>
                     </div>
                 ) : entries.length === 0 ? (
                     <div className="py-20 text-center text-muted-foreground">
                         <BookOpen className="mx-auto mb-4 h-12 w-12 opacity-30" aria-hidden="true" />
-                        <p>No hay historias disponibles aún para esta ciudad.</p>
+                        <p>{t('stories.noHayHistorias6db')}</p>
                     </div>
                 ) : null}
             </div>

@@ -2,7 +2,8 @@ import { ArrowUpRight, Unlock } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { vigenciaLabel } from '../../services/dictionary.service';
 import type { DictionaryEntry, DictionaryTag } from '../../types';
-
+
+import { useI18n } from '../../i18n';
 interface DictionaryCardProps {
   entry: DictionaryEntry;
   onOpen: (entry: DictionaryEntry) => void;
@@ -11,6 +12,7 @@ interface DictionaryCardProps {
 const tagName = (tag: DictionaryTag | string): string => typeof tag === 'string' ? tag : tag.name;
 
 export function DictionaryCard({ entry, onOpen }: DictionaryCardProps): JSX.Element {
+    const { t } = useI18n();
   const vigencia = vigenciaLabel(entry.temporal_status);
   const tags = (entry.tags ?? []) as (DictionaryTag | string)[];
 
@@ -36,7 +38,7 @@ export function DictionaryCard({ entry, onOpen }: DictionaryCardProps): JSX.Elem
         <div className="mt-auto flex flex-wrap items-center gap-1.5">
           {entry.is_open_sample && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-caption font-semibold text-primary">
-              <Unlock className="h-3 w-3" aria-hidden="true" /> Ficha abierta
+              <Unlock className="h-3 w-3" aria-hidden="true" /> {t('dict.fichaAbierta094')}
             </span>
           )}
           {vigencia && (

@@ -134,7 +134,7 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                             <LazyImage src={site.logoUrl} alt={getTranslated(site, 'nombre', language) as string} className="h-10 w-10 rounded-lg object-cover bg-white" />
                             <div className="flex-1 min-w-0">
                                 <p className="text-sm font-semibold truncate">{getTranslated(site, 'nombre', language)}</p>
-                                <p className="text-xs text-muted-foreground truncate">Ver detalles del sitio</p>
+                                <p className="text-xs text-muted-foreground truncate">{t('news.verDetallesDel250')}</p>
                             </div>
                             <ArrowRight className="h-4 w-4 text-muted-foreground mr-1" />
                         </button>
@@ -153,11 +153,11 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                     <div>
                         <h2 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
                             <Activity className="h-8 w-8 text-primary" />
-                            El Pulso de la Ciudad
+                            {t('news.elPulsoDe13a')}
                             <InfoHint size="sm" title={help.title} label={help.title} body={help.body} />
                         </h2>
                         <p className="text-muted-foreground max-w-2xl text-lg">
-                            Descubrí lo último en cultura, anuncios oficiales y lo que otros usuarios están viviendo ahora mismo en Cali.
+                            {t('news.descubriLoUltimo0cb')}
                         </p>
                     </div>
 
@@ -182,8 +182,8 @@ const NoticiasPanel: React.FC<NoticiasPanelProps> = ({ feed, onOpenSite, sites }
                 {filteredFeed.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground bg-card rounded-2xl border shadow-sm">
                         <Filter className="h-16 w-16 text-muted-foreground/30 mb-4" />
-                        <p className="font-semibold text-xl text-foreground mb-1">No hay publicaciones</p>
-                        <p className="text-sm">Intentá seleccionar otra categoría de filtro.</p>
+                        <p className="font-semibold text-xl text-foreground mb-1">{t('news.noHayPublicaciones036')}</p>
+                        <p className="text-sm">{t('news.intentaSeleccionarOtracb9')}</p>
                     </div>
                 ) : (
                     <div className="columns-1 gap-4 space-y-4 md:columns-2 lg:columns-3 2xl:columns-4">

@@ -1,8 +1,8 @@
 
 import enMore from './en.more';
+import { deepMerge } from './deepMerge';
 
-const en = {
-    ...enMore,
+const enBase = {
     // General
     loading: "Loading...",
     close: "Close",
@@ -464,5 +464,7 @@ const en = {
 
 
 };
+
+const en = deepMerge(enMore, enBase) as typeof enBase & typeof enMore;
 
 export default en;

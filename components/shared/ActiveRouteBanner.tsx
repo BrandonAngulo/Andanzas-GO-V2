@@ -586,7 +586,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
               {/* Tramo Narrativo / Walk Story */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                  Relato del Camino
+                  {t('activeRoute.relatoDelCaminoff6')}
                 </h3>
                 {challenge?.connection_story ? (
                   <div className="pl-4 border-l-4 border-primary">
@@ -596,7 +596,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground italic">
-                    Camina hacia el sitio y prepárate para explorar sus rincones más significativos.
+                    {t('activeRoute.caminaHaciaEl539')}
                   </p>
                 )}
               </div>
@@ -609,7 +609,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                 return (
                   <div className="space-y-2.5 pt-2 border-t border-border/40">
                     <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                      Consejos de Exploración
+                      {t('activeRoute.consejosDeExploracion390')}
                     </h4>
                     <div className="grid grid-cols-1 gap-2">
                       {stepRecs.map((rec) => (
@@ -644,10 +644,10 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                     </div>
                     <div>
                       <h4 className="font-extrabold text-green-700 dark:text-green-400">
-                        ¡Parada Conquistada!
+                        {t('activeRoute.paradaConquistadaeb3')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Has desbloqueado este hito de la ruta.
+                        {t('activeRoute.hasDesbloqueadoEstebe2')}
                       </p>
                     </div>
 
@@ -721,14 +721,14 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                                   setWrongAnswers([]);
                                 }}
                               >
-                                ¿Problemas con el GPS? Responder pregunta del lugar
+                                {t('activeRoute.problemasConEl376')}
                               </Button>
                             )}
                           </div>
                         ) : (
                           <div className="space-y-3 pt-2 border-t border-dashed">
                             <div className="bg-orange-500/10 border border-orange-500/20 p-2.5 rounded-lg text-xs text-orange-600 font-medium">
-                              <strong>Modo Manual:</strong> Respondé esta pregunta de observación para validar tu visita.
+                              <strong>{t('activeRoute.manualMode')}</strong> {t('activeRoute.manualHint')}
                             </div>
                             {challenge.manual_trivia_data && (
                               <div className="space-y-2">
@@ -770,7 +770,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
                                   className="w-full h-9 text-xs"
                                   onClick={() => setShowManualCheckin(false)}
                                 >
-                                  Volver a intentar con GPS
+                                  {t('activeRoute.volverAIntentar398')}
                                 </Button>
                               </div>
                             )}

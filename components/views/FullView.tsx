@@ -58,7 +58,7 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
     };
 
     const favAction = type === 'site' ? (
-        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" aria-label={isFav(data.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'} onClick={() => handleAuthAction(() => toggleFav(data.id), 'favorite')}>
+        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" aria-label={isFav(data.id) ? t('fullView.removeFav') : t('fullView.addFav')} onClick={() => handleAuthAction(() => toggleFav(data.id), 'favorite')}>
             <Heart className={cn("h-5 w-5", isFav(data.id) ? "fill-warm text-warm" : "text-muted-foreground")} aria-hidden="true" />
         </Button>
     ) : undefined;
@@ -219,7 +219,7 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 {(data.por_que_ir && data.por_que_ir.length > 0) && (
                     <div className="bg-muted/30 p-4 rounded-xl border">
-                        <h4 className="font-semibold text-primary flex items-center gap-2 mb-2"><Heart className="w-4 h-4" /> Por qué ir</h4>
+                        <h4 className="font-semibold text-primary flex items-center gap-2 mb-2"><Heart className="w-4 h-4" /> {t('fullView.whyGo')}</h4>
                         <ul className="space-y-1">
                             {(getTranslated(data, 'por_que_ir', language) as string[]).map((razon: string, i: number) => (
                                 <li key={i} className="text-sm flex items-start gap-2"><CheckCircle className="w-3.5 h-3.5 mt-0.5 text-green-500 shrink-0" /> <span>{razon}</span></li>
@@ -230,7 +230,7 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
                 
                 {data.que_hacer && (
                     <div className="bg-muted/30 p-4 rounded-xl border">
-                        <h4 className="font-semibold text-primary flex items-center gap-2 mb-2"><Activity className="w-4 h-4" /> Qué hacer allí</h4>
+                        <h4 className="font-semibold text-primary flex items-center gap-2 mb-2"><Activity className="w-4 h-4" /> {t('fullView.whatToDo')}</h4>
                         <p className="text-sm text-muted-foreground">{getTranslated(data, 'que_hacer', language)}</p>
                     </div>
                 )}
@@ -238,13 +238,13 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
                 {(data.mejor_momento || data.ideal_para || data.duracion_sugerida) && (
                     <div className="bg-muted/30 p-4 rounded-xl border sm:col-span-2 flex flex-wrap gap-4 text-sm justify-between">
                         {data.mejor_momento && (
-                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> <b>Cuándo ir:</b> <span className="text-muted-foreground">{getTranslated(data, 'mejor_momento', language)}</span></div>
+                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> <b>{t('fullView.whenToGo')}</b> <span className="text-muted-foreground">{getTranslated(data, 'mejor_momento', language)}</span></div>
                         )}
                         {data.duracion_sugerida && (
-                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> <b>Tiempo:</b> <span className="text-muted-foreground">{getTranslated(data, 'duracion_sugerida', language)}</span></div>
+                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> <b>{t('fullView.time')}</b> <span className="text-muted-foreground">{getTranslated(data, 'duracion_sugerida', language)}</span></div>
                         )}
                         {data.ideal_para && data.ideal_para.length > 0 && (
-                            <div className="flex items-center gap-2"><Users className="w-4 h-4 text-primary" /> <b>Ideal para:</b> <span className="text-muted-foreground">{(getTranslated(data, 'ideal_para', language) as string[]).join(', ')}</span></div>
+                            <div className="flex items-center gap-2"><Users className="w-4 h-4 text-primary" /> <b>{t('fullView.idealFor')}</b> <span className="text-muted-foreground">{(getTranslated(data, 'ideal_para', language) as string[]).join(', ')}</span></div>
                         )}
                     </div>
                 )}

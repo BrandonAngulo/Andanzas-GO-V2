@@ -758,6 +758,7 @@ const MapWrapper = (props: MapaGoogleProps) => {
 };
 
 export default function MapaGoogle(props: MapaGoogleProps) {
+    const { t } = useI18n();
     const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
     if (!API_KEY) {
@@ -765,9 +766,9 @@ export default function MapaGoogle(props: MapaGoogleProps) {
             <div className="flex h-full items-center justify-center bg-muted">
                 <div className="space-y-4 p-6 text-center">
                     <AlertTriangle className="mx-auto h-10 w-10 text-warning" aria-hidden="true" />
-                    <h3 className="text-heading">El mapa no está disponible por ahora</h3>
+                    <h3 className="text-heading">{t('map.elMapaNoa3c')}</h3>
                     <p className="mx-auto max-w-sm text-center text-label text-muted-foreground">
-                        Podés seguir descubriendo Cali en Descubrir y Rutas mientras lo restablecemos.
+                        {t('map.podesSeguirDescubriendob68')}
                     </p>
                     {import.meta.env.DEV && (
                         <p className="mx-auto max-w-sm text-center text-caption text-muted-foreground">

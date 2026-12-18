@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { translate } from '../../i18n';
 import { cn } from '../../lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -49,7 +50,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
         <Button
           variant="outline"
           size="icon"
-          aria-label="Desplazar a la izquierda"
+          aria-label={translate('carousel.left')}
           className="absolute left-1 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 rounded-full border-border/50 bg-background/80 shadow-md backdrop-blur-sm hover:bg-background md:flex"
           onClick={() => scroll('left')}
         >
@@ -86,7 +87,7 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({
         <Button
           variant="outline"
           size="icon"
-          aria-label="Desplazar a la derecha"
+          aria-label={translate('carousel.right')}
           className="absolute right-1 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 rounded-full border-border/50 bg-background/80 shadow-md backdrop-blur-sm hover:bg-background md:flex"
           onClick={() => scroll('right')}
         >

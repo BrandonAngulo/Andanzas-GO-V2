@@ -31,7 +31,7 @@ const TendenciasPanel: React.FC<TendenciasPanelProps> = ({ items, query, onOpenS
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto grid w-full max-w-[92rem] gap-4 p-3 md:grid-cols-2 md:p-5 xl:grid-cols-3">
-        {filteredItems.length === 0 && <p className="text-center text-muted-foreground p-4">No se encontraron resultados</p>}
+        {filteredItems.length === 0 && <p className="text-center text-muted-foreground p-4">{t('trends.noSeEncontraron3fc')}</p>}
         {filteredItems.map((s, idx) => (
           <Card key={s.id} className="group overflow-hidden border border-border bg-gradient-to-br from-card via-card/50 to-muted/20 dark:from-background dark:to-muted/5 hover:shadow-xl hover:border-primary/50 transition-all duration-300">
             <CardContent className="p-4 sm:p-6 flex items-center gap-4 sm:gap-6">
@@ -51,7 +51,7 @@ const TendenciasPanel: React.FC<TendenciasPanelProps> = ({ items, query, onOpenS
               <div className="flex flex-col items-end gap-1 ml-auto flex-shrink-0">
                 {(!s.rating_count || s.rating_count === 0) ? (
                   <div className="text-[10px] text-muted-foreground italic text-right max-w-[80px] leading-tight">
-                    Sin calificaciones aún
+                    {t('trends.sinCalificacionesAun451')}
                   </div>
                 ) : (
                   <div className="flex items-center gap-1 text-sm font-medium">

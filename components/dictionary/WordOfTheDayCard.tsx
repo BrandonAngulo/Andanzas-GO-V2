@@ -9,7 +9,8 @@ import { useUserData } from '../../contexts/UserDataContext';
 import type { DictionaryEntry } from '../../types';
 import { notifyUserProgressUpdated } from '../../lib/user-progress';
 import { cn } from '../../lib/utils';
-
+
+import { useI18n } from '../../i18n';
 interface WordOfTheDayCardProps {
   onOpen: (entry: DictionaryEntry) => void;
   /** Versión baja para pantallas que muestran varias cosas a la vez (Aprender). */
@@ -17,6 +18,7 @@ interface WordOfTheDayCardProps {
 }
 
 export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardProps): JSX.Element | null {
+    const { t } = useI18n();
   const { user } = useAuth();
   const { addNotification, registerEarnedBadge, markMatchingAsConsulted } = useUserData();
   const [entry, setEntry] = useState<DictionaryEntry | null>(null);
@@ -60,11 +62,11 @@ export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardPr
         if (result.ok && !result.alreadyClaimed) {
           setClaimedToday(true);
           setStreak(result.streak);
-          toast.success(`+${result.awardedPoints} puntos · Racha de ${result.streak} día${result.streak === 1 ? '' : 's'} 🔥`);
+          toast.success(t('dict.pointsStreak', { p: result.awardedPoints, s: result.streak, d: t(result.streak === 1 ? 'dict.dayWord1' : 'dict.dayWordN') }));
           if (result.badgeUnlocked) {
             registerEarnedBadge('badge-calenologo');
             addNotification({
-              titulo: '¡Nueva insignia!',
+              titulo: t('dict.nuevaInsigniabf8'),
               titulo_en: 'New badge!',
               descripcion: `Has desbloqueado: ${result.badgeName ?? 'Caleñólogo'}`,
               descripcion_en: `You unlocked: ${result.badgeName ?? 'Caleñólogo'}`,
@@ -76,7 +78,7 @@ export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardPr
               target_type: 'profile',
               target_id: 'badge-calenologo',
             });
-            toast.success(`¡Insignia desbloqueada: ${result.badgeName ?? 'Caleñólogo'}! 🏅`);
+            toast.success(t('dict.badgeToast', { name: result.badgeName ?? 'Caleñólogo' }));
           }
           markMatchingAsConsulted('word_of_day');
           notifyUserProgressUpdated('word_of_the_day');
@@ -101,11 +103,11 @@ export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardPr
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="type-overline inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/15 px-2.5 py-1 text-ink-foreground">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Palabra del día
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {t('dict.palabraDelDia63a')}
             </span>
             {streak > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warm/20 px-2.5 py-1 text-caption font-semibold text-warm">
-                <Flame className="h-3.5 w-3.5" aria-hidden="true" /> {streak} día{streak === 1 ? '' : 's'}
+                <Flame className="h-3.5 w-3.5" aria-hidden="true" /> {t(streak === 1 ? 'dict.dayOne' : 'dict.dayMany', { n: streak })}
               </span>
             )}
           </div>
@@ -120,12 +122,12 @@ export function WordOfTheDayCard({ onOpen, compact = false }: WordOfTheDayCardPr
         <Button onClick={() => void discover()} disabled={busy} variant="secondary" className={cn('shrink-0 rounded-full', compact ? 'h-10 px-4' : 'self-start')}>
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {!busy && !compact && <BookOpen className="mr-2 h-4 w-4" />}
-          {compact ? (claimedToday ? 'Explorar' : 'Descubrir') : (claimedToday ? 'Explorar la palabra' : 'Descubrir la palabra')}
+          {compact ? (claimedToday ? t('dict.explorar671') : t('dict.descubrirf95')) : (claimedToday ? t('dict.explorarLaPalabracbe') : t('dict.descubrirLaPalabrac94'))}
           <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
       {!user && !compact && (
-        <p className="relative mt-3 text-caption text-ink-foreground/75">La palabra es pública. Iniciá sesión para ganar puntos y mantener tu racha.</p>
+        <p className="relative mt-3 text-caption text-ink-foreground/75">{t('dict.laPalabraEs5b6')}</p>
       )}
     </div>
   );

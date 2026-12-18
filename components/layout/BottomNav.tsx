@@ -43,7 +43,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ activePanel, setActivePanel }) =>
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-header border-t border-border/70 bg-card/92 backdrop-blur-md px-2 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
-      aria-label="Navegación principal"
+      aria-label={t('nav.navegacionPrincipale18')}
     >
       <div className="mx-auto flex max-w-lg items-stretch gap-1">
         <IconTab icon={Home} label={t('bottomNav.today')} active={activePanel === 'hoy'} onClick={() => setActivePanel('hoy')} />

@@ -8,8 +8,10 @@ import { legalService, LegalDocument } from '../../services/legal.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle2, ExternalLink, FileCheck2, ShieldCheck } from 'lucide-react';
-
+
+import { useI18n } from '../../i18n';
 export function LegalAcceptanceModal() {
+    const { t } = useI18n();
     const { user } = useAuth();
     const [pendingDocs, setPendingDocs] = useState<LegalDocument[]>([]);
     const [isOpen, setIsOpen] = useState(false);
@@ -43,16 +45,16 @@ export function LegalAcceptanceModal() {
                     document.version
                 );
                 if (!success) {
-                    throw new Error(`No se pudo aceptar ${document.title}`);
+                    throw new Error(t('legal.acceptFail', { title: document.title }));
                 }
             }
 
-            toast.success(pendingDocs.length > 1 ? "Documentos aceptados" : "Documento aceptado");
+            toast.success(pendingDocs.length > 1 ? t('legal.documentosAceptadosdf6') : t('legal.documentoAceptadode8'));
             setViewingDoc(null);
             setIsOpen(false);
         } catch (e) {
             console.error(e);
-            toast.error("No pudimos registrar tu aceptación. Intenta de nuevo.");
+            toast.error(t('legal.noPudimosRegistrar321'));
         } finally {
             setIsAccepting(false);
         }
@@ -63,15 +65,15 @@ export function LegalAcceptanceModal() {
     const documentDescription = (document: LegalDocument) => {
         switch (document.document_type) {
             case 'terms_of_service':
-                return 'Condiciones para usar Andanzas GO y participar en sus experiencias.';
+                return t('legal.condicionesParaUsar6ae');
             case 'privacy_policy':
-                return 'Cómo usamos, protegemos y administramos tu información.';
+                return t('legal.comoUsamosProtegemosf1d');
             case 'community_guidelines':
-                return 'Acuerdos para convivir y participar de manera respetuosa.';
+                return t('legal.acuerdosParaConvivir603');
             case 'accessibility_statement':
-                return 'Compromisos y alcance de accesibilidad de la plataforma.';
+                return t('legal.compromisosYAlcance252');
             default:
-                return 'Información importante sobre el uso de Andanzas GO.';
+                return t('legal.informacionImportanteSobre699');
         }
     };
 
@@ -88,11 +90,11 @@ export function LegalAcceptanceModal() {
                                 className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                             >
                                 <ArrowLeft className="h-4 w-4" />
-                                Volver a la aceptación
+                                {t('legal.volverALa129')}
                             </button>
                             <DialogHeader className="mb-0">
                                 <DialogTitle className="text-2xl">{viewingDoc.title}</DialogTitle>
-                                <DialogDescription>Versión {viewingDoc.version}</DialogDescription>
+                                <DialogDescription>{t('legal.versionN', { v: viewingDoc.version })}</DialogDescription>
                             </DialogHeader>
                         </div>
                         <ScrollArea className="min-h-0 flex-1 px-5 py-5 sm:px-7">
@@ -112,9 +114,9 @@ export function LegalAcceptanceModal() {
                                     <ShieldCheck className="h-7 w-7 text-amber-200" />
                                 </div>
                                 <DialogHeader className="mb-0 text-left">
-                                    <DialogTitle className="text-2xl font-black text-white">Un último paso para continuar</DialogTitle>
+                                    <DialogTitle className="text-2xl font-black text-white">{t('legal.unUltimoPaso973')}</DialogTitle>
                                     <DialogDescription className="max-w-xl text-sm leading-relaxed text-emerald-50">
-                                        Reunimos en un solo lugar los documentos que requieren tu aceptación. Puedes abrir cada uno y leerlo con detalle antes de continuar.
+                                        {t('legal.reunimosEnUna56')}
                                     </DialogDescription>
                                 </DialogHeader>
                             </div>
@@ -143,7 +145,7 @@ export function LegalAcceptanceModal() {
                                             onClick={() => setViewingDoc(document)}
                                             className="shrink-0 rounded-xl"
                                         >
-                                            Leer documento
+                                            {t('legal.leerDocumento779')}
                                             <ExternalLink className="ml-2 h-3.5 w-3.5" />
                                         </Button>
                                     </div>
@@ -153,17 +155,17 @@ export function LegalAcceptanceModal() {
                             <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-950">
                                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                                 <p className="text-sm leading-relaxed">
-                                    Al aceptar confirmas que pudiste consultar los documentos anteriores y que estás de acuerdo con sus condiciones vigentes.
+                                    {t('legal.alAceptarConfirmas377')}
                                 </p>
                             </div>
                         </div>
 
                         <DialogFooter className="m-0 flex-col gap-3 border-t bg-muted/20 px-5 py-4 sm:flex-row sm:items-center sm:px-8">
                             <p className="mr-auto text-xs text-muted-foreground">
-                                Registrarás una sola acción para {pendingDocs.length === 1 ? 'este documento' : `${pendingDocs.length} documentos`}.
+                                {t('legal.oneAction', { what: pendingDocs.length === 1 ? t('legal.thisDoc') : t('legal.docsN', { n: pendingDocs.length }) })}
                             </p>
                             <Button onClick={handleAccept} disabled={isAccepting} className="w-full rounded-xl sm:w-auto">
-                                {isAccepting ? "Guardando..." : "Aceptar y continuar"}
+                                {isAccepting ? t('legal.guardando333') : t('legal.aceptarYContinuarf7c')}
                             </Button>
                         </DialogFooter>
                     </>

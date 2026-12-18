@@ -88,13 +88,13 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
 
                     <div className="flex flex-col gap-3 mt-4">
                         <Input 
-                            placeholder="Correo electrónico" 
+                            placeholder={t('authDlg.correoElectronicof04')} 
                             type="email" 
                             value={email} 
                             onChange={(e) => setEmail(e.target.value)} 
                         />
                         <Input 
-                            placeholder="Contraseña" 
+                            placeholder={t('authDlg.contrasena6e7')} 
                             type="password" 
                             value={password} 
                             onChange={(e) => setPassword(e.target.value)} 
@@ -185,7 +185,7 @@ const AuthRequiredDialog: React.FC<AuthRequiredDialogProps> = ({
                             }}
                             className="w-full h-8 text-sm text-primary hover:text-primary/80"
                         >
-                            {isSignUp ? '¿Ya tenés cuenta? Iniciá Sesión' : '¿No tenés cuenta? Registrate'}
+                            {isSignUp ? (language === 'es' ? '¿Ya tenés cuenta? Iniciá Sesión' : 'Already have an account? Log in') : (language === 'es' ? '¿No tenés cuenta? Registrate' : 'No account? Sign up')}
                         </Button>
                         <Button
                             variant="ghost"

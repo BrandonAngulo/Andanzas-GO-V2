@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { translate } from '../i18n';
 import type { AppFeature, DictionaryAdminEntry, DictionaryAdminSort, DictionaryEntry, DictionaryEntryInput, DictionaryFacets, DictionaryRegion, DictionaryRegionFacet, DictionarySearchParams, DictionarySource, DictionaryTag, DictionaryTagOption } from '../types';
 
 export const DICTIONARY_FEATURE_KEY = 'dictionary_caleno';
@@ -9,8 +10,8 @@ export const DICTIONARY_FEATURE_KEY = 'dictionary_caleno';
  */
 export const vigenciaLabel = (status?: string | null): string | null => {
   switch (status) {
-    case 'historica': return 'En desuso';
-    case 'juvenil': return 'Uso juvenil';
+    case 'historica': return translate('dict.oldUse');
+    case 'juvenil': return translate('dict.youthUse');
     default: return null;
   }
 };
@@ -120,8 +121,8 @@ export const DICTIONARY_LICENSE =
 
 /** Cita sugerida de una palabra. */
 export const dictionaryCitation = (term: string, date: Date = new Date()): string => {
-  const consulted = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(date);
-  return `Andanzas Centro Cultural. «${term}». Diccionario de jergas y culturas, Andanzas GO. Consultado el ${consulted}.`;
+  const consulted = new Intl.DateTimeFormat(translate('locale.numbers'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(date);
+  return translate('dict.citation', { term, date: consulted });
 };
 
 export const dictionaryService = {

@@ -16,7 +16,8 @@ import {
 } from '../../services/dictionary.service';
 import { useAuth } from '../../contexts/AuthContext';
 import type { DictionaryEntry, DictionarySource, DictionaryTag } from '../../types';
-
+
+import { useI18n } from '../../i18n';
 interface DictionaryDetailProps {
   entry: DictionaryEntry | null;
   onClose: () => void;
@@ -36,6 +37,7 @@ const Field = ({ label, value }: { label: string; value?: string | null }) =>
   ) : null;
 
 export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX.Element {
+    const { t } = useI18n();
   const { isAuthenticated } = useAuth();
   const [full, setFull] = useState<DictionaryEntry | null>(null);
   const [loadingFull, setLoadingFull] = useState(false);
@@ -57,9 +59,9 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
       .then((value) => { if (active) setFull(value); })
       .catch((error) => {
         if (!active) return;
-        if (isDictionaryRateLimit(error)) setFullError('Has consultado muchas fichas en poco tiempo. Volvé a intentarlo en un rato.');
-        else if (isRegistrationRequired(error)) setFullError('Iniciá sesión para ver la ficha completa.');
-        else setFullError('No pudimos cargar la ficha completa. Intentalo de nuevo.');
+        if (isDictionaryRateLimit(error)) setFullError(t('dict.hasConsultadoMuchas636'));
+        else if (isRegistrationRequired(error)) setFullError(t('dict.iniciaSesionParaaca'));
+        else setFullError(t('dict.noPudimosCargar868'));
       })
       .finally(() => { if (active) setLoadingFull(false); });
     return () => { active = false; };
@@ -74,18 +76,18 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
       await navigator.clipboard.writeText(dictionaryCitation(shown.term));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-      toast.success('Cita copiada');
+      toast.success(t('dict.citaCopiadac6c'));
     } catch {
-      toast.error('No pudimos copiar la cita.');
+      toast.error(t('dict.noPudimosCopiar3f1'));
     }
   };
 
   return (
-    <DetailPane open={!!entry} onClose={onClose} title="Diccionario">
+    <DetailPane open={!!entry} onClose={onClose} title={t('dict.diccionarioadd')}>
         {shown && (
           <>
             <div className="space-y-2 px-6 pt-6">
-              <p className="type-overline text-muted-foreground">{regionBreadcrumb(shown.regions) || 'Diccionario de jergas y culturas'}</p>
+              <p className="type-overline text-muted-foreground">{regionBreadcrumb(shown.regions) || t('dict.diccionarioDeJergas186')}</p>
               <h3 className="font-serif text-display">{shown.term}</h3>
               <div className="flex flex-wrap gap-2 pt-1">
                 {shown.word_class && <Badge variant="secondary">{shown.word_class}</Badge>}
@@ -94,7 +96,7 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
                 )}
                 {entry?.is_open_sample && !isAuthenticated && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-caption font-semibold text-primary">
-                    <Unlock className="h-3 w-3" aria-hidden="true" /> Ficha abierta
+                    <Unlock className="h-3 w-3" aria-hidden="true" /> {t('dict.fichaAbierta094')}
                   </span>
                 )}
                 {shown.tags?.map((tag) => (
@@ -113,13 +115,13 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
                       <Lock className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-label font-semibold">La ficha completa es para cuentas registradas</h3>
+                      <h3 className="text-label font-semibold">{t('dict.laFichaCompleta28c')}</h3>
                       <p className="mt-1 text-caption text-muted-foreground">
-                        Con tu cuenta ves la definición completa, ejemplos de uso, etimología, variantes, audio y las fuentes de cada palabra.
-                        Algunas fichas, marcadas como «Ficha abierta», se leen completas sin cuenta.
+                        {t('dict.conTuCuentaa32')}
+                        {t('dict.algunasFichasMarcadasbb1')}
                       </p>
                       <Button size="sm" className="mt-3" onClick={requestAccount}>
-                        Crear cuenta o iniciar sesión
+                        {t('dict.crearCuentaO6d8')}
                       </Button>
                     </div>
                   </div>
@@ -128,33 +130,33 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
 
               {canReadFull && loadingFull && (
                 <div className="flex items-center gap-2 text-label text-muted-foreground" role="status">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Cargando la ficha completa…
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t('dict.cargandoLaFicha8ae')}
                 </div>
               )}
               {canReadFull && fullError &&<p role="alert" className="text-label text-destructive">{fullError}</p>}
 
               {full && (
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Definición completa" value={full.full_definition} />
-                  <Field label="Ejemplo de uso" value={full.usage_example} />
-                  <Field label="Contexto de uso" value={full.usage_context} />
-                  <Field label="Alcance geográfico" value={joinScope(full.geographic_scope)} />
-                  <Field label="Registro social" value={joinScope(full.social_register)} />
-                  <Field label="Etimología" value={full.etymology} />
-                  <Field label="Notas" value={full.notes} />
-                  {!!full.variants?.length && <Field label="Variantes" value={full.variants.join(', ')} />}
+                  <Field label={t('dict.definicionCompletaef3')} value={full.full_definition} />
+                  <Field label={t('dict.ejemploDeUso01d')} value={full.usage_example} />
+                  <Field label={t('dict.contextoDeUso108')} value={full.usage_context} />
+                  <Field label={t('dict.alcanceGeografico305')} value={joinScope(full.geographic_scope)} />
+                  <Field label={t('dict.registroSocial49a')} value={joinScope(full.social_register)} />
+                  <Field label={t('dict.etimologiad4c')} value={full.etymology} />
+                  <Field label={t('dict.notas265')} value={full.notes} />
+                  {!!full.variants?.length && <Field label={t('dict.variantes82b')} value={full.variants.join(', ')} />}
                   {full.audio_url && (
                     <section className="rounded-2xl border bg-muted/40 p-4 md:col-span-2">
-                      <h3 className="type-overline mb-2 flex items-center gap-1.5 text-primary"><Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> Cómo suena</h3>
+                      <h3 className="type-overline mb-2 flex items-center gap-1.5 text-primary"><Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('dict.comoSuenadb4')}</h3>
                       <audio controls preload="none" src={full.audio_url} className="w-full" />
                     </section>
                   )}
                   {!!sources.length && (
                     <section className="rounded-2xl border bg-accent p-4 md:col-span-2">
-                      <h3 className="type-overline mb-2 text-primary">Fuentes</h3>
+                      <h3 className="type-overline mb-2 text-primary">{t('dict.fuentes0e8')}</h3>
                       <ul className="list-disc space-y-1 pl-5 text-body">
                         {sources.map((source, index) => {
-                          const label = source.title || source.author_or_organization || 'Fuente documental';
+                          const label = source.title || source.author_or_organization || t('dict.fuenteDocumental304');
                           return (
                             <li key={source.id ?? `${label}-${index}`}>
                               {source.url ? (
@@ -172,14 +174,14 @@ export function DictionaryDetail({ entry, onClose }: DictionaryDetailProps): JSX
               <footer className="space-y-2 border-t pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-caption text-muted-foreground">
-                    <span className="font-semibold text-foreground">Cómo citar:</span> {dictionaryCitation(shown.term)}
+                    <span className="font-semibold text-foreground">{t('dict.comoCitarb08')}</span> {dictionaryCitation(shown.term)}
                   </p>
                   <Button size="sm" variant="secondary" onClick={copyCitation} className="shrink-0">
                     {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                    {copied ? 'Copiada' : 'Copiar cita'}
+                    {copied ? t('dict.copiadad0b') : t('dict.copiarCita3f9')}
                   </Button>
                 </div>
-                <p className="text-caption text-muted-foreground">{DICTIONARY_LICENSE}</p>
+                <p className="text-caption text-muted-foreground">{t('dict.license')}</p>
               </footer>
             </div>
           </>

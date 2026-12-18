@@ -21,7 +21,7 @@ export function BadgeDetailDialog({
   obtenida,
   progress,
 }: BadgeDetailDialogProps): JSX.Element | null {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
 
   if (!insignia) return null;
 
@@ -48,7 +48,7 @@ export function BadgeDetailDialog({
                 : 'inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-caption font-semibold text-muted-foreground'
               }>
                 {obtenida ? <CheckCircle2 className="h-3.5 w-3.5" /> : <LockKeyhole className="h-3.5 w-3.5" />}
-                {obtenida ? 'Conseguida' : 'Por descubrir'}
+                {obtenida ? t('badge.conseguidaed3') : t('badge.porDescubrir663')}
               </span>
               {tierLabel && (
                 <span className="text-caption font-semibold text-muted-foreground">
@@ -68,7 +68,7 @@ export function BadgeDetailDialog({
             <div className="rounded-xl bg-muted p-4">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                {obtenida ? 'Cómo la conseguiste' : 'Cómo conseguirla'}
+                {obtenida ? t('badge.comoLaConseguiste889') : t('badge.comoConseguirlab9d')}
               </p>
               <p className="mt-1.5 text-sm font-semibold leading-snug">{visual.ruleLabel}</p>
             </div>
@@ -76,7 +76,7 @@ export function BadgeDetailDialog({
             {threshold !== undefined && (
               <div className="min-w-[10rem] rounded-xl bg-muted p-4">
                 <div className="mb-2 flex items-center justify-between text-xs font-bold">
-                  <span className="text-muted-foreground">Tu progreso</span>
+                  <span className="text-muted-foreground">{t('badge.tuProgresod13')}</span>
                   <span>{progressValue} / {threshold}</span>
                 </div>
                 <div

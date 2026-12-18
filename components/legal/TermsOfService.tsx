@@ -3,8 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { ArrowLeft, FileText } from "lucide-react";
 import { LegalDocumentViewer } from "./LegalDocumentViewer";
-
+
+import { useI18n } from '../../i18n';
 export default function TermsOfService() {
+    const { t } = useI18n();
     const goBack = () => {
         window.history.pushState({}, '', '/');
         window.location.reload();
@@ -15,7 +17,7 @@ export default function TermsOfService() {
             <div className="max-w-4xl mx-auto space-y-6">
                 <Button variant="ghost" onClick={goBack} className="mb-4">
                     <ArrowLeft className="h-4 w-4 mr-2" />
-                    Volver a la aplicación
+                    {t('legal.volverALaa8f')}
                 </Button>
 
                 <Card>
@@ -24,7 +26,7 @@ export default function TermsOfService() {
                             <div className="p-2 bg-primary/10 rounded-lg">
                                 <FileText className="h-6 w-6 text-primary" />
                             </div>
-                            <CardTitle className="text-2xl">Términos de Servicio</CardTitle>
+                            <CardTitle className="text-2xl">{t('legal.terminosDeServicio5a6')}</CardTitle>
                         </div>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -32,7 +34,7 @@ export default function TermsOfService() {
                             documentType="terms_of_service" 
                             fallbackContent={
                                 <div className="p-6 text-center text-muted-foreground">
-                                    No se pudieron cargar los términos de servicio. Por favor, intenta de nuevo más tarde.
+                                    {t('legal.noSePudieron4ba')}
                                 </div>
                             }
                         />

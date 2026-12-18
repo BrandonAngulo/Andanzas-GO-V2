@@ -64,11 +64,11 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ site, isOpen, onClose, onSubm
                             <StarRating value={rating} onChange={setRating} size="lg" />
                         </div>
                         <span className="text-xs text-muted-foreground font-medium">
-                            {rating === 0 ? "Seleccioná una calificación" :
-                                rating === 5 ? "¡Excelente! 🤩" :
-                                    rating >= 4 ? "Muy bueno 😄" :
-                                        rating >= 3 ? "Estuvo bien 🙂" :
-                                            "Puede mejorar 😐"}
+                            {rating === 0 ? t('review.seleccionaUnaCalificacion8f0') :
+                                rating === 5 ? t('review.excelentea2c') :
+                                    rating >= 4 ? t('review.muyBuenoc74') :
+                                        rating >= 3 ? t('review.estuvoBiend8c') :
+                                            t('review.puedeMejorarf0c')}
                         </span>
                     </div>
 

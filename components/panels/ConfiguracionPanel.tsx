@@ -33,7 +33,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
 
     const handleDeleteAccount = async () => {
         if (!user || (!user.email && !user.user_metadata.email)) {
-            setDeleteError("No se pudo identificar el usuario.");
+            setDeleteError(t('config.noSePudobcf'));
             return;
         }
         setIsDeleting(true);
@@ -46,7 +46,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                 email: email,
                 password: deletePassword
             });
-            if (authError) throw new Error("Contraseña incorrecta. Inténtalo de nuevo.");
+            if (authError) throw new Error(t('config.contrasenaIncorrectaIntentalo05d'));
 
             // 2. Delete Profile Data (Soft delete or depend on RLS)
             // Note: Client cannot delete Auth User directly without Admin API. 
@@ -59,7 +59,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
             window.location.reload();
         } catch (err: any) {
             console.error(err);
-            setDeleteError(err.message || "Error al eliminar la cuenta.");
+            setDeleteError(err.message || t('config.errorAlEliminarb24'));
         } finally {
             setIsDeleting(false);
         }
@@ -146,7 +146,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-col gap-2">
-                            <p className="text-xs text-muted-foreground mb-2">Si tenés problemas con la aplicación, borrar la caché local puede ayudar. Esto no eliminará tu cuenta.</p>
+                            <p className="text-xs text-muted-foreground mb-2">{t('config.siTenesProblemas033')}</p>
                             <Button variant="outline" size="sm" onClick={handleClearCache} className="w-full sm:w-auto">
                                 <Database className="h-4 w-4 mr-2" /> {t('config.clearCache')}
                             </Button>
@@ -184,21 +184,21 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     <Card className="border-destructive/20 bg-destructive/5">
                         <CardHeader>
                             <CardTitle className="text-base flex items-center gap-2 text-destructive">
-                                <AlertTriangle className="h-4 w-4" /> Eliminar Cuenta
+                                <AlertTriangle className="h-4 w-4" /> {t('config.eliminarCuenta85e')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                                 <div className="text-sm text-muted-foreground">
-                                    <p className="font-medium text-foreground">Eliminar cuenta permanentemente</p>
-                                    <p>Esta acción no se puede deshacer. Perderás todo tu progreso.</p>
+                                    <p className="font-medium text-foreground">{t('config.eliminarCuentaPermanentementeeb0')}</p>
+                                    <p>{t('config.estaAccionNo3da')}</p>
                                 </div>
                                 <Button
                                     variant="destructive"
                                     size="sm"
                                     onClick={() => setShowDeleteModal(true)}
                                 >
-                                    <Trash2 className="h-4 w-4 mr-2" /> Eliminar Cuenta
+                                    <Trash2 className="h-4 w-4 mr-2" /> {t('config.eliminarCuenta85e')}
                                 </Button>
                             </div>
                         </CardContent>
@@ -211,21 +211,21 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                 <DialogContent className="sm:max-w-md border-destructive/20">
                     <DialogHeader>
                         <DialogTitle className="text-destructive flex items-center gap-2">
-                            <AlertTriangle className="h-5 w-5" /> Eliminar Cuenta
+                            <AlertTriangle className="h-5 w-5" /> {t('config.eliminarCuenta85e')}
                         </DialogTitle>
                         <DialogDescription>
-                            Para continuar, por favor ingresá tu contraseña. Esta acción eliminará permanentemente tu perfil, insignias y progreso.
+                            {t('config.paraContinuarPorfb9')}
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-4 py-2">
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Contraseña</label>
+                            <label className="text-sm font-medium">{t('config.contrasena6e7')}</label>
                             <Input
                                 type="password"
                                 value={deletePassword}
                                 onChange={(e) => setDeletePassword(e.target.value)}
-                                placeholder="Confirmá tu contraseña"
+                                placeholder={t('config.confirmaTuContrasena7ac')}
                             />
                         </div>
 
@@ -238,14 +238,14 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                     </div>
 
                     <DialogFooter className="gap-2 sm:gap-0">
-                        <Button variant="ghost" onClick={() => setShowDeleteModal(false)}>Cancelar</Button>
+                        <Button variant="ghost" onClick={() => setShowDeleteModal(false)}>{t('config.cancelar847')}</Button>
                         <Button
                             variant="destructive"
                             onClick={handleDeleteAccount}
                             disabled={!deletePassword || isDeleting}
                         >
                             {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Confirmar Eliminación
+                            {t('config.confirmarEliminacion27b')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -17,7 +17,7 @@ export function BadgeCard({
   compact = false,
   onSelect,
 }: BadgeCardProps): JSX.Element {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const visual = getBadgeVisual(insignia);
   const tierLabel = getBadgeTierLabel(insignia.tier);
   const name = getTranslated(insignia, 'nombre', language);
@@ -28,7 +28,7 @@ export function BadgeCard({
         <AchievementEmblem insignia={insignia} obtained={obtenida} size={64} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{obtenida ? 'Conseguida' : visual.ruleLabel}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{obtenida ? t('badge.conseguidaed3') : visual.ruleLabel}</p>
         </div>
       </div>
     );
@@ -44,7 +44,7 @@ export function BadgeCard({
         !obtenida && 'opacity-90',
       )}
     >
-      <span className="sr-only">{obtenida ? 'Conseguida' : 'Por descubrir'}</span>
+      <span className="sr-only">{obtenida ? t('badge.conseguidaed3') : t('badge.porDescubrir663')}</span>
       <AchievementEmblem insignia={insignia} obtained={obtenida} size={96} className="mb-3" />
       <h3 className="line-clamp-2 text-balance font-heading text-[0.9375rem] font-semibold leading-tight text-foreground">{name}</h3>
       <p className="mt-1 text-caption text-muted-foreground">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { translate } from '../../i18n';
 import { HelpCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Dialog, DialogContent, DialogHeading, DialogTrigger } from '../ui/dialog';
@@ -68,7 +69,7 @@ export const InfoHint: React.FC<InfoHintProps> = ({
     title,
     body,
     children,
-    label = 'Más información',
+    label = translate('infoHint.more'),
     icon,
     className,
     contentClassName,

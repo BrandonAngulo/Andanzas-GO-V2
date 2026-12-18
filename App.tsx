@@ -486,7 +486,7 @@ export default function App() {
         const play = await challengeService.createDuel(e.detail.gameId);
         setDuelPlay({ play, role: 'challenger' });
       } catch (err: any) {
-        toast.error(String(err?.message || '').includes('NO_QUESTIONS') ? 'Este juego no tiene preguntas para un duelo.' : 'No se pudo crear el duelo.');
+        toast.error(String(err?.message || '').includes('NO_QUESTIONS') ? t('app.esteJuegoNo7d0') : t('app.noSePudo060'));
       } finally {
         duelStartingRef.current = false;
         setDuelLoading(false);
@@ -529,7 +529,7 @@ export default function App() {
       setAuthDialogOpen(true);
       return;
     }
-    toast.info("La función de IA estará disponible próximamente.");
+    toast.info(t('app.laFuncionDe9fc'));
   };
 
   const avatarUrl = userProfile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
@@ -635,7 +635,7 @@ export default function App() {
   };
 
   const generateAiRecommendations = () => {
-    toast.info("La función de IA estará disponible próximamente.");
+    toast.info(t('app.laFuncionDe9fc'));
   };
 
   return (
@@ -702,7 +702,7 @@ export default function App() {
                     <div className="p-1 space-y-0.5">
                       {(() => {
                         const siteMatches = sites.filter(s => s.nombre.toLowerCase().includes(query.toLowerCase()));
-                        if (siteMatches.length === 0) return <div className="px-4 py-8 text-center text-sm text-muted-foreground">No matches</div>;
+                        if (siteMatches.length === 0) return <div className="px-4 py-8 text-center text-sm text-muted-foreground">{t('app.noMatches3b4')}</div>;
                         return siteMatches.map(s => (
                           <button key={s.id} className="w-full text-left px-3 py-2 text-sm hover:bg-accent rounded-lg flex items-center gap-2"
                             onClick={() => { pushHash({ type: 'site', id: s.id }); setQuery(''); }}>
@@ -820,7 +820,7 @@ export default function App() {
             )}>
               <CardTitle className="flex min-w-0 items-center gap-1.5 text-heading md:gap-2">
                 {!['mapa', 'rutas', 'hoy', 'perfil', ...DISCOVER_PANELS].includes(activePanel) && (
-                  <Button type="button" size="icon" variant="ghost" className="-ml-2 shrink-0 rounded-full" aria-label="Volver al panel anterior" title="Volver" onClick={() => window.history.back()}>
+                  <Button type="button" size="icon" variant="ghost" className="-ml-2 shrink-0 rounded-full" aria-label={t('app.volverAlPanelabe')} title="Volver" onClick={() => window.history.back()}>
                     <ArrowLeft className="h-5 w-5" />
                   </Button>
                 )}
@@ -914,11 +914,11 @@ export default function App() {
                   .catch((err: any) => {
                     const m = String(err?.message || '');
                     toast.error(
-                      m.includes('NOT_READY') ? 'El retador aún no ha terminado su partida.' :
-                      m.includes('EXPIRED') ? 'Este reto ya venció.' :
-                      m.includes('ALREADY_TAKEN') ? 'Otra persona ya está jugando este reto.' :
-                      m.includes('IS_CHALLENGER') ? 'No podés jugar tu propio reto.' :
-                      'No se pudo abrir el reto.'
+                      m.includes('NOT_READY') ? t('app.elRetadorAun4e4') :
+                      m.includes('EXPIRED') ? t('app.esteRetoYadf4') :
+                      m.includes('ALREADY_TAKEN') ? t('app.otraPersonaYa2a3') :
+                      m.includes('IS_CHALLENGER') ? t('app.noPodesJugar8e0') :
+                      t('app.noSePudod98')
                     );
                   })
                   .finally(() => { duelStartingRef.current = false; setDuelLoading(false); });
@@ -970,9 +970,9 @@ export default function App() {
         <div role="status" className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card p-3 text-label shadow-lg md:bottom-4 md:left-auto md:right-4 md:mx-0">
           <Shield className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span className="flex-1">
-            Cuidamos tus datos. <a href="/privacy" className="font-medium text-primary underline underline-offset-2">Más información</a>
+            {t('app.cuidamosTusDatos776')} <a href="/privacy" className="font-medium text-primary underline underline-offset-2">{t('app.masInformacionaf8')}</a>
           </span>
-          <Button size="sm" variant="secondary" onClick={dismissPrivacyNote}>Entendido</Button>
+          <Button size="sm" variant="secondary" onClick={dismissPrivacyNote}>{t('app.entendido3f3')}</Button>
         </div>
       )}
 
@@ -1006,10 +1006,10 @@ export default function App() {
 
       <Dialog open={showCancelConfirmation} onOpenChange={setShowCancelConfirmation}>
         <DialogContent>
-          <DialogHeader><DialogTitle>¿Cancelar Misión?</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('app.cancelarMisione2b')}</DialogTitle></DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCancelConfirmation(false)}>Continuar</Button>
-            <Button variant="destructive" onClick={() => { abandonActiveRoute(); setShowCancelConfirmation(false); setActivePanel("rutas"); }}>Sí, salir</Button>
+            <Button variant="outline" onClick={() => setShowCancelConfirmation(false)}>{t('app.continuar64b')}</Button>
+            <Button variant="destructive" onClick={() => { abandonActiveRoute(); setShowCancelConfirmation(false); setActivePanel("rutas"); }}>{t('app.siSalirf2b')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

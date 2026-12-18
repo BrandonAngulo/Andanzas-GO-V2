@@ -47,7 +47,7 @@ const SideRail: React.FC<SideRailProps> = ({ activePanel, setActivePanel, profil
 
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t('nav.navegacionPrincipale18')}
       className="hidden w-[5.25rem] shrink-0 flex-col items-center gap-1 self-stretch border-r bg-card px-2 py-3 md:flex"
     >
       <button

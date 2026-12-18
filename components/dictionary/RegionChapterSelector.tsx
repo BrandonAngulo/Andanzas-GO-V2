@@ -1,6 +1,7 @@
 import { Button } from '../ui/button';
 import type { DictionaryRegionFacet } from '../../types';
 
+import { useI18n } from '../../i18n';
 interface RegionChapterSelectorProps {
   regions: DictionaryRegionFacet[];
   value: string;
@@ -30,6 +31,7 @@ const chapterOf = (
  * capítulo tiene un único departamento saltamos directo a sus ciudades.
  */
 export function RegionChapterSelector({ regions, value, onChange }: RegionChapterSelectorProps): JSX.Element | null {
+    const { t } = useI18n();
   const countries = regions.filter((region) => region.level === 'country');
   if (!countries.length) return null;
 
@@ -51,11 +53,11 @@ export function RegionChapterSelector({ regions, value, onChange }: RegionChapte
     <div className="space-y-3">
       <div>
         <div className="mb-2 flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold">Capítulo</h2>
-          <span className="text-xs text-muted-foreground">explorá por territorio</span>
+          <h2 className="text-sm font-semibold">{t('dict.capitulo782')}</h2>
+          <span className="text-xs text-muted-foreground">{t('dict.exploraPorTerritorio6ce')}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" variant={!value ? 'default' : 'outline'} onClick={() => onChange('')}>Todos</Button>
+          <Button size="sm" variant={!value ? 'default' : 'outline'} onClick={() => onChange('')}>{t('dict.todos326')}</Button>
           {countries.map((country) => (
             <Button
               key={country.slug}
@@ -73,7 +75,7 @@ export function RegionChapterSelector({ regions, value, onChange }: RegionChapte
       {activeChapter && areas.length > 0 && (
         <div className="rounded-xl bg-muted/40 p-3">
           <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
-            Dentro de {activeChapter.name}
+            {t('dict.within', { name: activeChapter.name })}
           </h3>
           <div className="flex flex-wrap gap-1.5">
             <Button
@@ -81,7 +83,7 @@ export function RegionChapterSelector({ regions, value, onChange }: RegionChapte
               variant={value === activeChapter.slug ? 'default' : 'outline'}
               onClick={() => onChange(activeChapter.slug)}
             >
-              Todo el capítulo
+              {t('dict.todoElCapitulo02a')}
             </Button>
             {areas.map((area) => (
               <Button
