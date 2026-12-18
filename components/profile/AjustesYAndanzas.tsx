@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight, Heart, Info, HelpCircle, LogOut, Settings, ShieldAlert, Handshake, Share2, Accessibility, Megaphone } from 'lucide-react';
 import { Button } from '../ui/button';
+import { cn } from '../../lib/utils';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserData } from '../../contexts/UserDataContext';
@@ -43,7 +44,7 @@ const Row: React.FC<{ icon: React.ElementType; label: string; hint?: string; onC
  * Ajustes, ayuda y todo lo que antes vivía en el menú ☰. Ya no hay un segundo menú: esto es una sección
  * de Perfil (y se ve también sin cuenta, debajo del acceso).
  */
-export const AjustesYAndanzas: React.FC<{ actions: MoreActions; showSession?: boolean }> = ({ actions, showSession = true }) => {
+export const AjustesYAndanzas: React.FC<{ actions: MoreActions; showSession?: boolean; wide?: boolean }> = ({ actions, showSession = true, wide = false }) => {
   const { language } = useI18n();
   const es = language === 'es';
   const { logout, isAuthenticated } = useAuth();
@@ -51,7 +52,7 @@ export const AjustesYAndanzas: React.FC<{ actions: MoreActions; showSession?: bo
   const canAdmin = userProfile?.role === 'admin' || userProfile?.role === 'editor';
 
   return (
-    <div className="space-y-5">
+    <div className={wide ? 'space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0' : 'space-y-5'}>
       <Group title={es ? 'Ajustes' : 'Settings'}>
         <Row icon={Settings} label={es ? 'Configuración' : 'Settings'} hint={es ? 'Tema, notificaciones y privacidad' : 'Theme, notifications and privacy'} onClick={() => actions.onOpenPane('configuracion')} />
         <Row icon={Accessibility} label={es ? 'Accesibilidad e idioma' : 'Accessibility & language'} hint={es ? 'Tamaño de letra, contraste e idioma' : 'Text size, contrast and language'} onClick={actions.onOpenAccessibility} />
@@ -76,7 +77,7 @@ export const AjustesYAndanzas: React.FC<{ actions: MoreActions; showSession?: bo
       )}
 
       {showSession && isAuthenticated && (
-        <Button variant="ghost" className="w-full justify-start gap-2 text-destructive hover:bg-destructive/10" onClick={() => logout()}>
+        <Button variant="ghost" className={cn('w-full justify-start gap-2 text-destructive hover:bg-destructive/10', wide && 'lg:col-span-2')} onClick={() => logout()}>
           <LogOut className="h-4 w-4" aria-hidden="true" /> {es ? 'Cerrar sesión' : 'Log out'}
         </Button>
       )}

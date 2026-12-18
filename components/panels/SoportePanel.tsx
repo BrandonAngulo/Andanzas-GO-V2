@@ -114,7 +114,7 @@ const SoportePanel: React.FC = () => {
                     </TabsContent>
 
                     <TabsContent value="contact">
-                        <div className="grid gap-4 lg:grid-cols-2">
+                        <div className="grid gap-4 lg:grid-cols-2 [[data-menu-pane]_&]:!grid-cols-1">
                             {/* Call Me Back Section */}
                             <Card>
                                 <CardHeader className="pb-2">

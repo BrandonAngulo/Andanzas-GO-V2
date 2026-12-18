@@ -1500,8 +1500,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     </TabsContent>
 
                     {more && (
-                        <TabsContent value="more" className="mt-0 max-w-xl">
-                            <AjustesYAndanzas actions={more} />
+                        <TabsContent value="more" className="mt-0 max-w-4xl">
+                            <AjustesYAndanzas actions={more} wide />
                         </TabsContent>
                     )}
                 </Tabs>

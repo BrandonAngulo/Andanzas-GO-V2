@@ -17,7 +17,7 @@ export const MenuPane: React.FC<MenuPaneProps> = ({ open, onClose, title, icon, 
   <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
     <DialogContent pane className="max-w-none sm:max-w-xl">
       <DialogHeading icon={icon} title={title} />
-      <div className="-mx-1">{children}</div>
+      <div data-menu-pane className="-mx-1">{children}</div>
     </DialogContent>
   </Dialog>
 );

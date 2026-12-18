@@ -67,7 +67,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
 
     return (
         <ScrollArea className="h-full">
-            <div className="mx-auto grid w-full max-w-[78rem] grid-cols-1 gap-4 p-3 md:grid-cols-2 md:p-5">
+            <div className="mx-auto grid w-full max-w-[78rem] grid-cols-1 gap-4 p-3 md:grid-cols-2 md:p-5 [[data-menu-pane]_&]:!grid-cols-1">
 
                 {/* Appearance */}
                 <Card>
@@ -162,14 +162,14 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <Button variant="outline" className="justify-start h-auto py-3" asChild>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [[data-menu-pane]_&]:!grid-cols-1">
+                            <Button variant="outline" className="h-auto justify-start whitespace-normal py-3 text-left" asChild>
                                 <a href="/terms" target="_blank" rel="noopener noreferrer">
                                     <ExternalLink className="h-4 w-4 mr-2 text-muted-foreground" />
                                     {t('termsOfService') || "Términos de Servicio"}
                                 </a>
                             </Button>
-                            <Button variant="outline" className="justify-start h-auto py-3" asChild>
+                            <Button variant="outline" className="h-auto justify-start whitespace-normal py-3 text-left" asChild>
                                 <a href="/privacy" target="_blank" rel="noopener noreferrer">
                                     <Shield className="h-4 w-4 mr-2 text-muted-foreground" />
                                     {t('privacyPolicy') || "Política de Privacidad"}
@@ -188,7 +188,7 @@ const ConfiguracionPanel: React.FC<ConfiguracionPanelProps> = ({ theme, setTheme
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 [[data-menu-pane]_&]:!flex-col [[data-menu-pane]_&]:!items-start">
                                 <div className="text-sm text-muted-foreground">
                                     <p className="font-medium text-foreground">{t('config.eliminarCuentaPermanentementeeb0')}</p>
                                     <p>{t('config.estaAccionNo3da')}</p>

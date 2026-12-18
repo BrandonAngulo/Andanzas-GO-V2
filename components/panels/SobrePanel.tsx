@@ -54,7 +54,7 @@ const SobrePanel: React.FC = () => {
                     </Button>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 lg:grid-cols-3 [[data-menu-pane]_&]:!grid-cols-1">
                     {/* Mission */}
                     <Card>
                         <CardHeader className="flex flex-row items-center gap-4 pb-2 pt-6">
