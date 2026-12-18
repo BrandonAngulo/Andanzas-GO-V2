@@ -23,6 +23,19 @@ const assets = [
   ['site-sebastian-belalcazar-v1.source.png', 'site-sebastian-belalcazar-v1.webp'],
   ['site-torre-de-cali-v1.source.png', 'site-torre-de-cali-v1.webp'],
   ['site-universidad-del-valle-v1.source.png', 'site-universidad-del-valle-v1.webp'],
+  ['site-barrio-obrero-v1.source.png', 'site-barrio-obrero-v1.webp'],
+  ['site-coliseo-el-pueblo-v1.source.png', 'site-coliseo-el-pueblo-v1.webp'],
+  ['site-estacion-ferrocarril-cali-v1.source.png', 'site-estacion-ferrocarril-cali-v1.webp'],
+  ['site-museo-popular-siloe-v1.source.png', 'site-museo-popular-siloe-v1.webp'],
+  ['site-teatro-los-cristales-v1.source.png', 'site-teatro-los-cristales-v1.webp'],
+  ['site-colegio-santa-librada-v1.source.png', 'site-colegio-santa-librada-v1.webp'],
+  ['site-cementerio-central-cali-v1.source.png', 'site-cementerio-central-cali-v1.webp'],
+  ['site-estrella-siloe-v1.source.png', 'site-estrella-siloe-v1.webp'],
+  ['site-instituto-popular-cultura-v1.source.png', 'site-instituto-popular-cultura-v1.webp'],
+  ['site-iglesia-san-nicolas-v1.source.png', 'site-iglesia-san-nicolas-v1.webp'],
+  ['site-biblioteca-departamental-v1.source.png', 'site-biblioteca-departamental-v1.webp'],
+  ['site-parque-del-ingenio-v1.source.png', 'site-parque-del-ingenio-v1.webp'],
+  ['site-fallback-cultural-v1.source.png', 'site-fallback-cultural-v1.webp'],
 ];
 
 await Promise.all(assets.map(async ([input, output]) => {
