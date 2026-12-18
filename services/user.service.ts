@@ -1,6 +1,13 @@
 import { supabase } from '../lib/supabaseClient';
 import { UserProfile } from '../types';
 
+export type ResidenceType = 'local' | 'colombia_visitor' | 'international_visitor';
+export interface PrivateProfile {
+    country: string | null;
+    nationality: string | null;
+    residence_type: ResidenceType | null;
+}
+
 export const userService = {
     async completeAdminTutorial(version: string): Promise<string> {
         const { data, error } = await supabase.rpc('complete_admin_tutorial', {
@@ -74,6 +81,33 @@ export const userService = {
             accessibility_needs: user?.user_metadata?.accessibility_needs,
             accessibility_preferences: data.accessibility_preferences || {}
         } as UserProfile;
+    },
+
+    /** Datos de origen (privados: tabla profile_private, solo visible para su dueño). */
+    async getPrivateProfile(userId: string): Promise<PrivateProfile | null> {
+        const { data, error } = await supabase
+            .from('profile_private')
+            .select('country, nationality, residence_type')
+            .eq('user_id', userId)
+            .maybeSingle();
+        if (error) {
+            console.error('Error fetching private profile:', error);
+            return null;
+        }
+        return (data as PrivateProfile | null) ?? null;
+    },
+
+    async savePrivateProfile(userId: string, data: Partial<PrivateProfile>) {
+        const { error } = await supabase
+            .from('profile_private')
+            .upsert({ user_id: userId, ...data, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (error) throw error;
+    },
+
+    /** Idioma preferido (columna profiles.language). Falla en silencio: no debe bloquear nada. */
+    async updateLanguage(userId: string, language: 'es' | 'en') {
+        const { error } = await supabase.from('profiles').update({ language }).eq('id', userId);
+        if (error) console.error('Error updating language:', error);
     },
 
     async updateInterests(userId: string, interests: string[]) {

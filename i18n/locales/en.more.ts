@@ -171,6 +171,7 @@ const enMore = {
         otraPersonaYa2a3: "Someone else is already playing this challenge.",
         siSalirf2b: "Yes, leave",
         volverAlPanelabe: "Back to the previous panel",
+        searchPlaces: "Search places",
     },
     art: {
         notRealPhoto: "This image is an artistic recreation and does not show how the place looks today.",
@@ -230,6 +231,10 @@ const enMore = {
         howToPlayAria: "How to play {{title}}",
         inPreparation: "In preparation",
         playAria: "Play {{title}}",
+    },
+    carousel: {
+        left: "Scroll left",
+        right: "Scroll right",
     },
     challenge: {
         accept: "Accept the challenge",
@@ -642,6 +647,9 @@ const enMore = {
         xpLevels: "XP moves your level up, from **Novice Explorer** to **Legend of Cali**. Points, coins, gems and lives are different resources: they do not replace XP.",
         yourResources: "Your resources",
     },
+    infoHint: {
+        more: "More information",
+    },
     instr: {
         andiAlt: "Andi presents the TRIVIA GO instructions.",
         curiosity: "You don't need to know everything: curiosity counts too.",
@@ -778,6 +786,26 @@ const enMore = {
         redescubreTuCiudad00d: "Rediscover your city through a tourist's eyes: there is always something new on the same old corner.",
         respetaLasDinamicascfa: "Respect neighborhood dynamics and ask permission before photographing people.",
         soyLocal1c1: "I'm a local",
+    },
+    origin: {
+        choose: "Choose an option",
+        city: "City (optional)",
+        colombiaVisitor: "I live elsewhere in Colombia",
+        colombiaVisitorHint: "I am visiting Cali",
+        country: "Country you live in",
+        international: "I come from another country",
+        internationalHint: "Welcome to Colombia",
+        local: "I live in Cali",
+        localHint: "Rediscover your city",
+        nationality: "Nationality (optional)",
+        notSpecified: "Not specified",
+        originCity: "Your home city",
+        private: "Your country and nationality are private: only you can see them.",
+        residenceType: "Where you live",
+        subtitle: "This helps us suggest better and give tips for your visit. It is private and optional.",
+        tipsLocal: "Tips for locals",
+        tipsVisitor: "Tips for visitors",
+        title: "Where are you from?",
     },
     perfil: {
         reviewDeleted: "Review deleted",
@@ -1430,13 +1458,6 @@ const enMore = {
         done: "Goal achieved!",
         great: "Great!",
         title: "Goals of the week",
-    },
-    infoHint: {
-        more: "More information",
-    },
-    carousel: {
-        left: "Scroll left",
-        right: "Scroll right",
     },
 };
 

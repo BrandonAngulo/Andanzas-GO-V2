@@ -23,7 +23,8 @@ import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserData } from '../../contexts/UserDataContext';
 import { getAuthErrorMessage } from '../../services/auth.service';
-import { userService } from '../../services/user.service';
+import { userService, ResidenceType } from '../../services/user.service';
+import { countryOptions } from '../../lib/countries';
 import OnboardingModal from '../panels/OnboardingModal';
 import { UserProfile, Insignia, Review, Site, PassportStamp, ActivePanelType } from '../../types';
 import { reviewsService } from '../../services/reviews.service';
@@ -571,6 +572,9 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const [isEditingProfile, setIsEditingProfile] = useState(false);
     const [editName, setEditName] = useState("");
     const [editCity, setEditCity] = useState("");
+    const [editResidence, setEditResidence] = useState<ResidenceType | ''>('');
+    const [editCountry, setEditCountry] = useState('');
+    const [editNationality, setEditNationality] = useState('');
 
     const [availableAvatars, setAvailableAvatars] = useState<any[]>([]);
 
@@ -582,6 +586,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                     setEditName(profile.full_name || user.user_metadata?.full_name || "");
                     setEditCity(profile.city || user.user_metadata?.city || "");
                 }
+            });
+            userService.getPrivateProfile(user.id).then((priv) => {
+                if (!priv) return;
+                setEditResidence(priv.residence_type || '');
+                setEditCountry(priv.country || '');
+                setEditNationality(priv.nationality || '');
             });
 
             // Load badges
@@ -687,6 +697,11 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
             await userService.updateProfileData(user!.id, {
                 full_name: editName,
                 city: editCity
+            });
+            await userService.savePrivateProfile(user!.id, {
+                residence_type: editResidence || null,
+                country: editCountry || null,
+                nationality: editNationality || null,
             });
             const updatedProfile = await userService.getProfile(user!.id);
             setUserProfile(updatedProfile);
@@ -1574,6 +1589,48 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     <div className="space-y-1">
                                         <label className="text-xs font-medium">{t('prof.city')}</label>
                                         <Input value={editCity} onChange={e => setEditCity(e.target.value)} className="h-9" placeholder={t('prof.cityEx')} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-medium">{t('origin.residenceType')}</label>
+                                        <select
+                                            value={editResidence}
+                                            onChange={e => {
+                                                const v = e.target.value as ResidenceType | '';
+                                                setEditResidence(v);
+                                                if (v === 'local' || v === 'colombia_visitor') setEditCountry('CO');
+                                            }}
+                                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <option value="">{t('origin.notSpecified')}</option>
+                                            <option value="local">{t('origin.local')}</option>
+                                            <option value="colombia_visitor">{t('origin.colombiaVisitor')}</option>
+                                            <option value="international_visitor">{t('origin.international')}</option>
+                                        </select>
+                                    </div>
+                                    {editResidence === 'international_visitor' && (
+                                        <div className="space-y-1">
+                                            <label className="text-xs font-medium">{t('origin.country')}</label>
+                                            <select
+                                                value={editCountry}
+                                                onChange={e => setEditCountry(e.target.value)}
+                                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            >
+                                                <option value="">{t('origin.choose')}</option>
+                                                {countryOptions(language).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                            </select>
+                                        </div>
+                                    )}
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-medium">{t('origin.nationality')}</label>
+                                        <select
+                                            value={editNationality}
+                                            onChange={e => setEditNationality(e.target.value)}
+                                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <option value="">{t('origin.notSpecified')}</option>
+                                            {countryOptions(language).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                        </select>
+                                        <p className="text-xs text-muted-foreground">{t('origin.private')}</p>
                                     </div>
                                     <div className="space-y-1">
                                         <label className="text-xs font-medium text-muted-foreground">{t('prof.emailReadOnly')}</label>

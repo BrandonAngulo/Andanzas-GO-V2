@@ -171,6 +171,7 @@ const esMore = {
         otraPersonaYa2a3: "Otra persona ya está jugando este reto.",
         siSalirf2b: "Sí, salir",
         volverAlPanelabe: "Volver al panel anterior",
+        searchPlaces: "Buscar lugares",
     },
     art: {
         notRealPhoto: "Esta imagen es una recreación artística y no corresponde a cómo se ve hoy el lugar.",
@@ -230,6 +231,10 @@ const esMore = {
         howToPlayAria: "Cómo jugar {{title}}",
         inPreparation: "En preparación",
         playAria: "Jugar {{title}}",
+    },
+    carousel: {
+        left: "Desplazar a la izquierda",
+        right: "Desplazar a la derecha",
     },
     challenge: {
         accept: "Aceptar el reto",
@@ -642,6 +647,9 @@ const esMore = {
         xpLevels: "La XP hace avanzar tu nivel, desde **Explorador Novato** hasta **Leyenda de Cali**. Los puntos, monedas, gemas y vidas son recursos diferentes: no reemplazan la XP.",
         yourResources: "Tus recursos",
     },
+    infoHint: {
+        more: "Más información",
+    },
     instr: {
         andiAlt: "Andi presenta las instrucciones de TRIVIA GO.",
         curiosity: "No necesitás saberlo todo: la curiosidad también suma.",
@@ -778,6 +786,26 @@ const esMore = {
         redescubreTuCiudad00d: "Redescubre tu ciudad con ojos de turista: siempre hay algo nuevo en la esquina de siempre.",
         respetaLasDinamicascfa: "Respeta las dinámicas de los barrios y pide permiso para tomar fotos a personas.",
         soyLocal1c1: "Soy local",
+    },
+    origin: {
+        choose: "Elegí una opción",
+        city: "Ciudad (opcional)",
+        colombiaVisitor: "Vivo en otra parte de Colombia",
+        colombiaVisitorHint: "Estoy de visita en Cali",
+        country: "País donde vivís",
+        international: "Vengo de otro país",
+        internationalHint: "Bienvenida y bienvenido a Colombia",
+        local: "Vivo en Cali",
+        localHint: "Redescubrí tu ciudad",
+        nationality: "Nacionalidad (opcional)",
+        notSpecified: "Sin especificar",
+        originCity: "Tu ciudad de origen",
+        private: "Tu país y tu nacionalidad son privados: solo vos los ves.",
+        residenceType: "Dónde vivís",
+        subtitle: "Así te sugerimos mejor y te damos consejos para tu visita. Es privado y opcional.",
+        tipsLocal: "Consejos para quienes viven acá",
+        tipsVisitor: "Consejos para quienes visitan",
+        title: "¿De dónde venís?",
     },
     perfil: {
         reviewDeleted: "Reseña eliminada",
@@ -1430,13 +1458,6 @@ const esMore = {
         done: "¡Meta cumplida!",
         great: "¡Genial!",
         title: "Metas de la semana",
-    },
-    infoHint: {
-        more: "Más información",
-    },
-    carousel: {
-        left: "Desplazar a la izquierda",
-        right: "Desplazar a la derecha",
     },
 };
 

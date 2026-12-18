@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/utils';
+import { hasChosenLanguage, LANGUAGE_CHOSEN_EVENT } from './LanguageChooser';
 
 export const TUTORIAL_SEEN_KEY = 'hasSeenAppTutorial_v1';
 /** Se emite al cerrar el tutorial para que otras piezas (aviso de privacidad) esperen su turno. */
@@ -59,8 +60,18 @@ export function AppTutorialModal() {
         }
         if (seen) return;
         // Pequeña espera para que la app termine de montar antes de interrumpir.
-        const timer = setTimeout(() => setIsOpen(true), 1500);
-        return () => clearTimeout(timer);
+        // Si todavía no se eligió idioma, el tutorial espera a que se elija.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const start = () => { timer = setTimeout(() => setIsOpen(true), 1500); };
+        if (hasChosenLanguage()) {
+            start();
+        } else {
+            window.addEventListener(LANGUAGE_CHOSEN_EVENT, start, { once: true });
+        }
+        return () => {
+            if (timer) clearTimeout(timer);
+            window.removeEventListener(LANGUAGE_CHOSEN_EVENT, start);
+        };
     }, []);
 
     const handleClose = () => {

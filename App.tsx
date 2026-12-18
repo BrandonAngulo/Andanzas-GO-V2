@@ -51,6 +51,7 @@ import NoticiasPanel from "./components/panels/NoticiasPanel";
 import ConfiguracionPanel from "./components/panels/ConfiguracionPanel";
 import OnboardingModal from "./components/panels/OnboardingModal";
 import { AppTutorialModal } from "./components/views/AppTutorialModal";
+import { LanguageChooser, hasChosenLanguage } from "./components/views/LanguageChooser";
 import ReviewModal from "./components/views/ReviewModal";
 import { userService } from './services/user.service';
 import { routesService } from './services/routes.service'; // Kept for updateRouteDetails which might not be in hook yet
@@ -387,6 +388,11 @@ export default function App() {
     };
   }, [user?.id]);
 
+  // El idioma elegido viaja con la cuenta (profiles.language) al iniciar sesión o cambiarlo.
+  useEffect(() => {
+    if (user && hasChosenLanguage()) void userService.updateLanguage(user.id, language);
+  }, [user?.id, language]);
+
   useEffect(() => {
     if (user) void analyticsService.trackEvent('panel_view', 'panel', activePanel);
   }, [activePanel, user?.id]);
@@ -689,7 +695,7 @@ export default function App() {
             <div className="relative w-full group">
               <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input
-                aria-label="Buscar lugares"
+                aria-label={t('app.searchPlaces')}
                 placeholder={t('searchPlaceholder')}
                 className="rounded-full bg-muted pl-9 border-transparent shadow-none focus-visible:bg-card"
                 value={query}
@@ -1016,6 +1022,7 @@ export default function App() {
 
       {previewRoute && <RouteIntroModal route={previewRoute} sites={sites} badges={allInsignias} onStart={() => { confirmStartRoute(); setActivePanel('mapa'); }} onClose={() => setPreviewRoute(null)} onAuthRequired={() => askAuth('route')} />}
       <OnboardingModal isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
+      <LanguageChooser />
       <AppTutorialModal />
       <LegalAcceptanceModal />
       {hasGameAccess && activeGameId && <GameSessionModal key={`${activeGameId}-${activeGameMode}-${activeGameSessionMode}-${activeGameTheme || 'all'}-${gameSessionNonce}`} gameId={activeGameId} mode={activeGameMode} theme={activeGameTheme} sessionMode={activeGameSessionMode} onClose={() => { setActiveGameId(null); }} onNavigate={(panel) => { setActivePanel(panel as ActivePanelType); setActiveGameId(null); }} onRetry={() => setGameSessionNonce(n => n + 1)} />}

@@ -4,7 +4,9 @@ import { Button } from '../ui/button';
 import { Check, Sparkles, Building2, Trees, Music, Utensils, Theater, Camera, Map, Heart, Compass } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/utils';
-import { userService } from '../../services/user.service';
+import { userService, ResidenceType } from '../../services/user.service';
+import { countryOptions } from '../../lib/countries';
+import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useAuth } from '../../contexts/AuthContext';
 
 import { ArrowRight, ArrowLeft } from 'lucide-react';
@@ -46,7 +48,10 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     const [step, setStep] = useState(isEditing ? 1 : 0);
     const totalSteps = 4;
 
-    const [isLocal, setIsLocal] = useState<boolean>(true);
+    const [residence, setResidence] = useState<ResidenceType | null>(null);
+    const [originCity, setOriginCity] = useState('');
+    const [country, setCountry] = useState('');
+    const [nationality, setNationality] = useState('');
 
     const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
     const [travelStyle, setTravelStyle] = useState<string | null>(null);
@@ -62,7 +67,14 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     if (profile.interests) setSelectedInterests(profile.interests);
                     if (profile.travel_style) setTravelStyle(profile.travel_style);
                     if (profile.accessibility_needs) setAccessibility(profile.accessibility_needs);
+                    if (profile.city) setOriginCity(profile.city);
                 }
+            });
+            userService.getPrivateProfile(user.id).then(priv => {
+                if (!priv) return;
+                if (priv.residence_type) setResidence(priv.residence_type);
+                if (priv.country) setCountry(priv.country);
+                if (priv.nationality) setNationality(priv.nationality);
             });
         }
         // Reset step when reopening if not editing
@@ -95,11 +107,21 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
         if (!user) return;
         setIsSubmitting(true);
         try {
+            const isAbroad = residence === 'international_visitor';
+            const city = residence === 'local' ? 'Cali' : originCity.trim();
             await userService.updateProfileData(user.id, {
                 interests: selectedInterests,
                 travel_style: travelStyle,
-                accessibility_needs: accessibility
+                accessibility_needs: accessibility,
+                ...(residence && city ? { city } : {}),
             });
+            if (residence || country || nationality) {
+                await userService.savePrivateProfile(user.id, {
+                    residence_type: residence,
+                    country: isAbroad ? (country || null) : (residence ? 'CO' : null),
+                    nationality: nationality || null,
+                });
+            }
             onClose();
         } catch (error) {
             console.error("Failed to save preferences", error);
@@ -166,40 +188,106 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                         </p>
                     </div>
                 );
-            case 1:
+            case 1: {
+                const countries = countryOptions(language);
+                const fieldClass = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+                const options: { id: ResidenceType; label: string; hint: string }[] = [
+                    { id: 'local', label: t('origin.local'), hint: t('origin.localHint') },
+                    { id: 'colombia_visitor', label: t('origin.colombiaVisitor'), hint: t('origin.colombiaVisitorHint') },
+                    { id: 'international_visitor', label: t('origin.international'), hint: t('origin.internationalHint') },
+                ];
+                const isLocal = residence === 'local';
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-xl font-bold text-primary">{t('onb.recomendacionesParaTu896')}</h3>
-                            <p className="text-sm text-muted-foreground">{t('onb.andarUnaCiudad59b')}</p>
-                        </div>
-                        
-                        <div className="flex bg-muted p-1 rounded-lg mb-4">
-                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(true)}>{t('onb.soyLocal1c1')}</button>
-                            <button className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-all", !isLocal ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")} onClick={() => setIsLocal(false)}>{t('onb.estoyDeVisitabb0')}</button>
+                        <div className="text-center space-y-2 mb-4">
+                            <h3 className="text-xl font-bold text-primary">{t('origin.title')}</h3>
+                            <p className="text-sm text-muted-foreground">{t('origin.subtitle')}</p>
                         </div>
 
-                        <div className="space-y-3 px-2">
-                            {isLocal ? (
-                                <>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.redescubreTuCiudad00d')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.cuidaElEspaciocb5')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.caminaAlertaPeroada')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.apoyaElComerciodc9')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.compartiTusRutasf7b')}</p></div>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.preguntaleALosc7e')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.manteneTusPertenencias4cc')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.probaLaGastronomia316')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.respetaLasDinamicascfa')}</p></div>
-                                    <div className="flex gap-3 items-start"><Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" /><p className="text-sm">{t('onb.llevaZapatosComodos132')}</p></div>
-                                </>
-                            )}
+                        <div role="radiogroup" aria-label={t('origin.residenceType')} className="grid gap-2">
+                            {options.map(opt => (
+                                <button
+                                    key={opt.id}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={residence === opt.id}
+                                    onClick={() => setResidence(opt.id)}
+                                    className={cn(
+                                        "flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        residence === opt.id ? "border-primary bg-primary/5" : "hover:bg-accent"
+                                    )}
+                                >
+                                    <span>
+                                        <span className="block text-sm font-bold">{opt.label}</span>
+                                        <span className="block text-xs text-muted-foreground">{opt.hint}</span>
+                                    </span>
+                                    {residence === opt.id && <Check className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />}
+                                </button>
+                            ))}
                         </div>
+
+                        {residence === 'colombia_visitor' && (
+                            <div className="space-y-1">
+                                <label className="text-sm font-medium" htmlFor="onb-city">{t('origin.originCity')}</label>
+                                <input
+                                    id="onb-city"
+                                    className={fieldClass}
+                                    value={originCity}
+                                    onChange={e => setOriginCity(e.target.value)}
+                                    list="onb-city-options"
+                                    placeholder={t('prof.cityExample')}
+                                />
+                                <datalist id="onb-city-options">
+                                    {COLOMBIAN_CITIES.map(c => <option key={c} value={c} />)}
+                                </datalist>
+                            </div>
+                        )}
+
+                        {residence === 'international_visitor' && (
+                            <div className="space-y-3">
+                                <div className="space-y-1">
+                                    <label className="text-sm font-medium" htmlFor="onb-country">{t('origin.country')}</label>
+                                    <select id="onb-country" className={fieldClass} value={country} onChange={e => setCountry(e.target.value)}>
+                                        <option value="">{t('origin.choose')}</option>
+                                        {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-sm font-medium" htmlFor="onb-nationality">{t('origin.nationality')}</label>
+                                    <select id="onb-nationality" className={fieldClass} value={nationality} onChange={e => setNationality(e.target.value)}>
+                                        <option value="">{t('origin.notSpecified')}</option>
+                                        {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-sm font-medium" htmlFor="onb-city-abroad">{t('origin.city')}</label>
+                                    <input id="onb-city-abroad" className={fieldClass} value={originCity} onChange={e => setOriginCity(e.target.value)} />
+                                </div>
+                            </div>
+                        )}
+
+                        {residence && (
+                            <>
+                                <p className="text-xs text-muted-foreground">{t('origin.private')}</p>
+                                <div className="space-y-3 px-1">
+                                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                                        {isLocal ? t('origin.tipsLocal') : t('origin.tipsVisitor')}
+                                    </p>
+                                    {(isLocal
+                                        ? ['onb.redescubreTuCiudad00d', 'onb.cuidaElEspaciocb5', 'onb.caminaAlertaPeroada', 'onb.apoyaElComerciodc9', 'onb.compartiTusRutasf7b']
+                                        : ['onb.preguntaleALosc7e', 'onb.manteneTusPertenencias4cc', 'onb.probaLaGastronomia316', 'onb.respetaLasDinamicascfa', 'onb.llevaZapatosComodos132']
+                                    ).map(key => (
+                                        <div key={key} className="flex gap-3 items-start">
+                                            <Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" aria-hidden="true" />
+                                            <p className="text-sm">{t(key)}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        )}
                     </div>
                 );
+            }
             case 2:
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
