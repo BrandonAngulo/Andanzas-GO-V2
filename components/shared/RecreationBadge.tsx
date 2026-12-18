@@ -25,7 +25,7 @@ export const RecreationBadge: React.FC<RecreationBadgeProps> = ({ credit, varian
         'inline-flex max-w-full items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-caption font-semibold text-ink-foreground',
         className,
       )}
-      title={t('art.notRealPhoto')}
+      title={credit ? `${t('art.notRealPhoto')} · ${credit}` : t('art.notRealPhoto')}
     >
       <Palette className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span className="truncate">{variant === 'full' ? t('art.recreationFull') : t('art.recreation')}</span>

@@ -140,6 +140,16 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   // Con el detalle acoplado a la derecha (html[data-docked-pane]) el panel pierde ~650 px: dos columnas no caben.
   // Se apila (solo la columna de contenido) salvo que la pantalla sea muy ancha, donde la izquierda se estrecha.
   const [layoutMode, setLayoutMode] = useState<'full' | 'slim' | 'stacked'>('full');
+  // La tira de ideas se adapta al ancho que realmente tiene (no al de la pantalla): angosta = icono + título, sin descripción.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [stripCompact, setStripCompact] = useState(false);
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setStripCompact(entry.contentRect.width < 560));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [view]);
   useEffect(() => {
     const root = document.documentElement;
     const update = () => {
@@ -372,7 +382,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 
   /** Escritorio: las mismas opciones, en fila sobre el panel que controlan, visibles en el primer vistazo. */
   const optionStrip = (
-    <div role="group" aria-label={es ? 'Explorá por tu cuenta' : 'Explore on your own'} className="mb-6 hidden gap-3 md:grid md:grid-cols-3">
+    <div ref={stripRef} role="group" aria-label={es ? 'Explorá por tu cuenta' : 'Explore on your own'} className={cn("mb-6 hidden md:grid md:grid-cols-3", stripCompact ? "gap-2" : "gap-3")}>
       {exploreOptions.map((o) => (
         <button
           key={o.id}
@@ -380,15 +390,16 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
           onClick={o.onClick}
           aria-pressed={o.active}
           className={cn(
-            'flex min-w-0 flex-col gap-2 rounded-xl border border-transparent bg-card p-3.5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-border',
+            'flex min-w-0 flex-col rounded-xl border border-transparent bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-border',
+            stripCompact ? 'items-center gap-1.5 p-2.5 text-center' : 'gap-2 p-3.5',
             o.active && 'ring-2 ring-primary ring-offset-2',
           )}
         >
-          <span className="flex items-center gap-2.5">
+          <span className={cn("flex items-center", stripCompact ? "flex-col gap-1.5" : "gap-2.5")}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-primary"><o.icon className="h-[1.125rem] w-[1.125rem]" aria-hidden /></span>
-            <span className="min-w-0 font-heading text-[1rem] font-semibold leading-tight text-foreground">{o.title}</span>
+            <span className={cn("min-w-0 font-heading font-semibold leading-tight text-foreground", stripCompact ? "text-[0.9375rem]" : "text-[1rem]")}>{o.title}</span>
           </span>
-          <span className="line-clamp-2 text-caption text-muted-foreground">{o.hint}</span>
+          <span className={cn("line-clamp-2 text-caption text-muted-foreground", stripCompact && "sr-only")}>{o.hint}</span>
         </button>
       ))}
     </div>

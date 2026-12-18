@@ -81,9 +81,10 @@ const FullView: React.FC<FullViewProps> = ({ view, onClose, isFav, toggleFav, ad
                             {isArtisticRecreation(data.image_credit) && (
                                 <RecreationBadge credit={data.image_credit} variant="full" className="absolute left-3 top-3 z-10 py-1" />
                             )}
-                            {(data.image_credit) && (
+                            {/* Una sola etiqueta: en recreaciones el aviso ya lo dice (la autoría va en su descripción emergente). */}
+                            {data.image_credit && !isArtisticRecreation(data.image_credit) && (
                                 <p className="absolute bottom-2 right-3 max-w-[85%] truncate rounded-full bg-ink/75 px-2.5 py-1 text-caption text-ink-foreground">
-                                    {isArtisticRecreation(data.image_credit) ? data.image_credit : t('art.photoCredit', { credit: data.image_credit })}
+                                    {t('art.photoCredit', { credit: data.image_credit })}
                                 </p>
                             )}
                         </div>
