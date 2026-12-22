@@ -97,4 +97,4 @@ Rama `feature/experiencia-integral`. `main` no tiene commits que la rama no teng
 **Propuesta de orden de relleno:** (1) accesibilidad (crítico por el filtro), (2) fotos propias de los 6 imperdibles de cada semana y de los 20 sitios más visitados, (3) «por qué ir / qué hacer / ideal para» de los sitios que entren a rotación, (4) horario, tarifa, dirección, (5) traducciones.
 
 ## Datos y Observatorio
-Propuesta completa en [datos-observatorio-propuesta.md](datos-observatorio-propuesta.md).
+Propuesta completa en [propuesta de datos del Observatorio (documento de Claude)](https://claude.ai/artifact/5SGbXv5wGcYFbk47FtR5Zh).

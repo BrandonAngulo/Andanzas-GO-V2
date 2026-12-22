@@ -81,7 +81,7 @@ Producto:
 - Coleccionables ya existentes: insignias, pasaporte, personajes de Andi.
 
 ### F6 · Medición (S, junto a F1 del Observatorio)
-Eventos anónimos del embudo (ver [datos-observatorio-propuesta.md](datos-observatorio-propuesta.md)): `guest_started`, `first_game_completed`, `signup_prompt_shown/accepted/dismissed` (con el momento), `signup_completed`, `booking_started/completed/cancelled/no_show`.
+Eventos anónimos del embudo (ver [propuesta de datos del Observatorio (documento de Claude)](https://claude.ai/artifact/5SGbXv5wGcYFbk47FtR5Zh)): `guest_started`, `first_game_completed`, `signup_prompt_shown/accepted/dismissed` (con el momento), `signup_completed`, `booking_started/completed/cancelled/no_show`.
 - 4 semanas de línea base antes de fijar metas de conversión o retención (D1, D7, D30 por cohorte de entrada).
 
 ## Riesgos y mitigaciones
