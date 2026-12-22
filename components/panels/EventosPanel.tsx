@@ -182,14 +182,19 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     }
 
     // Próximos primero (el más cercano arriba); los pasados al final (el más reciente primero).
+    // Los que ya empezaron y siguen vigentes (el alumbrado, una muestra de varias semanas) van primero.
+    const todayMs = startOfDay(now).getTime();
+    const rank = (e: Evento) => {
+      if (isEventOver(e)) return 2;
+      return new Date(e.fecha).getTime() < todayMs ? 0 : 1;
+    };
     result.sort((a, b) => {
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
       const dateA = new Date(a.fecha).getTime();
       const dateB = new Date(b.fecha).getTime();
-      const aPast = dateA < startOfDay(now).getTime();
-      const bPast = dateB < startOfDay(now).getTime();
-      if (aPast && !bPast) return 1;
-      if (!aPast && bPast) return -1;
-      return aPast ? dateB - dateA : dateA - dateB;
+      return ra === 2 ? dateB - dateA : dateA - dateB;
     });
     return result;
   }, [eventos, term, dateFilter, categoryFilter, specificDate, language, sites, showPast]);
@@ -214,14 +219,16 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
     const out: { key: string; label: string; events: Evento[] }[] = [];
     listEvents.forEach(e => {
       const past = isEventOver(e);
-      // Una muestra de varios días que ya empezó y sigue vigente se agrupa en «Hoy».
+      // Una muestra de varios días que ya empezó y sigue vigente va en su propio grupo, «En curso», arriba.
       const start = new Date(e.fecha);
-      const d = !past && startOfDay(start).getTime() < today.getTime() ? today : start;
-      const key = past ? 'past' : dayKey(d);
+      const ongoing = !past && startOfDay(start).getTime() < today.getTime();
+      const d = start;
+      const key = past ? 'past' : ongoing ? 'ongoing' : dayKey(d);
       let g = out.find(x => x.key === key);
       if (!g) {
         let label: string;
         if (past) label = es ? 'Eventos pasados' : 'Past events';
+        else if (ongoing) label = es ? 'En curso' : 'Happening now';
         else if (dayKey(d) === dayKey(today)) label = es ? 'Hoy' : 'Today';
         else if (dayKey(d) === dayKey(tomorrow)) label = es ? 'Mañana' : 'Tomorrow';
         else {

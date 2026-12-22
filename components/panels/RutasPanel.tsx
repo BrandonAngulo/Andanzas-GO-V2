@@ -313,7 +313,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                         {enableCustomRouteRequest && <CustomRouteRow es={language === 'es'} onClick={() => setShowRequestModal(true)} className="mb-3" />}
 
                         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-                            {discoveryRoutes.map((route) => (
+                            {discoveryRoutes.filter((route) => route.id !== currentRoute?.id).map((route) => (
                                 <RouteDiscoveryCard
                                     key={route.id}
                                     route={route}
@@ -327,7 +327,7 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
                                 />
                             ))}
                         </div>
-                        {discoveryRoutes.length === 0 && (
+                        {discoveryRoutes.filter((route) => route.id !== currentRoute?.id).length === 0 && (
                             <RoutesEmptyState
                                 language={language}
                                 mode={routeFilter === 'all' ? 'catalog' : 'filtered'}

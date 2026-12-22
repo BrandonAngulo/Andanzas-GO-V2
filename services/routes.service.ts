@@ -219,12 +219,18 @@ export const routesService = {
             .from('routes')
             .insert({
                 id: route.id, // Optional, can let DB generate if UUID, but here we likely pass 'r_...'
-                user_id: userId,
+                // El panel de administración crea rutas con userId 'admin': eso no es un uuid, la ruta queda sin dueño.
+                user_id: userId === 'admin' ? null : userId,
                 nombre: route.nombre,
                 puntos: route.puntos,
                 duracion_min: route.duracionMin,
                 descripcion: route.descripcion,
-                justificaciones: route.justificaciones,
+                justificaciones: Array.isArray(route.justificaciones) ? route.justificaciones : null,
+                intro_story: route.intro_story ?? null,
+                recomendaciones: route.recomendaciones ?? null,
+                gamification_level: route.gamification_level ?? null,
+                reward_badge_id: route.reward_badge_id || null,
+                closing_text: route.closing_text ?? null,
                 is_published: route.publico || false,
                 requires_registration: route.requires_registration || false,
                 max_capacity: route.max_capacity,
@@ -251,6 +257,15 @@ export const routesService = {
         if (route.descripcion !== undefined) updates.descripcion = route.descripcion;
         if (route.publico !== undefined) updates.is_published = route.publico;
         if (route.puntos !== undefined) updates.puntos = route.puntos;
+        if (route.duracionMin !== undefined) updates.duracion_min = route.duracionMin;
+        if (route.intro_story !== undefined) updates.intro_story = route.intro_story;
+        // `justificaciones` y `justificaciones_en` son text[] (una por parada, en el orden de `puntos`).
+        if (Array.isArray(route.justificaciones)) updates.justificaciones = route.justificaciones;
+        if (Array.isArray(route.justificaciones_en)) updates.justificaciones_en = route.justificaciones_en;
+        if (route.recomendaciones !== undefined) updates.recomendaciones = route.recomendaciones;
+        if (route.gamification_level !== undefined) updates.gamification_level = route.gamification_level;
+        if (route.reward_badge_id !== undefined) updates.reward_badge_id = route.reward_badge_id || null;
+        if (route.closing_text !== undefined) updates.closing_text = route.closing_text;
         if (route.requires_registration !== undefined) updates.requires_registration = route.requires_registration;
         if (route.max_capacity !== undefined) updates.max_capacity = route.max_capacity;
         if (route.current_registrations !== undefined) updates.current_registrations = route.current_registrations;

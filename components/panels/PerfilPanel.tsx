@@ -13,7 +13,6 @@ import { Heart, MessageSquare, Route as RouteIcon, Flag, Trophy, Award, LogIn, U
 import { toast } from 'sonner';
 import { BadgeCard } from '../shared/BadgeCard';
 import { BadgeDetailDialog } from '../shared/BadgeDetailDialog';
-import { GameMascot } from '../views/GameMascot';
 import { UserAvatar } from '../shared/UserAvatar';
 import { InfoHint } from '../shared/InfoHint';
 import { AjustesYAndanzas, type MoreActions } from '../profile/AjustesYAndanzas';
@@ -26,7 +25,8 @@ import { getAuthErrorMessage } from '../../services/auth.service';
 import { userService, ResidenceType } from '../../services/user.service';
 import { countryOptions } from '../../lib/countries';
 import OnboardingModal from '../panels/OnboardingModal';
-import { UserProfile, Insignia, Review, Site, PassportStamp, ActivePanelType } from '../../types';
+import { UserProfile, Insignia, Review, Site, PassportStamp, ActivePanelType, Ruta } from '../../types';
+import { RouteDiscoveryCard } from '../routes/RouteDiscoveryCard';
 import { reviewsService } from '../../services/reviews.service';
 import { bannerService } from '../../services/banner.service';
 import { BannerGalleryModal, AVAILABLE_BANNERS } from './BannerGalleryModal';
@@ -117,6 +117,11 @@ interface PerfilPanelProps {
     onOpenInsigniasModal: () => void;
     routesInProgressCount: number;
     routesCompletedCount: number;
+    /** Rutas conocidas (temáticas + propias) e ids en curso / terminadas, para listar «Tus rutas» con datos reales. */
+    routes?: Ruta[];
+    routesInProgressIds?: string[];
+    routesCompletedIds?: string[];
+    onOpenRoute?: (route: Ruta) => void;
     // New props for management
     favoriteSiteIds: string[];
     sites: Site[];
@@ -505,7 +510,7 @@ export const GameProfilePane: React.FC<{ open: boolean; onClose: () => void; onG
     );
 };
 
-const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate, more }) => {
+const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, routes = [], routesInProgressIds = [], routesCompletedIds = [], onOpenRoute, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate, more }) => {
     const { t, language } = useI18n();
     const { getHelp } = useHelpContent();
     const { user, signIn, signUp, logout, isAuthenticated, resetPassword, signInWithGoogle } = useAuth();
@@ -1254,18 +1259,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                         );
                                     })()}
                                     
-                                    {/* Future region placeholder */}
-                                    <div className="flex flex-col items-center gap-2 snap-center shrink-0 w-32 opacity-40 grayscale">
-                                        <div className="w-24 h-28 rounded-lg border-2 border-muted border-dashed bg-muted/20 overflow-hidden flex flex-col items-center justify-center p-2">
-                                            <div className="w-full h-full border border-dashed border-muted rounded-sm flex items-center justify-center">
-                                                <GameMascot icon="leaf" accent="#1F9E5A" size={36} />
-                                            </div>
-                                        </div>
-                                        <div className="text-center mt-1">
-                                            <span className="text-xs font-bold leading-tight block">Valle del Cauca</span>
-                                            <span className="text-[10px] text-muted-foreground block">{t('play.comingSoon')}</span>
-                                        </div>
-                                    </div>
+                                    {/* Sello del Valle del Cauca: se mostrará cuando exista; no se anuncia como «próximamente». */}
                                     
                                     {stamps.filter(s => s.stamp_type !== 'city' && s.city !== 'Cali').map((stamp, idx) => (
                                         <div key={stamp.id} className="flex flex-col items-center gap-2 snap-center shrink-0 w-32 group cursor-pointer relative">
@@ -1294,26 +1288,67 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                         </div>
                     </TabsContent>
 
-                    {/* Rutas Tab */}
+                    {/* Rutas Tab: las rutas reales de la persona, no solo contadores */}
                     <TabsContent value="rutas" className="space-y-6 mt-0">
-                        <div className="grid grid-cols-3 gap-3">
-                            {[
-                                { label: t('prof.toWalk'), value: rutasCount },
-                                { label: t('prof.inProgress'), value: routesInProgressCount },
-                                { label: t('prof.completed'), value: routesCompletedCount },
-                            ].map((item) => (
-                                <div key={item.label} className="rounded-xl bg-card p-4 text-center shadow-sm dark:border">
-                                    <p className="font-heading text-[1.75rem] font-semibold leading-none text-foreground">{item.value}</p>
-                                    <p className="mt-1.5 text-caption text-muted-foreground">{item.label}</p>
-                                </div>
-                            ))}
-                        </div>
-                        <EmptyState
-                            icon={RouteIcon}
-                            title={rutasCount + routesInProgressCount + routesCompletedCount > 0 ? t('prof.keepGoing') : t('prof.noRoutes')}
-                            description={rutasCount + routesInProgressCount + routesCompletedCount > 0 ? t('prof.noRoutesA') : t('prof.noRoutesB')}
-                            action={<Button className="rounded-full" onClick={() => onNavigate('rutas')}>{t('prof.seeRoutes')}</Button>}
-                        />
+                        {(() => {
+                            const es = language === 'es';
+                            const savedIds = userProfile?.saved_routes || [];
+                            const completed = routes.filter(r => routesCompletedIds.includes(r.id));
+                            const inProgress = routes.filter(r => routesInProgressIds.includes(r.id) && !routesCompletedIds.includes(r.id));
+                            const toWalk = routes.filter(r => savedIds.includes(r.id) && !routesInProgressIds.includes(r.id) && !routesCompletedIds.includes(r.id));
+                            const groups = [
+                                { key: 'progress', label: t('prof.inProgress'), items: inProgress },
+                                { key: 'walk', label: t('prof.toWalk'), items: toWalk },
+                                { key: 'done', label: t('prof.completed'), items: completed },
+                            ];
+                            const total = inProgress.length + toWalk.length + completed.length;
+                            return (
+                                <>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {groups.map((g) => (
+                                            <div key={g.key} className="rounded-xl bg-card p-4 text-center shadow-sm dark:border">
+                                                <p className="font-heading text-[1.75rem] font-semibold leading-none text-foreground">{g.items.length}</p>
+                                                <p className="mt-1.5 text-caption text-muted-foreground">{g.label}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {total === 0 ? (
+                                        <EmptyState
+                                            icon={RouteIcon}
+                                            title={t('prof.noRoutes')}
+                                            description={t('prof.noRoutesB')}
+                                            action={<Button className="rounded-full" onClick={() => onNavigate('rutas')}>{t('prof.seeRoutes')}</Button>}
+                                        />
+                                    ) : (
+                                        <>
+                                            {groups.filter(g => g.items.length > 0).map((g) => (
+                                                <section key={g.key} aria-label={g.label}>
+                                                    <p className="type-overline mb-1.5 text-primary">{g.label}</p>
+                                                    <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+                                                        {g.items.map((route) => (
+                                                            <RouteDiscoveryCard
+                                                                key={route.id}
+                                                                route={route}
+                                                                language={language}
+                                                                inProgress={g.key === 'progress'}
+                                                                completed={g.key === 'done'}
+                                                                highlight={g.key === 'progress'}
+                                                                onOpen={() => (onOpenRoute ? onOpenRoute(route) : onNavigate('rutas'))}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                </section>
+                                            ))}
+                                            <div className="flex justify-center">
+                                                <Button variant="outline" className="rounded-full" onClick={() => onNavigate('rutas')}>
+                                                    {es ? 'Ver todas las rutas' : 'See all routes'}
+                                                </Button>
+                                            </div>
+                                        </>
+                                    )}
+                                </>
+                            );
+                        })()}
                     </TabsContent>
 
                     <TabsContent value="badges" className="mt-0">

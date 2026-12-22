@@ -20,7 +20,11 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
     const [loading, setLoading] = useState(false);
     const [sites, setSites] = useState<{id: string, nombre: string}[]>([]);
     const [selectedSites, setSelectedSites] = useState<string[]>([]);
-    
+    // «Por qué ir» por sitio. En la base es una lista en el orden de las paradas; aquí se edita por id de sitio
+    // y al guardar se vuelve a ordenar según las paradas elegidas.
+    const [justMap, setJustMap] = useState<Record<string, string>>({});
+    const [justEnMap, setJustEnMap] = useState<Record<string, string>>({});
+
     const [formData, setFormData] = useState<Partial<Ruta>>({
         nombre: '',
         descripcion: '',
@@ -29,9 +33,8 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
         puntos: [],
         publico: false, // In types it might be publico
         intro_story: '',
-        justificaciones: {},
         recomendaciones: [],
-        mensajeCierre: '',
+        closing_text: '',
         reward_badge_id: '',
         requires_registration: false,
         max_capacity: 0,
@@ -55,12 +58,20 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
         const all = await routesService.getAllAdmin();
         const data = all.find(r => r.id === id);
         if (data) {
+            const puntos = data.puntos || [];
+            const toMap = (list: unknown): Record<string, string> => {
+                const out: Record<string, string> = {};
+                if (Array.isArray(list)) puntos.forEach((id, i) => { if (typeof list[i] === 'string') out[id] = list[i]; });
+                else if (list && typeof list === 'object') Object.assign(out, list as Record<string, string>);
+                return out;
+            };
+            setJustMap(toMap(data.justificaciones));
+            setJustEnMap(toMap(data.justificaciones_en));
             setFormData({
                 ...data,
-                justificaciones: data.justificaciones || {},
                 recomendaciones: data.recomendaciones || []
             });
-            setSelectedSites(data.puntos || []);
+            setSelectedSites(puntos);
         }
         setLoading(false);
     };
@@ -88,13 +99,7 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
     };
 
     const handleJustificationChange = (siteId: string, value: string) => {
-        setFormData(prev => ({
-            ...prev,
-            justificaciones: {
-                ...(prev.justificaciones as Record<string, string> || {}),
-                [siteId]: value
-            }
-        }));
+        setJustMap(prev => ({ ...prev, [siteId]: value }));
     };
 
     const addRecommendation = () => {
@@ -127,7 +132,13 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
         e.preventDefault();
         setLoading(true);
         try {
-            const finalData = { ...formData, puntos: selectedSites };
+            const finalData = {
+                ...formData,
+                puntos: selectedSites,
+                justificaciones: selectedSites.map(id => justMap[id] ?? ''),
+                // El inglés se reordena igual que las paradas, para que no se desfase si se quitan o cambian sitios.
+                justificaciones_en: selectedSites.some(id => justEnMap[id]) ? selectedSites.map(id => justEnMap[id] ?? '') : undefined,
+            };
             if (routeId) {
                 await routesService.updateRoute({ ...finalData, id: routeId } as any);
             } else {
@@ -269,7 +280,7 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
                                         <label className="text-xs font-semibold">{site?.nombre}</label>
                                         <Textarea 
                                             rows={2}
-                                            value={(formData.justificaciones as any)?.[siteId] || ''}
+                                            value={justMap[siteId] || ''}
                                             onChange={(e) => handleJustificationChange(siteId, e.target.value)}
                                             placeholder="Por qué este sitio es parte de la ruta..."
                                         />
@@ -303,7 +314,7 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
                         </div>
                         <div className="space-y-2 md:col-span-2">
                             <label className="text-sm font-semibold">Mensaje de Cierre / Felicitaciones</label>
-                            <Textarea name="mensajeCierre" value={formData.mensajeCierre || ''} onChange={handleChange} rows={2} placeholder="¡Felicidades por completar la ruta!" />
+                            <Textarea name="closing_text" value={formData.closing_text || ''} onChange={handleChange} rows={2} placeholder="¡Felicidades por completar la ruta!" />
                         </div>
                     </div>
                 </TabsContent>
