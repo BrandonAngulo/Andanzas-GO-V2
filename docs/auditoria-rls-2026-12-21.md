@@ -36,3 +36,5 @@ Varias tablas comprueban admin con `select role from profiles …` en vez de `is
 2. Hallazgo 2 junto con el lote L3 de recompensas.
 3. Hallazgos 3 y 4 cuando se rediseñe el desbloqueo de insignias en servidor.
 4. Alias y clasificación semanal (Fase B) **después** de 1 y 2, para que el ranking no se pueda inflar.
+
+> Los hallazgos que siguen abiertos (2 parcial, 3, 4 y 5) tienen su plan en `docs/pendientes-blindaje-seguridad.md`.
