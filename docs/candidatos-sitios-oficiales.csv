@@ -1,0 +1,85 @@
+﻿prioridad,categoria_sugerida,nombre,lat,lng,barrio,fuente_oficial,nota
+A,Arquitectura,Casa Arzobispal / Antiguo Palacio Episcopal,3.450771,-76.535826,La Merced,Inventario de turismo (recursos turísticos),BIC de la Nación; junto a la Catedral.
+A,Arquitectura,Casa Proartes,3.449629,-76.53565,La Merced,Inventario de turismo (recursos turísticos),Casa patrimonial del centro con vocación cultural.
+A,Arquitectura,Claustro de San Joaquín,3.45027828341,-76.5338968287,San Pedro,Geovisor cultural (bienes inmuebles de la Nación),BIC de la Nación (Claustro de San Joaquín).
+A,Arquitectura,Edificio de Coltabaco,3.453515,-76.532696,San Pedro,Inventario de turismo (recursos turísticos),Arquitectura moderna del centro.
+A,Arquitectura,Palacio Nacional,3.452257,-76.532043,San Pedro,Inventario de turismo (recursos turísticos),BIC de la Nación (Palacio Nacional de Justicia); Plaza de Cayzedo.
+A,Centro cultural,Centro Cultural Comfandi Nelson Garcés Vernaza,3.4489,-76.534586,La Merced,Geovisor cultural (infraestructura cultural),Escenario en el centro; programación propia.
+A,Espacio público,Parque La Retreta,3.45514,-76.532756,Granada,Inventario de turismo (recursos turísticos),Grupo urbano del centro histórico.
+A,Espacio público,Parque Paseo Bolívar,3.454673,-76.533257,Centenario,Inventario de turismo (recursos turísticos),Grupo urbano; BIC de la Nación propuesto.
+A,Espacio público,Plazoleta del CAM,3.454063,-76.534159,,POT 2014 (sectores urbanos de interés cultural),Junto a la Plazoleta Jairo Varela.
+A,Hacienda histórica,Casa de Hacienda Piedra Grande,3.347991,-76.520513,PP1,Inventario de turismo (recursos turísticos),BIC de la Nación; sur de Cali.
+A,Iglesia,Iglesia Santuario de Fátima,3.461783,-76.534985,Granada,Inventario de turismo (recursos turísticos),BIC propuesto de la Nación; Granada.
+A,Iglesia,Templo San Fernando Rey,3.433326,-76.54191,3 de Julio,Inventario de turismo (recursos turísticos),Patrimonio de San Fernando.
+A,Monumento,Efraín y María (monumento),3.453967,-76.533693,Centenario,"Geovisor cultural (estatuas, monumentos y fuentes)",Referencia literaria (Jorge Isaacs).
+A,Monumento,Monumento Cuadriga Romana,3.450992,-76.544204,El Peñón,Inventario de turismo (recursos turísticos),Ícono turístico oficial.
+A,Monumento,Monumento Las Aves del Río,3.455519,-76.533182,Granada,Inventario de turismo (recursos turísticos),Ícono turístico oficial; Bulevar del Río.
+A,Monumento,Niche - Trompeta (monumento),3.454869,-76.534756,Centenario,"Geovisor cultural (estatuas, monumentos y fuentes)",Homenaje musical; encaja con la ruta de la salsa.
+A,Museo,Casa Museo de la Ciudad Hernán Martínez Satizábal,3.449807,-76.537386,La Merced,Geovisor cultural (infraestructura cultural),Inventario cultural oficial; en el centro histórico.
+A,Museo,Centro de Memoria Cultural,3.450214,-76.536536,La Merced,Geovisor cultural (infraestructura cultural),Memoria de la ciudad; verificar quién lo opera y horarios.
+A,Museo,Museo Arqueológico Julio César Cubillos (Univalle),3.376461,-76.534443,Ciudad Universitaria,Geovisor cultural (infraestructura cultural),"Arqueología regional; ya tenemos el campus de Univalle, enlazar."
+A,Museo,Museo Interactivo Abrakadabra,3.436527,-76.539369,3 de Julio,Geovisor cultural (infraestructura cultural),Museo para niñez y familias; buen encaje con juego y aprendizaje.
+A,Museo,Museo de Arte Colonial y Religioso,,,,Matriz de íconos de turismo (Secretaría de Turismo),Verificar que siga operando y dónde.
+A,Parque urbano,Bosque Municipal,3.449041,-76.56497,,POT 2014 (sectores urbanos de interés cultural),BIC grupo urbano; hoy no está en la app.
+A,Parque urbano,Parque de la Babilla,,,,Matriz de íconos de turismo (Secretaría de Turismo),Naturaleza urbana.
+A,Parque urbano,Parque del Acueducto,3.445774,-76.545452,,POT 2014 (sectores urbanos de interés cultural),"BIC grupo urbano; oeste, junto al río Cali."
+A,Patrimonio inmaterial,Carnaval del Cali Viejo,3.45615,-76.556152,Aguacatal,Geovisor cultural (referentes de manifestaciones),Manifestación municipal; no es un punto: es contenido + agenda.
+A,Patrimonio inmaterial,Macetas de Alfeñique,3.44717,-76.541051,San Antonio,Geovisor cultural (referentes de manifestaciones),Manifestación reconocida por el Ministerio de Cultura (2013).
+A,Plaza de mercado,Galería de Santa Elena (plaza de mercado),3.42775229266,-76.5206590629,Santa Elena,Geovisor cultural (bienes inmuebles de la Nación),BIC propuesto; plaza de mercado de Santa Elena.
+A,Plaza de mercado,Plaza de mercado Alfonso López,,,Alfonso López,Datos abiertos: plazas de mercado,Gastronomía popular; oriente.
+A,Plaza de mercado,Plaza de mercado El Porvenir,,,El Porvenir,Datos abiertos: plazas de mercado,Gastronomía popular.
+A,Plaza de mercado,Plaza de mercado Floresta,,,Floresta,Datos abiertos: plazas de mercado,Gastronomía popular.
+A,Plaza de mercado,Plaza de mercado Santa Elena,,,Santa Elena,Datos abiertos: plazas de mercado,Patrimonio gastronómico; coincide con la Galería de Santa Elena.
+A,Teatro,Sala Beethoven,3.452415,-76.537239,Centenario,Geovisor cultural (infraestructura cultural),Sala de música/teatro en el centro (junto a Bellas Artes).
+A,Teatro,Sala Julio Valencia,3.453007,-76.536871,Centenario,Geovisor cultural (infraestructura cultural),Sala del centro; verificar operador.
+A,Teatro,Teatro El Telón,3.45251,-76.545099,Normandia,Geovisor cultural (infraestructura cultural),Teatro del oeste de Cali.
+A,Teatro,Teatro LabArCa,3.446523,-76.537942,San Antonio,Geovisor cultural (infraestructura cultural),Teatro de San Antonio.
+A,Zona (ruta),Ruta de la Montaña: Villacarmelo y La Buitrera,,,Corregimientos,Matriz de íconos de turismo (Secretaría de Turismo),Modelar como RUTA.
+A,Zona (ruta),"Vuelta a Occidente: Los Andes, Pichindé, La Leonera, Felidia, El Saladito, La Elvira",,,Corregimientos,Matriz de íconos de turismo (Secretaría de Turismo),"Modelar como RUTA (ya existe la sección Rutas), con 1 parada por corregimiento."
+A,Zona patrimonial,Centro Histórico de Cali (sector urbano),3.448621,-76.535118,,POT 2014 (sectores urbanos de interés cultural),"Modelar como zona/ruta, no como un punto."
+B,Arquitectura,Edificio Laboratorios Squibb,3.46914783243,-76.5278561686,San Vicente,Geovisor cultural (bienes inmuebles de la Nación),BIC propuesto de la Nación; San Vicente.
+B,Arquitectura,Edificio Venezolano,3.47490957218,-76.5251978634,La Flora,Geovisor cultural (bienes inmuebles de la Nación),BIC propuesto de la Nación; La Flora (143 lotes en el listado).
+B,Arquitectura,Estación de Tren de La Viga,3.31996092171,-76.5254839451,La Viga,Geovisor cultural (bienes inmuebles de la Nación),BIC de la Nación; corregimiento de Pance.
+B,Arquitectura,Hospital Universitario Evaristo García,3.43049505188,-76.5450776006,San Fernando Viejo,Geovisor cultural (bienes inmuebles de la Nación),BIC de la Nación; San Fernando Viejo.
+B,Centro cultural,Centro Cultural Banco de la República (Cali),3.449885,-76.535704,La Merced,Inventario de turismo (recursos turísticos),Mismo conjunto del Museo del Oro Calima; modelar como un solo sitio con salas.
+B,Centro cultural,El Retiro (Centro de Desarrollo Comunitario),3.41036,-76.500396,El Retiro,Geovisor cultural (infraestructura cultural),Oriente; coincide con biblioteca El Retiro.
+B,Centro cultural,Fundación Casa de la Lectura,3.4482,-76.555271,Santa Teresita,Geovisor cultural (infraestructura cultural),Oeste de Cali; lectura y comunidad.
+B,Centro cultural,Fundación de Música y Arte Tierra Mestiza,3.432587,-76.543423,San Fernando Viejo,Geovisor cultural (infraestructura cultural),Formación artística; sumar como agente cultural.
+B,Deportes,Coliseo Evangelista Mora,3.42848,-76.539903,San Fernando Nuevo,Inventario de turismo (recursos turísticos),Patrimonio deportivo.
+B,Iglesia,Capilla La Milagrosa,3.43117,-76.538601,El Cedro,Inventario de turismo (recursos turísticos),Patrimonio religioso del sur del centro.
+B,Monumento,Ciudades Confederadas (monumento),3.455374,-76.531572,San Pedro,"Geovisor cultural (estatuas, monumentos y fuentes)",Centro.
+B,Monumento,Homenaje a la India Elena,3.429352,-76.524489,Santa Elena,"Geovisor cultural (estatuas, monumentos y fuentes)",Memoria indígena/urbana.
+B,Monumento,La Maceta (monumento),3.447034,-76.540531,San Antonio,"Geovisor cultural (estatuas, monumentos y fuentes)",Tradición de San Antonio (Macetas de Alfeñique).
+B,Monumento,Monumento a la Infancia,3.461817,-76.530956,Santa Mónica,Inventario de turismo (recursos turísticos),Obra en espacio público.
+B,Monumento,Árbol de la Vida (monumento),3.391621,-76.545404,El Gran Limonar,"Geovisor cultural (estatuas, monumentos y fuentes)",Sur.
+B,Museo,Fundación Andoke (zoocriadero de mariposas),3.42633,-76.572112,El Mango - La Reforma,Geovisor cultural (infraestructura cultural),Naturaleza en el occidente; confirmar visitas.
+B,Museo,Museo Etnográfico y Arqueológico Lili,3.338053,-76.521268,PP4-PP5,Geovisor cultural (infraestructura cultural),Sur de Cali; confirmar horarios.
+B,Museo,Museo Geológico Ingeominas,3.375121,-76.541005,La Playa,Geovisor cultural (infraestructura cultural),Ciencia y territorio; confirmar acceso.
+B,Museo,Museo del Vinagre,3.453099,-76.551425,Santa Rita,Geovisor cultural (infraestructura cultural),Museo de tema particular; confirmar apertura al público.
+B,Parque natural,Ecoparque Aguacatal,3.46116,-76.579062,,POT 2014 (ecoparques),Oeste.
+B,Parque natural,Ecoparque Bataclán,3.462019,-76.537962,,POT 2014 (ecoparques),Norte.
+B,Parque natural,Ecoparque Cerro de la Bandera,3.395457,-76.563002,,POT 2014 (ecoparques),Ladera sur.
+B,Parque natural,Ecoparque Pisamos,3.440287,-76.482188,,POT 2014 (ecoparques),Oriente.
+B,Parque natural,Ecoparque Villa del Lago,3.432099,-76.488933,,POT 2014 (ecoparques),Oriente.
+B,Parque natural,Ecoparque de la Vida,3.451141,-76.570654,,POT 2014 (ecoparques),Oeste.
+B,Parque natural,Ecoparque del Agua Navarro,3.391014,-76.492614,,POT 2014 (ecoparques),Oriente/rural.
+B,Parque urbano,Manzana T y Parque Uribe Uribe,3.456153,-76.53143,,POT 2014 (sectores urbanos de interés cultural),Granada/Centro.
+B,Parque urbano,Parque El Templete,3.426194,-76.539563,,POT 2014 (sectores urbanos de interés cultural),San Fernando.
+B,Parque urbano,Parque Santa Rosa,3.447289,-76.532098,,POT 2014 (sectores urbanos de interés cultural),Centro.
+B,Parque urbano,Parque de Miraflores,3.438079,-76.539079,,POT 2014 (sectores urbanos de interés cultural),San Fernando.
+B,Parque urbano,Parque de Versalles,3.464402,-76.526533,,POT 2014 (sectores urbanos de interés cultural),Norte.
+B,Parque urbano,Parque del Triángulo San Fernando Viejo,3.435565,-76.542069,,POT 2014 (sectores urbanos de interés cultural),San Fernando Viejo.
+B,Patrimonio,Barrio San Fernando (patrimonio histórico y turístico),,,San Fernando,Matriz de íconos de turismo (Secretaría de Turismo),Zona/barrio; la ruta ya tiene 6+ sitios cercanos.
+B,Patrimonio inmaterial,Adoración del Niño Dios,3.317555,-76.508796,Cascajal,Geovisor cultural (referentes de manifestaciones),Propuesta municipal; Cascajal.
+B,Patrimonio inmaterial,Rogativas a la Virgen,3.449089,-76.475885,Playa Renaciente,Geovisor cultural (referentes de manifestaciones),Propuesta municipal.
+B,Teatro,Escenario Proyecto Oriente,3.450544,-76.510658,El Troncal,Geovisor cultural (infraestructura cultural),Escenario del oriente; equilibra la cobertura territorial.
+B,Teatro,Sala de Teatro Univalle,3.370612,-76.53722,Ciudad Campestre,Geovisor cultural (infraestructura cultural),Campus Meléndez.
+B,Teatro,Teatrino Brisas de Mayo,3.415347,-76.561852,Brisas de Mayo,Geovisor cultural (infraestructura cultural),Ladera (Siloé); teatrino comunitario.
+B,Teatro,Teatrino La Unión,3.412519,-76.512318,Unión de Vivienda Popular,Geovisor cultural (infraestructura cultural),Oriente; teatrino comunitario.
+B,Zona gastronómica,Calle Novena (zona gastronómica),,,,Matriz de íconos de turismo (Secretaría de Turismo),"Zona, no punto."
+B,Zona gastronómica,Calle Quinta y zona Alameda,,,,Matriz de íconos de turismo (Secretaría de Turismo),"Zona, no punto."
+B,Zona patrimonial,San Juan Bosco y Santa Rosa (sector urbano),3.444693,-76.535491,,POT 2014 (sectores urbanos de interés cultural),Modelar como zona/ruta.
+C,Arquitectura,Club Campestre de Cali,3.36824301027,-76.5454964364,Club Campestre,Geovisor cultural (bienes inmuebles de la Nación),Club privado; solo si hay visitas guiadas.
+C,Teatro,Teatrino Cosmocentro,3.415634,-76.54925,El Lido,Geovisor cultural (infraestructura cultural),Dentro de un centro comercial.
+C,Teatro,Teatrino La 14 de Calima,3.485543,-76.498746,Calima,Geovisor cultural (infraestructura cultural),Dentro de un supermercado/centro comercial.
+C,Teatro,Teatrino Trade Center,3.372324,-76.539909,Ciudad Campestre,Geovisor cultural (infraestructura cultural),Dentro de un centro comercial.
