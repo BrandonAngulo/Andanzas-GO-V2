@@ -61,7 +61,7 @@ export const recorridoService = {
       supabase.from('user_route_progress').select('status, visited_stop_ids').eq('user_id', userId),
       supabase.from('user_word_of_day').select('total_claims, current_streak').eq('user_id', userId).maybeSingle(),
       supabase.from('user_topic_mastery').select('attempts, mastery').eq('user_id', userId),
-      supabase.from('game_sessions').select('correct_answers, max_correct_streak').eq('user_id', userId).eq('status', 'completed'),
+      supabase.from('game_sessions').select('correct_answers, max_correct_streak').eq('user_id', userId).eq('status', 'completed').gt('answered_questions', 0),
       supabase.from('content_submissions').select('id', { count: 'exact', head: true }).eq('user_id', userId),
     ]);
 

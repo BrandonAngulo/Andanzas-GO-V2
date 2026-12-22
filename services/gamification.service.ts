@@ -41,8 +41,8 @@ export const gamificationService = {
             .order('started_at', { ascending: false });
         if (error) throw error;
         const sessions = data || [];
-        // Misma regla que «Tu recorrido»: solo cuentan las partidas terminadas.
-        const completed = sessions.filter(session => session.status === 'completed' || session.completed_at);
+        // Misma regla que «Tu recorrido»: solo cuentan las partidas terminadas y con al menos una respuesta.
+        const completed = sessions.filter(session => (session.status === 'completed' || session.completed_at) && (session.answered_questions || 0) > 0);
         // «total_questions» es el tamaño del set planeado, no lo respondido: la precisión se mide sobre lo respondido.
         const questions = completed.reduce((sum, session) => sum + (session.answered_questions || 0), 0);
         const correct = completed.reduce((sum, session) => sum + (session.correct_answers || 0), 0);
