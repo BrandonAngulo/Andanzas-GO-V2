@@ -13,6 +13,7 @@ import { LazyImage } from '../ui/lazy-image';
 import { DEFAULT_EVENT_IMAGE } from '../../lib/route-media';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import PublicaCta from '../shared/PublicaCta';
+import { SectionIntro } from '../ui/SectionIntro';
 import { isEventOver } from '../../lib/event-time';
 
 interface EventosPanelProps {
@@ -260,6 +261,13 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-[92rem] px-4 pb-10 md:px-6">
+        <SectionIntro
+          className="pt-3 md:pt-4"
+          title={es ? 'Agenda cultural' : 'Cultural agenda'}
+          description={es
+            ? 'Lo que pasa en Cali en los próximos días: conciertos, obras, exposiciones y encuentros. Filtrá por fecha para ver qué hay y dónde.'
+            : 'What is happening in Cali in the coming days: concerts, plays, exhibitions and gatherings. Filter by date to see what is on and where.'}
+        />
         {/* Buscador y filtros pegados arriba: no se pierde la búsqueda al recorrer la agenda. */}
         <StickyToolbar>
         {/* Buscador propio solo en celular (en PC busca el del encabezado). */}

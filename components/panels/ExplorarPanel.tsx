@@ -14,6 +14,7 @@ import { Search, X, Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOp
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
 import PublicaCta from '../shared/PublicaCta';
+import { SectionIntro } from '../ui/SectionIntro';
 import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
 
 // --- Reusable Card Components for the Feed ---
@@ -222,6 +223,13 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
   return (
     <ScrollArea className="h-full">
       <div className="mx-auto max-w-[92rem] px-4 pb-12 md:px-6">
+        <SectionIntro
+          className="pt-3 md:pt-4"
+          title={es ? 'Lugares para visitar' : 'Places to visit'}
+          description={es
+            ? 'Museos, teatros, murales, bibliotecas y rincones con historia en Cali. Tocá uno para ver cómo llegar, el horario y qué lo hace especial.'
+            : 'Museums, theaters, murals, libraries and corners full of history in Cali. Tap one to see how to get there, opening hours and what makes it special.'}
+        />
         {/* Buscador y filtros pegados arriba: no se pierde la búsqueda al recorrer la lista. */}
         <StickyToolbar>
         {/* Buscador propio solo en celular (en PC busca el del encabezado). */}

@@ -21,6 +21,7 @@ import { RequestCustomRouteModal } from './RequestCustomRouteModal';
 import { toast } from 'sonner';
 import { RouteDiscoveryCard } from '../routes/RouteDiscoveryCard';
 import { RoutesEmptyState } from '../routes/RoutesEmptyState';
+import { SectionIntro } from '../ui/SectionIntro';
 
 interface RutasPanelProps {
     rutas: Ruta[];
@@ -238,7 +239,31 @@ const RutasPanel: React.FC<RutasPanelProps> = ({ rutas, suggestedRoutes, newPoin
     return (
         <div className="h-full overflow-y-auto overscroll-contain">
             <div className="mx-auto max-w-[92rem] px-3 pb-28 pt-3 sm:px-5 sm:pb-8">
-                <p className="mb-3 text-label text-muted-foreground">{language === 'es' ? `${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.` : `${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`}</p>
+                {(() => {
+                    const es = language === 'es';
+                    const intro = activeTab === 'por-andar'
+                        ? {
+                            title: es ? 'Rutas por andar' : 'Routes to walk',
+                            description: es ? 'Las rutas que guardaste para hacer más adelante. Cuando quieras, abrí una y empezá.' : 'Routes you saved for later. Open one whenever you want to start.',
+                        }
+                        : activeTab === 'crear'
+                            ? {
+                                title: es ? 'Crear mi propia ruta' : 'Create my own route',
+                                description: es ? 'Elegí las paradas, dale un nombre y guardala para recorrerla cuando quieras.' : 'Choose the stops, give it a name and save it to walk whenever you like.',
+                            }
+                        : activeTab === 'mis-rutas'
+                            ? {
+                                title: es ? 'Mis rutas' : 'My routes',
+                                description: es ? 'Armá tu propio recorrido eligiendo paradas, o pedinos una ruta diseñada para tu grupo.' : 'Build your own route by choosing stops, or ask us for one designed for your group.',
+                            }
+                            : {
+                                title: es ? 'Rutas para recorrer Cali' : 'Routes to explore Cali',
+                                description: es
+                                    ? `Cada ruta une varias paradas en un recorrido de pocas horas. Elegí una y empezala cuando quieras, a tu ritmo. Hay ${suggestedRoutes.length} rutas y ${discoveryStopCount} paradas por descubrir.`
+                                    : `Each route links several stops into a walk of a few hours. Pick one and start whenever you like, at your own pace. There are ${suggestedRoutes.length} routes and ${discoveryStopCount} stops to discover.`,
+                            };
+                    return <SectionIntro title={intro.title} description={intro.description} />;
+                })()}
 
                 {currentRoute && (
                     <section className="mb-4" aria-label={language === 'es' ? 'Tu ruta en curso' : 'Your route in progress'}>

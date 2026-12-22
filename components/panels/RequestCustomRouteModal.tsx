@@ -8,7 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { customRoutesService } from '../../services/customRoutes.service';
 import { settingsService } from '../../services/settings.service';
 import { Compass, CheckCircle2, AlertCircle, CalendarClock, Contact, Users, Accessibility, ShieldCheck } from 'lucide-react';
-
+
 import { useI18n } from '../../i18n';
 interface Props { open: boolean; onOpenChange: (open: boolean) => void }
 const DEFAULT_MIN_NOTICE_DAYS = 7;
@@ -77,6 +77,10 @@ export const RequestCustomRouteModal: React.FC<Props> = ({ open, onOpenChange })
         {success ? <div className="py-10 text-center space-y-4"><CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" /><h3 className="text-xl font-bold">{t('custom.solicitudRecibidad67')}</h3><p className="text-sm text-muted-foreground max-w-md mx-auto">{t('custom.revisaremosViabilidadY5c2')}</p><Button onClick={() => close(false)}>{t('custom.entendido3f3')}</Button></div> :
         <form onSubmit={submit} className="space-y-6 mt-4">
             {error && <div role="alert" className="p-3 bg-red-500/10 text-red-700 rounded-xl flex gap-2 text-sm"><AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />{error}</div>}
+            <div className="rounded-2xl bg-accent p-4 space-y-3">
+                <div><p className="font-semibold text-sm">{t('custom.whatIsTitle')}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('custom.whatIsBody')}</p></div>
+                <div><p className="font-semibold text-sm">{t('custom.howTitle')}</p><ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs leading-relaxed text-muted-foreground"><li>{t('custom.howStep1')}</li><li>{t('custom.howStep2')}</li><li>{t('custom.howStep3')}</li></ol></div>
+            </div>
             <div className="rounded-2xl border bg-amber-500/5 border-amber-500/20 p-4 flex gap-3"><CalendarClock className="w-5 h-5 text-amber-600 shrink-0" /><div><p className="font-semibold text-sm">{t('custom.minNotice', { n: minNoticeDays })}</p><p className="text-xs text-muted-foreground">{t('custom.laSolicitudNo84b')}</p></div></div>
 
             <fieldset className="space-y-3"><legend className="font-bold flex items-center gap-2"><Contact className="w-4 h-4 text-primary" />{t('custom.datosDeContactoc82')}</legend><div className="grid sm:grid-cols-2 gap-3">
