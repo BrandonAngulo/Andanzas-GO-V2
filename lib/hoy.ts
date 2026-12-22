@@ -100,7 +100,9 @@ export function suggestPlan(
       const site = (e.siteId && siteById.get(e.siteId)) || sites.find((s) => s.nombre === e.lugar);
       return { e, site, key: site ? getCategoryKey(site.tipo) : ('otros' as CategoryKey) };
     })
-    .filter(({ key, e }) => matchesMood(key) || e.organizer === 'Andanzas Centro Cultural');
+    // Los eventos en curso (ya empezaron y siguen: el alumbrado, una feria) entran siempre: suelen estar repartidos
+    // por la ciudad, sin un lugar propio que los encaje en un ánimo.
+    .filter(({ key, e }) => matchesMood(key) || e.organizer === 'Andanzas Centro Cultural' || new Date(e.fecha).getTime() < startOfToday().getTime());
   const chosenEvent = events.length ? events[Math.floor(rand() * Math.min(events.length, 3))] : null;
 
   const out: Suggestion[] = [];
