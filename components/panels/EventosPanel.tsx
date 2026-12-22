@@ -14,7 +14,7 @@ import { DEFAULT_EVENT_IMAGE } from '../../lib/route-media';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
 import PublicaCta from '../shared/PublicaCta';
 import { SectionIntro } from '../ui/SectionIntro';
-import { isEventOver } from '../../lib/event-time';
+import { isEventOver, eventOverlapsDays } from '../../lib/event-time';
 
 interface EventosPanelProps {
   eventos: Evento[];
@@ -167,15 +167,13 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       const parts = specificDate.split('-');
       if (parts.length === 3) {
         const specD = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-        result = result.filter(e => startOfDay(new Date(e.fecha)).getTime() === specD.getTime());
+        result = result.filter(e => eventOverlapsDays(e, specD));
       }
     } else if (dateFilter === 'today') {
-      result = result.filter(e => startOfDay(new Date(e.fecha)).getTime() === todayStart.getTime());
+      // «Hoy» incluye lo que ya empezó y sigue en curso (el alumbrado, una feria, una muestra).
+      result = result.filter(e => eventOverlapsDays(e, todayStart));
     } else if (dateFilter === 'week') {
-      result = result.filter(e => {
-        const eDate = new Date(e.fecha);
-        return eDate >= todayStart && eDate <= nextWeek;
-      });
+      result = result.filter(e => eventOverlapsDays(e, todayStart, nextWeek));
     }
 
     if (categoryFilter !== ALL_TYPES) {
