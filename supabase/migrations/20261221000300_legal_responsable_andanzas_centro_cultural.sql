@@ -1,5 +1,5 @@
 -- 21-dic-2026 — Textos legales: responsable = «Andanzas Centro Cultural» (decisión del dueño, provisional).
--- PROPUESTA: NO aplicada. Se aplica en V3 solo con la aprobación del dueño.
+-- APLICADA el 21-dic-2026 en V3, con la aprobación del dueño.
 --
 -- Los Términos y la Política de Privacidad publicados tenían el marcador «[Nombre legal completo]».
 -- Se deja el responsable como «Andanzas Centro Cultural», sin nombre de persona. Se quita «(persona natural)»
