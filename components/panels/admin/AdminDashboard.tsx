@@ -30,6 +30,7 @@ import { AdminDocumentosLegales } from './AdminDocumentosLegales';
 import { AdminDictionary } from './AdminDictionary';
 import { AdminBadges } from './AdminBadges';
 import { JuegosAnalyticsPanel } from './JuegosAnalyticsPanel';
+import { AdminContentHealth } from './AdminContentHealth';
 import { userService } from '../../../services/user.service';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { toast } from 'sonner';
@@ -259,26 +260,69 @@ const AdminOverview = () => {
     );
 };
 
-const AdminGeneral = () => (
+const AdminGeneral = ({ onGo }: { onGo: (tab: AdminTab) => void }) => (
     <Tabs defaultValue="indicadores" className="space-y-3">
         <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto p-1 scrollbar-none">
             <TabsTrigger value="indicadores" className="min-w-max flex-none py-2">Indicadores</TabsTrigger>
+            <TabsTrigger value="salud" className="min-w-max flex-none py-2">Salud del contenido</TabsTrigger>
             <TabsTrigger value="inventario" className="min-w-max flex-none py-2">Inventario</TabsTrigger>
             <TabsTrigger value="juegos" className="min-w-max flex-none py-2">Analítica de juegos</TabsTrigger>
         </TabsList>
         <TabsContent value="indicadores"><AdminMetricas /></TabsContent>
+        <TabsContent value="salud"><AdminContentHealth onGo={onGo} /></TabsContent>
         <TabsContent value="inventario"><AdminOverview /></TabsContent>
         <TabsContent value="juegos"><JuegosAnalyticsPanel /></TabsContent>
     </Tabs>
 );
 
+type AdminTab = 'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'propuestas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda';
+
+/** Las 20 secciones, agrupadas por lo que se hace en ellas (no por orden de creación). */
+const ADMIN_GROUPS: { id: string; label: string; icon: React.ElementType; tabs: { id: AdminTab; label: string; icon: React.ElementType; adminOnly?: boolean }[] }[] = [
+    { id: 'resumen', label: 'Resumen', icon: Activity, tabs: [
+        { id: 'overview', label: 'General', icon: ShieldAlert },
+    ] },
+    { id: 'lugares', label: 'Lugares y agenda', icon: Landmark, tabs: [
+        { id: 'sitios', label: 'Sitios', icon: Landmark },
+        { id: 'eventos', label: 'Eventos', icon: Calendar },
+        { id: 'noticias', label: 'Noticias', icon: Megaphone },
+        { id: 'rutas', label: 'Rutas', icon: Map },
+        { id: 'rutas_personalizadas', label: 'Solicitudes de rutas', icon: Map },
+    ] },
+    { id: 'aprender', label: 'Aprender', icon: BookOpen, tabs: [
+        { id: 'paquesepas', label: "Pa' que sepás", icon: BookOpen },
+        { id: 'sabias_que', label: 'Sabías que', icon: HelpCircle },
+        { id: 'dictionary', label: 'Diccionario', icon: BookOpen },
+    ] },
+    { id: 'juego', label: 'Juego y premios', icon: Gamepad2, tabs: [
+        { id: 'juegos', label: 'Juegos', icon: Gamepad2 },
+        { id: 'insignias', label: 'Insignias', icon: Award },
+        { id: 'avatares', label: 'Avatares', icon: User },
+    ] },
+    { id: 'comunidad', label: 'Comunidad', icon: Users, tabs: [
+        { id: 'propuestas', label: 'Propuestas', icon: Inbox },
+        { id: 'alianzas', label: 'Alianzas', icon: Handshake },
+        { id: 'usuarios', label: 'Usuarios', icon: Users, adminOnly: true },
+        { id: 'legal', label: 'Legal y moderación', icon: ShieldAlert },
+    ] },
+    { id: 'sitio', label: 'La app', icon: Settings, tabs: [
+        { id: 'banners', label: 'Banners', icon: Image },
+        { id: 'institucional', label: 'Institucional', icon: Info },
+        { id: 'ayuda', label: 'Textos de ayuda', icon: HelpCircle },
+        { id: 'settings', label: 'Ajustes', icon: Settings },
+    ] },
+];
+
 const AdminDashboard: React.FC = () => {
     const { userProfile, setUserProfile } = useUserData();
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState<'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'propuestas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda'>('overview');
+    const [activeTab, setActiveTab] = useState<AdminTab>('overview');
     const [showIntroModal, setShowIntroModal] = useState(false);
     const isAdmin = userProfile?.role === 'admin';
     const hasManagementAccess = isAdmin || userProfile?.role === 'editor';
+    const visibleGroups = ADMIN_GROUPS.filter(g => g.tabs.some(t => !t.adminOnly || isAdmin));
+    const activeGroup = visibleGroups.find(g => g.tabs.some(t => t.id === activeTab)) ?? visibleGroups[0];
+    const groupTabs = activeGroup.tabs.filter(t => !t.adminOnly || isAdmin);
 
     useEffect(() => {
         if (hasManagementAccess && userProfile && userProfile.admin_tutorial_version !== ADMIN_TUTORIAL_VERSION) {
@@ -333,153 +377,49 @@ const AdminDashboard: React.FC = () => {
                     </p>
                 </div>
 
-                <nav aria-label="Secciones de administración" className="sticky top-0 z-20 mb-2.5 flex flex-nowrap gap-1 overflow-x-auto rounded-xl border bg-background/95 p-1.5 shadow-sm backdrop-blur-md scrollbar-none [&>button]:h-9 [&>button]:shrink-0 [&>button]:px-2.5 [&>button]:text-xs [&>button>svg]:mr-1.5 [&>button>svg]:h-3.5 [&>button>svg]:w-3.5">
-                    <Button 
-                        variant={activeTab === 'overview' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('overview')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <ShieldAlert className="w-4 h-4 mr-2" /> General
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'avatares' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('avatares')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <User className="w-4 h-4 mr-2" /> Avatares
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'settings' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('settings')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Settings className="w-4 h-4 mr-2" /> Ajustes
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'sabias_que' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('sabias_que')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <HelpCircle className="w-4 h-4 mr-2" /> Sabías que
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'paquesepas' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('paquesepas')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <BookOpen className="w-4 h-4 mr-2" /> Pa' que sepás
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'rutas' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('rutas')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Map className="w-4 h-4 mr-2" /> Rutas
-                    </Button>
-                    <Button
-                        variant={activeTab === 'dictionary' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('dictionary')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <BookOpen className="w-4 h-4 mr-2" /> Diccionario
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'rutas_personalizadas' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('rutas_personalizadas')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Map className="w-4 h-4 mr-2" /> Solicitudes Rutas
-                    </Button>
-                    <Button
-                        variant={activeTab === 'alianzas' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('alianzas')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Handshake className="w-4 h-4 mr-2" /> Alianzas
-                    </Button>
-                    <Button
-                        variant={activeTab === 'propuestas' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('propuestas')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Inbox className="w-4 h-4 mr-2" /> Propuestas
-                    </Button>
-                    <Button
-                        variant={activeTab === 'sitios' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('sitios')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Landmark className="w-4 h-4 mr-2" /> Sitios
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'eventos' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('eventos')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Calendar className="w-4 h-4 mr-2" /> Eventos
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'noticias' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('noticias')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Megaphone className="w-4 h-4 mr-2" /> Noticias
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'juegos' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('juegos')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Gamepad2 className="w-4 h-4 mr-2" /> Juegos
-                    </Button>
-                    <Button
-                        variant={activeTab === 'insignias' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('insignias')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Award className="w-4 h-4 mr-2" /> Insignias
-                    </Button>
-                    <Button
-                        variant={activeTab === 'institucional' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('institucional')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Info className="w-4 h-4 mr-2" /> Institucional
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'banners' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('banners')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <Image className="w-4 h-4 mr-2" /> Banners
-                    </Button>
-                    <Button
-                        variant={activeTab === 'ayuda' ? 'default' : 'outline'}
-                        onClick={() => setActiveTab('ayuda')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <HelpCircle className="w-4 h-4 mr-2" /> Textos de Ayuda
-                    </Button>
-                    <Button 
-                        variant={activeTab === 'legal' ? 'default' : 'outline'} 
-                        onClick={() => setActiveTab('legal')}
-                        className="rounded-full whitespace-nowrap"
-                    >
-                        <ShieldAlert className="w-4 h-4 mr-2" /> Legal y Moderación
-                    </Button>
-                    {userProfile?.role === 'admin' && (
-                        <Button 
-                            variant={activeTab === 'usuarios' ? 'default' : 'outline'} 
-                            onClick={() => setActiveTab('usuarios')}
-                            className="rounded-full"
-                        >
-                            <Users className="w-4 h-4 mr-2" /> Usuarios
-                        </Button>
+                <nav aria-label="Secciones de administración" className="sticky top-0 z-20 mb-2.5 space-y-1.5 rounded-xl border bg-background/95 p-1.5 shadow-sm backdrop-blur-md">
+                    <div role="tablist" aria-label="Áreas" className="flex flex-nowrap gap-1 overflow-x-auto scrollbar-none">
+                        {visibleGroups.map(g => {
+                            const Icon = g.icon;
+                            const current = g.id === activeGroup.id;
+                            return (
+                                <Button
+                                    key={g.id}
+                                    role="tab"
+                                    aria-selected={current}
+                                    variant={current ? 'default' : 'outline'}
+                                    onClick={() => setActiveTab(g.tabs.find(t => !t.adminOnly || isAdmin)!.id)}
+                                    className="h-9 shrink-0 rounded-full px-3 text-xs whitespace-nowrap"
+                                >
+                                    <Icon className="mr-1.5 h-3.5 w-3.5" /> {g.label}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                    {groupTabs.length > 1 && (
+                        <div role="tablist" aria-label={activeGroup.label} className="flex flex-nowrap gap-1 overflow-x-auto border-t pt-1.5 scrollbar-none">
+                            {groupTabs.map(t => {
+                                const Icon = t.icon;
+                                const current = t.id === activeTab;
+                                return (
+                                    <Button
+                                        key={t.id}
+                                        role="tab"
+                                        aria-selected={current}
+                                        variant={current ? 'secondary' : 'ghost'}
+                                        onClick={() => setActiveTab(t.id)}
+                                        className={`h-8 shrink-0 rounded-full px-2.5 text-xs whitespace-nowrap ${current ? 'font-semibold ring-1 ring-primary/30' : ''}`}
+                                    >
+                                        <Icon className="mr-1.5 h-3.5 w-3.5" /> {t.label}
+                                    </Button>
+                                );
+                            })}
+                        </div>
                     )}
                 </nav>
 
                 <div className="ui-density-compact min-h-0">
-                    {activeTab === 'overview' && <AdminGeneral />}
+                    {activeTab === 'overview' && <AdminGeneral onGo={setActiveTab} />}
                     {activeTab === 'avatares' && <AdminAvatarsManager />}
                     {activeTab === 'sabias_que' && <CuriousFactsManager />}
                     {activeTab === 'paquesepas' && <AdminCuriosidades />}
