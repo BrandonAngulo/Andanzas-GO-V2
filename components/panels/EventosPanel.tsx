@@ -12,7 +12,7 @@ import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
 import { DEFAULT_EVENT_IMAGE } from '../../lib/route-media';
 import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolbar';
-import PublicaCta from '../shared/PublicaCta';
+import PublicaCta, { PublicaPill } from '../shared/PublicaCta';
 import { SectionIntro } from '../ui/SectionIntro';
 import { isEventOver, eventOverlapsDays } from '../../lib/event-time';
 
@@ -261,6 +261,7 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       <div className="mx-auto max-w-[92rem] px-4 pb-10 md:px-6">
         <SectionIntro
           className="pt-3 md:pt-4"
+          action={onPublish ? <PublicaPill onOpen={onPublish} /> : undefined}
           title={es ? 'Agenda cultural' : 'Cultural agenda'}
           description={es
             ? 'Lo que pasa en Cali en los próximos días: conciertos, obras, exposiciones y encuentros. Filtrá por fecha para ver qué hay y dónde.'

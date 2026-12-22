@@ -34,4 +34,24 @@ const PublicaCta: React.FC<PublicaCtaProps> = ({ onOpen, text, className }) => {
   );
 };
 
+/** Versión corta, en forma de botón, para ponerla arriba de una pantalla (junto al titular). */
+export const PublicaPill: React.FC<{ onOpen: () => void; className?: string }> = ({ onOpen, className }) => {
+  const { language } = useI18n();
+  const es = language === 'es';
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        'inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-label font-semibold text-primary transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        className,
+      )}
+    >
+      <Megaphone className="h-4 w-4" aria-hidden="true" />
+      <span className="hidden sm:inline">{es ? 'Publicá en Andanzas' : 'Publish with us'}</span>
+      <span className="sm:hidden">{es ? 'Publicá' : 'Publish'}</span>
+    </button>
+  );
+};
+
 export default PublicaCta;

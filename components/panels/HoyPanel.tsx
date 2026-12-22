@@ -29,6 +29,7 @@ import { MOODS, suggestPlan, upcomingEvents, type MoodId, type Suggestion } from
 import { WordOfTheDayCard } from '../dictionary/WordOfTheDayCard';
 import { DictionaryDetail } from '../dictionary/DictionaryDetail';
 import { DailyQuestion } from '../views/DailyQuestion';
+import PublicaCta from '../shared/PublicaCta';
 import { AndiMark } from '../layout/AndiMark';
 import { CartaDeHoy, type Plato } from './hoy/CartaDeHoy';
 
@@ -487,6 +488,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         )}
       </div>
       {plan.length > 0 && <AnotherButton label={es ? 'Otro plan' : 'Another plan'} onClick={() => setSeed(rnd())} />}
+      <PublicaCta onOpen={() => onNavigate('publica')} text={es ? 'Proponé un lugar que la ciudad debería conocer.' : 'Suggest a place the city should know.'} />
     </div>
   );
 
@@ -508,6 +510,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
         );
       })}
       <MoreLink label={es ? 'Ver toda la agenda' : 'See the full agenda'} onClick={() => onNavigate('eventos')} />
+      <PublicaCta className="mt-2" onOpen={() => onNavigate('publica')} text={es ? 'Proponé un evento, con su afiche o piezas oficiales.' : 'Suggest an event, with its poster or official pieces.'} />
     </div>
   );
 

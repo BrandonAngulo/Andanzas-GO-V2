@@ -13,7 +13,7 @@ import { FilterButton, ActiveFilterTags, FilterTag } from '../shared/FilterToolb
 import { Search, X, Accessibility, Ear, Eye, Music, Utensils, Paintbrush, BookOpen, Trees, Landmark, ArrowRight, Sparkles, Library, Route, CalendarDays, Gamepad2, Star } from 'lucide-react';
 import { useUserData } from '../../contexts/UserDataContext';
 import type { Imperdible } from '../../lib/imperdibles';
-import PublicaCta from '../shared/PublicaCta';
+import PublicaCta, { PublicaPill } from '../shared/PublicaCta';
 import { SectionIntro } from '../ui/SectionIntro';
 import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
 
@@ -225,6 +225,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
       <div className="mx-auto max-w-[92rem] px-4 pb-12 md:px-6">
         <SectionIntro
           className="pt-3 md:pt-4"
+          action={onPublish ? <PublicaPill onOpen={onPublish} /> : undefined}
           title={es ? 'Lugares para visitar' : 'Places to visit'}
           description={es
             ? 'Museos, teatros, murales, bibliotecas y rincones con historia en Cali. Tocá uno para ver cómo llegar, el horario y qué lo hace especial.'
