@@ -36,16 +36,18 @@ export const gamificationService = {
     async getUserGameSummary(userId: string) {
         const { data, error } = await supabase
             .from('game_sessions')
-            .select('id,total_score,total_questions,correct_answers,max_correct_streak,status,completed_at')
+            .select('id,total_score,answered_questions,correct_answers,max_correct_streak,status,completed_at')
             .eq('user_id', userId)
             .order('started_at', { ascending: false });
         if (error) throw error;
         const sessions = data || [];
+        // Misma regla que «Tu recorrido»: solo cuentan las partidas terminadas.
         const completed = sessions.filter(session => session.status === 'completed' || session.completed_at);
-        const questions = completed.reduce((sum, session) => sum + (session.total_questions || 0), 0);
+        // «total_questions» es el tamaño del set planeado, no lo respondido: la precisión se mide sobre lo respondido.
+        const questions = completed.reduce((sum, session) => sum + (session.answered_questions || 0), 0);
         const correct = completed.reduce((sum, session) => sum + (session.correct_answers || 0), 0);
         return {
-            sessions: sessions.length,
+            sessions: completed.length,
             score: completed.reduce((sum, session) => sum + (session.total_score || 0), 0),
             questions,
             correct,
