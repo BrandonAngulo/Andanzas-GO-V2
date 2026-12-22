@@ -9,7 +9,7 @@ import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { Heart, MessageSquare, Route as RouteIcon, Flag, Trophy, Award, LogIn, UserCircle, UserPlus, Loader2, Chrome, Settings, MapPin, Share2, Map, Star, Trash2, Camera, Edit2, Info, ImageIcon, Coins, Gem, Sparkles, Flame, Target, Gamepad2, Calendar, Gift, TrendingUp, ChevronRight } from 'lucide-react';
+import { Heart, MessageSquare, Route as RouteIcon, Flag, Trophy, Award, LogIn, UserCircle, UserPlus, Loader2, Chrome, Settings, MapPin, Share2, Map, Star, Trash2, Camera, Edit2, Info, ImageIcon, Coins, Gem, Sparkles, Flame, Target, Gamepad2, Calendar, Gift, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { BadgeCard } from '../shared/BadgeCard';
 import { BadgeDetailDialog } from '../shared/BadgeDetailDialog';
@@ -506,6 +506,43 @@ export const GameProfilePane: React.FC<{ open: boolean; onClose: () => void; onG
     );
 };
 
+// Resumen de juego dentro del perfil general (el «perfil de juego» completo vive dentro de Juegos).
+function GameSummarySection({ onGoPlay }: { onGoPlay: () => void }) {
+    const { t } = useI18n();
+    const { user } = useAuth();
+    const [summary, setSummary] = useState<{ sessions: number; score: number; questions: number; correct: number; accuracy: number; bestStreak: number } | null>(null);
+    useEffect(() => {
+        if (!user) return;
+        let alive = true;
+        gamificationService.getUserGameSummary(user.id).then(r => { if (alive) setSummary(r); }).catch((error) => console.error('Error loading game summary', error));
+        return () => { alive = false; };
+    }, [user]);
+    if (!user || !summary) return null;
+    return (
+        <div className="space-y-3">
+            <h3 className="font-semibold text-sm flex items-center gap-2"><Gamepad2 className="h-4 w-4 text-primary" /> {t('prof.gameSection')}</h3>
+            {summary.sessions === 0 ? (
+                <Card className="border-none shadow-sm bg-card">
+                    <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
+                        <p className="text-xs leading-relaxed text-muted-foreground">{t('prof.gameSectionEmpty')}</p>
+                        <Button variant="outline" size="sm" className="rounded-full" onClick={onGoPlay}>{t('prof.goPlay')}</Button>
+                    </CardContent>
+                </Card>
+            ) : (
+                <>
+                    <div className="grid grid-cols-2 gap-3">
+                        <StatItem icon={Gamepad2} label={t('prof.games')} value={summary.sessions} />
+                        <StatItem icon={Trophy} label={t('prof.gamePoints')} value={summary.score} />
+                        <StatItem icon={Target} label={t('prof.accuracy')} value={`${summary.accuracy}%`} />
+                        <StatItem icon={Flame} label={t('prof.bestStreak')} value={summary.bestStreak} />
+                    </div>
+                    <p className="text-label text-muted-foreground">{t('prof.statsGameSummary', { q: summary.questions, c: summary.correct })}</p>
+                </>
+            )}
+        </div>
+    );
+}
+
 const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutasCount, insigniasCount, onOpenInsigniasModal, routesInProgressCount, routesCompletedCount, routes = [], routesInProgressIds = [], routesCompletedIds = [], onOpenRoute, favoriteSiteIds, sites, toggleFav, onOpenSite, onNavigate, more }) => {
     const { t, language } = useI18n();
     const { getHelp } = useHelpContent();
@@ -526,7 +563,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const [loading, setLoading] = useState(false);
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const { economy } = useLiveEconomy();
-    const [showGameProfile, setShowGameProfile] = useState(false);
     const [showInterestsModal, setShowInterestsModal] = useState(false);
     const [allBadges, setAllBadges] = useState<Insignia[]>([]);
     const [earnedBadgeIds, setEarnedBadgeIds] = useState<string[]>([]);
@@ -1039,10 +1075,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 lives: `${economy?.lives ?? 0}/${economy?.max_lives ?? 3}`,
                             }}
                         />
-                        <button type="button" onClick={() => setShowGameProfile(true)} className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border bg-background/80 px-3 py-2 text-left text-xs font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                            <span className="inline-flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /> {t('prof.yourGameProfile')}</span>
-                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
                     </aside>
 
                     <div className="relative z-10 flex flex-col items-center p-6 pt-12 text-center xl:min-h-[300px] xl:justify-center">
@@ -1126,10 +1158,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                     lives: `${economy?.lives ?? 0}/${economy?.max_lives ?? 3}`,
                                 }}
                             />
-                            <button type="button" onClick={() => setShowGameProfile(true)} className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl border bg-background/80 px-3 py-2 text-left text-xs font-semibold text-primary transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                                <span className="inline-flex items-center gap-2"><Gamepad2 className="h-4 w-4" aria-hidden="true" /> {t('prof.yourGameProfile')}</span>
-                                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                            </button>
                         </div>
 
                         <InfoHint
@@ -1532,6 +1560,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                 </Card>
                             )}
                         </div>
+
+                        <GameSummarySection onGoPlay={() => onNavigate('juegos')} />
                     </TabsContent>
 
                     {more && (
@@ -1776,7 +1806,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                 description={unlockData.description}
                 onActionClick={() => setShowBannerGallery(true)}
             />
-        <GameProfilePane open={showGameProfile} onClose={() => setShowGameProfile(false)} onGoPlay={() => { setShowGameProfile(false); onNavigate('juegos'); }} />
         </ScrollArea>
     );
 };
