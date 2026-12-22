@@ -90,6 +90,17 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
     const routePoints = route.puntos
         .map(pointId => sites.find(site => site.id === pointId))
         .filter(Boolean) as Site[];
+    // El «por qué» de cada parada: las justificaciones van en el mismo orden que `puntos` (o por id de sitio).
+    const rawReasons = getTranslated(route, 'justificaciones', language) as unknown;
+    const stopReasons: string[] = route.puntos
+        .filter(pointId => sites.some(site => site.id === pointId))
+        .map(pointId => {
+            const originalIndex = route.puntos.indexOf(pointId);
+            const reason = Array.isArray(rawReasons)
+                ? rawReasons[originalIndex]
+                : (rawReasons as Record<string, string> | null | undefined)?.[pointId];
+            return typeof reason === 'string' ? reason : '';
+        });
     const routeImage = getRouteImage(route);
 
     return (
@@ -283,10 +294,14 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                                 </span>
                                                 <div className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card px-3 py-2.5">
                                                     <p className="truncate text-sm font-bold">{getTranslated(site, 'nombre', language)}</p>
-                                                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                                                        <MapPin className="h-3 w-3" />
-                                                        {language === 'es' ? 'Parada cultural' : 'Cultural stop'}
-                                                    </p>
+                                                    {stopReasons[index] ? (
+                                                        <p className="mt-1 line-clamp-3 text-[12px] leading-relaxed text-muted-foreground">{stopReasons[index]}</p>
+                                                    ) : (
+                                                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                                            <MapPin className="h-3 w-3" />
+                                                            {language === 'es' ? 'Parada cultural' : 'Cultural stop'}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <ChevronRight className="mt-3 h-4 w-4 shrink-0 text-muted-foreground/50" />
                                             </li>
