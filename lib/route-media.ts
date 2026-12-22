@@ -88,6 +88,21 @@ const SITE_IMAGES: Record<string, string> = {
   s30: '/routes/ruta_naturaleza.jpg',
   s5: '/images/editorial/v1/site-sebastian-belalcazar-v1.webp',
   s48: '/images/editorial/v1/site-parque-del-ingenio-v1.webp',
+  s117: '/images/editorial/v1/site-colegio-santa-librada-v1.webp',
+  s118: '/images/editorial/v1/site-teatro-la-concha-v1.webp',
+  s123: '/images/editorial/v1/site-espacio-t-v1.webp',
+  s124: '/images/editorial/v1/site-fundacion-aescena-v1.webp',
+  s125: '/images/editorial/v1/site-acuaparque-cana-v1.webp',
+  s126: '/images/editorial/v1/site-orquideorama-v1.webp',
+  s127: '/images/editorial/v1/site-cementerio-central-cali-v1.webp',
+  s128: '/images/editorial/v1/site-estrella-siloe-v1.webp',
+  s129: '/images/editorial/v1/site-comfandi-pance-v1.webp',
+  s131: '/images/editorial/v1/site-club-canasgordas-comfenalco-v1.webp',
+  s132: '/images/editorial/v1/site-teatro-casa-naranja-v1.webp',
+  s133: '/images/editorial/v1/site-instituto-popular-cultura-v1.webp',
+  s134: '/images/editorial/v1/site-teatro-titeres-castillo-sol-luna-v1.webp',
+  s135: '/images/editorial/v1/site-colectivo-teatral-infinito-v1.webp',
+  s136: '/images/editorial/v1/site-iglesia-san-nicolas-v1.webp',
 };
 
 // Full-frame editorial fallback. Banner artwork reserves space for copy and must

@@ -35,6 +35,16 @@ const assets = [
   ['site-iglesia-san-nicolas-v1.source.png', 'site-iglesia-san-nicolas-v1.webp'],
   ['site-biblioteca-departamental-v1.source.png', 'site-biblioteca-departamental-v1.webp'],
   ['site-parque-del-ingenio-v1.source.png', 'site-parque-del-ingenio-v1.webp'],
+  ['site-acuaparque-cana-v1.source.png', 'site-acuaparque-cana-v1.webp'],
+  ['site-comfandi-pance-v1.source.png', 'site-comfandi-pance-v1.webp'],
+  ['site-club-canasgordas-comfenalco-v1.source.png', 'site-club-canasgordas-comfenalco-v1.webp'],
+  ['site-orquideorama-v1.source.png', 'site-orquideorama-v1.webp'],
+  ['site-teatro-titeres-castillo-sol-luna-v1.source.png', 'site-teatro-titeres-castillo-sol-luna-v1.webp'],
+  ['site-colectivo-teatral-infinito-v1.source.png', 'site-colectivo-teatral-infinito-v1.webp'],
+  ['site-espacio-t-v1.source.png', 'site-espacio-t-v1.webp'],
+  ['site-fundacion-aescena-v1.source.png', 'site-fundacion-aescena-v1.webp'],
+  ['site-teatro-casa-naranja-v1.source.png', 'site-teatro-casa-naranja-v1.webp'],
+  ['site-teatro-la-concha-v1.source.png', 'site-teatro-la-concha-v1.webp'],
   ['site-fallback-cultural-v1.source.png', 'site-fallback-cultural-v1.webp'],
 ];
 
