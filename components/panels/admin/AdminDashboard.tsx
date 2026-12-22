@@ -31,6 +31,8 @@ import { AdminDictionary } from './AdminDictionary';
 import { AdminBadges } from './AdminBadges';
 import { JuegosAnalyticsPanel } from './JuegosAnalyticsPanel';
 import { AdminContentHealth } from './AdminContentHealth';
+import { AdminSoporte } from './AdminSoporte';
+import { AdminEmbudo } from './AdminEmbudo';
 import { userService } from '../../../services/user.service';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { toast } from 'sonner';
@@ -260,22 +262,24 @@ const AdminOverview = () => {
     );
 };
 
-const AdminGeneral = ({ onGo }: { onGo: (tab: AdminTab) => void }) => (
+const AdminGeneral = ({ onGo, isAdmin }: { onGo: (tab: AdminTab) => void; isAdmin: boolean }) => (
     <Tabs defaultValue="indicadores" className="space-y-3">
         <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto p-1 scrollbar-none">
             <TabsTrigger value="indicadores" className="min-w-max flex-none py-2">Indicadores</TabsTrigger>
             <TabsTrigger value="salud" className="min-w-max flex-none py-2">Salud del contenido</TabsTrigger>
+            {isAdmin && <TabsTrigger value="embudo" className="min-w-max flex-none py-2">Embudo de la prueba</TabsTrigger>}
             <TabsTrigger value="inventario" className="min-w-max flex-none py-2">Inventario</TabsTrigger>
             <TabsTrigger value="juegos" className="min-w-max flex-none py-2">Analítica de juegos</TabsTrigger>
         </TabsList>
         <TabsContent value="indicadores"><AdminMetricas /></TabsContent>
         <TabsContent value="salud"><AdminContentHealth onGo={onGo} /></TabsContent>
+        {isAdmin && <TabsContent value="embudo"><AdminEmbudo /></TabsContent>}
         <TabsContent value="inventario"><AdminOverview /></TabsContent>
         <TabsContent value="juegos"><JuegosAnalyticsPanel /></TabsContent>
     </Tabs>
 );
 
-type AdminTab = 'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'propuestas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda';
+type AdminTab = 'overview' | 'sabias_que' | 'paquesepas' | 'dictionary' | 'rutas' | 'rutas_personalizadas' | 'alianzas' | 'propuestas' | 'juegos' | 'insignias' | 'sitios' | 'eventos' | 'noticias' | 'usuarios' | 'soporte' | 'institucional' | 'legal' | 'settings' | 'avatares' | 'banners' | 'ayuda';
 
 /** Las 20 secciones, agrupadas por lo que se hace en ellas (no por orden de creación). */
 const ADMIN_GROUPS: { id: string; label: string; icon: React.ElementType; tabs: { id: AdminTab; label: string; icon: React.ElementType; adminOnly?: boolean }[] }[] = [
@@ -300,6 +304,7 @@ const ADMIN_GROUPS: { id: string; label: string; icon: React.ElementType; tabs: 
         { id: 'avatares', label: 'Avatares', icon: User },
     ] },
     { id: 'comunidad', label: 'Comunidad', icon: Users, tabs: [
+        { id: 'soporte', label: 'Soporte', icon: MessageSquare },
         { id: 'propuestas', label: 'Propuestas', icon: Inbox },
         { id: 'alianzas', label: 'Alianzas', icon: Handshake },
         { id: 'usuarios', label: 'Usuarios', icon: Users, adminOnly: true },
@@ -419,7 +424,7 @@ const AdminDashboard: React.FC = () => {
                 </nav>
 
                 <div className="ui-density-compact min-h-0">
-                    {activeTab === 'overview' && <AdminGeneral onGo={setActiveTab} />}
+                    {activeTab === 'overview' && <AdminGeneral onGo={setActiveTab} isAdmin={isAdmin} />}
                     {activeTab === 'avatares' && <AdminAvatarsManager />}
                     {activeTab === 'sabias_que' && <CuriousFactsManager />}
                     {activeTab === 'paquesepas' && <AdminCuriosidades />}
@@ -436,6 +441,7 @@ const AdminDashboard: React.FC = () => {
                     {activeTab === 'institucional' && <AdminInstitucional />}
                     {activeTab === 'legal' && <AdminDocumentosLegales />}
                     {activeTab === 'usuarios' && <AdminUsuarios />}
+                    {activeTab === 'soporte' && <AdminSoporte />}
                     {activeTab === 'banners' && <AdminBanners />}
                     {activeTab === 'ayuda' && <AdminHelpContent />}
                     {activeTab === 'settings' && <AdminSettings />}

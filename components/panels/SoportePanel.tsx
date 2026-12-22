@@ -42,17 +42,23 @@ const SoportePanel: React.FC = () => {
 
     const handleCallbackSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!user) {
+            toast.error('Entrá con tu cuenta para pedir que te llamemos.');
+            return;
+        }
         setIsSubmittingCallback(true);
         try {
-            await supportService.submitTicket(
-                user?.id || 'anonymous',
+            const ticket = await supportService.submitTicket(
+                user.id,
                 'callback',
                 `Phone: ${callbackPhone}\nName: ${callbackName}\nReason: ${callbackReason}`
             );
+            // submitTicket devuelve null si la base lo rechaza: no se puede decir «enviado» en ese caso.
+            if (!ticket) throw new Error('ticket-not-saved');
             setCallbackSuccess(true);
         } catch (error) {
             console.error(error);
-            toast.error("Error enviando solicitud. Intente nuevamente.");
+            toast.error('No pudimos enviar tu solicitud. Probá de nuevo en un momento.');
         } finally {
             setIsSubmittingCallback(false);
         }
@@ -60,18 +66,23 @@ const SoportePanel: React.FC = () => {
 
     const handleContactSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!user) {
+            toast.error('Entrá con tu cuenta para escribirnos.');
+            return;
+        }
         setIsSubmittingContact(true);
         try {
-            await supportService.submitTicket(
-                user?.id || 'anonymous',
+            const ticket = await supportService.submitTicket(
+                user.id,
                 contactCategory,
                 `Email: ${contactEmail}\nCategory: ${contactCategory}\nMessage: ${contactMessage}`
             );
+            if (!ticket) throw new Error('ticket-not-saved');
             setContactSuccess(true);
             setContactMessage('');
         } catch (error) {
             console.error(error);
-            toast.error("Error enviando mensaje. Intente nuevamente.");
+            toast.error('No pudimos enviar tu mensaje. Probá de nuevo en un momento.');
         } finally {
             setIsSubmittingContact(false);
         }

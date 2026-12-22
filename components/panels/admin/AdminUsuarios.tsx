@@ -4,7 +4,8 @@ import { userService } from '../../../services/user.service';
 import { Button } from '../../ui/button';
 import { Card, CardContent } from '../../ui/card';
 import { Input } from '../../ui/input';
-import { Search, ShieldCheck, User, MoreVertical, MessageSquareWarning, Ban, UserCog } from 'lucide-react';
+import { Search, ShieldCheck, User, MoreVertical, MessageSquareWarning, Ban, UserCog, Download } from 'lucide-react';
+import { adminActivityService, timeAgoEs, UserActivity } from '../../../services/adminActivity.service';
 import { UserReviewsModal } from './UserReviewsModal';
 import { ConfirmDialog } from '../../ui/confirm-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../ui/dialog';
@@ -12,6 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '../../ui/selec
 
 export const AdminUsuarios = () => {
     const [users, setUsers] = useState<UserProfile[]>([]);
+    const [activity, setActivity] = useState<Map<string, UserActivity>>(new Map());
+    const [activityFailed, setActivityFailed] = useState(false);
+    const [activityFilter, setActivityFilter] = useState<'all' | 'active7' | 'idle7' | 'never'>('all');
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [reviewModalUser, setReviewModalUser] = useState<UserProfile | null>(null);
@@ -25,8 +29,10 @@ export const AdminUsuarios = () => {
 
     const loadUsers = async () => {
         setLoading(true);
-        const data = await userService.getAllProfilesAdmin();
+        const [data, act] = await Promise.all([userService.getAllProfilesAdmin(), adminActivityService.getUserActivity()]);
         setUsers(data);
+        setActivity(act.rows);
+        setActivityFailed(act.error);
         setLoading(false);
     };
 
@@ -60,10 +66,36 @@ export const AdminUsuarios = () => {
         setActionToConfirm(null);
     };
 
-    const filteredUsers = users.filter(u => 
-        (u.full_name || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
-        (u.email || '').toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const weekAgo = Date.now() - 7 * 86_400_000;
+    const lastOf = (id: string) => { const t = activity.get(id)?.last_activity; return t ? new Date(t).getTime() : null; };
+    const filteredUsers = users
+        .filter(u =>
+            (u.full_name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (u.email || '').toLowerCase().includes(searchQuery.toLowerCase()))
+        .filter(u => {
+            const last = lastOf(u.id);
+            if (activityFilter === 'active7') return last !== null && last >= weekAgo;
+            if (activityFilter === 'idle7') return last !== null && last < weekAgo;
+            if (activityFilter === 'never') return last === null;
+            return true;
+        })
+        .sort((a, b) => (lastOf(b.id) ?? 0) - (lastOf(a.id) ?? 0));
+
+    const exportCsv = () => {
+        const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['Nombre', 'Correo', 'Rol', 'Estado', 'Nivel', 'Puntos', 'Registro', 'Última actividad', 'Sesiones', 'Días activos', 'Partidas', 'Rutas empezadas', 'Paradas visitadas', 'Rutas completadas'];
+        const rows = filteredUsers.map(u => {
+            const a = activity.get(u.id);
+            return [u.full_name, u.email, u.role, u.status, u.level, u.points, u.created_at?.slice(0, 10), a?.last_activity?.slice(0, 10), a?.sessions, a?.active_days, a?.games, a?.routes_started, a?.stops_visited, a?.routes_completed];
+        });
+        const csv = '\uFEFF' + [header, ...rows].map(r => r.map(esc).join(',')).join('\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `usuarios-andanzas-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <div className="space-y-6 pb-20">
@@ -169,7 +201,14 @@ export const AdminUsuarios = () => {
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {([['all', 'Todos'], ['active7', 'Activos esta semana'], ['idle7', 'Sin entrar hace 7+ días'], ['never', 'Sin actividad']] as const).map(([id, label]) => (
+                        <Button key={id} size="sm" variant={activityFilter === id ? 'default' : 'outline'} className="rounded-full" onClick={() => setActivityFilter(id)}>{label}</Button>
+                    ))}
+                    <Button size="sm" variant="outline" onClick={exportCsv} disabled={filteredUsers.length === 0}><Download className="mr-1.5 h-3.5 w-3.5" /> Exportar CSV</Button>
+                </div>
             </div>
+            {activityFailed && <p className="text-xs text-muted-foreground">No se pudo leer la actividad de cada persona; se muestra solo el perfil.</p>}
 
             {loading ? (
                 <div className="text-center py-10 text-muted-foreground">Cargando usuarios...</div>
@@ -206,6 +245,16 @@ export const AdminUsuarios = () => {
                                                 )}
                                             </div>
                                             <p className="text-sm text-muted-foreground">{user.email}</p>
+                                            {(() => {
+                                                const a = activity.get(user.id);
+                                                if (!a) return null;
+                                                return (
+                                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                                        Última actividad: <strong className="font-semibold text-foreground">{timeAgoEs(a.last_activity)}</strong>
+                                                        {' · '}{a.sessions} sesiones · {a.games} partidas · {a.routes_started} rutas · {a.stops_visited} paradas
+                                                    </p>
+                                                );
+                                            })()}
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-4 shrink-0">
