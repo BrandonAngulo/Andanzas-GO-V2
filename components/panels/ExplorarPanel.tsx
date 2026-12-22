@@ -291,7 +291,7 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
 
         {/* Para empezar: contenidos destacados por el equipo, en filas compactas (sin carruseles). */}
         {!filtering && promotedBanners.length > 0 && (
-          <section className="mt-4 space-y-2" aria-label={es ? 'Para empezar' : 'Start here'}>
+          <section className="mt-4 grid gap-2 md:grid-cols-2" aria-label={es ? 'Para empezar' : 'Start here'}>
             {promotedBanners.slice(0, 2).map(banner => {
               const Icon = banner.target_type ? TARGET_TYPE_ICON[banner.target_type] : null;
               return (
