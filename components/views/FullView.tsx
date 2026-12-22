@@ -293,6 +293,9 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
                     <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                         <span className="font-heading font-bold text-xs uppercase tracking-wider text-muted-foreground block mb-0.5">{language === 'es' ? 'Dirección' : 'Address'}</span>
+                        {data.direccion && (
+                            <span className="text-foreground font-semibold text-xs leading-relaxed block">{data.direccion}</span>
+                        )}
                         <a
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.nombre + ', Cali')}`}
                             target="_blank"
