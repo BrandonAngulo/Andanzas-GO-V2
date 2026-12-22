@@ -19,11 +19,19 @@ Este directorio reúne los archivos de Andi que fueron revisados y aprobados par
 - `expresiones/`: emociones y gestos básicos.
 - `acciones/`: acciones funcionales y movimiento.
 - `vistas/`: frontal, laterales, posterior sólido, superior e inferior.
+- `portal-estados/`: reposo, activo, éxito, advertencia y sin conexión.
+- `exports/`: poses y recursos optimizados en PNG y WebP.
 - `integracion/`: notas técnicas para incorporar los recursos a la app y al juego.
+- `manifest.json`: inventario legible por personas y herramientas.
+- `GUIA-DE-USO.md`: reglas breves de marca, tamaños, fondos y elección de poses.
 
 ## Uso en la aplicación
 
 Los archivos de trabajo permanecen aquí como documentación de marca. Solo los recursos optimizados que se usan realmente en la interfaz deben copiarse a `public/brand/andi/`.
+
+## Paquete estático 1.1
+
+El paquete incorpora dos vistas ¾ transparentes, cinco estados semánticos del portal y exportaciones individuales de las 25 poses en PNG y WebP. Las vistas y estados optimizados que puede consumir la aplicación están en `public/brand/andi/vistas/` y `public/brand/andi/portal/`.
 
 ## Poses en la app (desde 21-dic-2026)
 

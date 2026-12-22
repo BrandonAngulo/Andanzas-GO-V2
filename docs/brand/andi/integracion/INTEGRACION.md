@@ -116,17 +116,13 @@ Prioridad 2:
 - Probar lectura a 32, 48, 64, 128 y 256 px.
 - Comprimir imágenes sin destruir el canal alfa ni los contornos.
 
-## Decisión pendiente para integración real
+## Integración estática actual
 
-Este directorio no contiene actualmente el código de la app o del juego. Para integrar los activos será necesario trabajar en el repositorio de Andanzas GO y confirmar:
+El repositorio de Andanzas Go usa React y sirve los activos optimizados desde `public/brand/andi/`. El componente `AndiMark` expone las 25 poses disponibles y `AndiGuia` asigna una pose distinta a sus variantes `default`, `tip`, `warning` y `celebration`.
 
-- framework y plataforma;
-- sistema actual de assets;
-- motor o librería de animación;
-- tamaños de destino;
-- soporte para SVG, WebP, Lottie, Rive, Spine u otro formato;
-- presupuesto de descarga y memoria;
-- temas claro y oscuro.
+Las vistas ¾ optimizadas están en `public/brand/andi/vistas/` y los cinco estados del portal en `public/brand/andi/portal/`. Estos últimos quedan disponibles para interfaces futuras, pero no deben incorporarse como animación hasta definir la transición y el comportamiento de movimiento reducido.
+
+La decisión que sigue pendiente es únicamente la tecnología de animación: Rive, Lottie, Spine u otro rig 2D compatible con el presupuesto de descarga y memoria de la aplicación.
 
 ## Disponibilidad en la aplicación
 
@@ -139,4 +135,4 @@ Guardar un archivo en este paquete no lo publica ni lo registra automáticamente
 5. comprobar tamaño, transparencia y tema;
 6. compilar, probar y desplegar una nueva versión.
 
-Hasta completar estos pasos, los archivos están disponibles para diseño y desarrollo local, pero no para los usuarios de la aplicación.
+Los recursos estáticos ya están disponibles para la aplicación. El rig y las animaciones continúan como una fase posterior independiente.

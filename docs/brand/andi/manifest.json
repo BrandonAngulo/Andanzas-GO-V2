@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "kit_version": "1.1.0",
+  "updated_at": "2026-12-22",
+  "character": {
+    "id": "andi",
+    "name": "ANDI",
+    "product": "Andanzas Go",
+    "description": "Guía cultural joven, curioso, alegre y ocurrente, construido sobre la silueta del pin de Andanzas Go.",
+    "identity_invariants": [
+      "silueta de pin verde",
+      "carcasa posterior sólida",
+      "portal frontal con corazón y brújula",
+      "extremidades azul oscuro",
+      "guantes blancos",
+      "tenis blancos y naranjas con detalle verde",
+      "un punto amarillo y uno claro o plateado en cada mejilla"
+    ]
+  },
+  "formats": {
+    "documentation_masters": "PNG",
+    "app_delivery": "WebP con transparencia",
+    "pose_exports": ["PNG", "WebP"]
+  },
+  "poses": [
+    { "id": "abierto", "meaning": "invitar a elegir o avanzar", "png": "exports/poses/png/andi-abierto.png", "webp": "exports/poses/webp/andi-abierto.webp" },
+    { "id": "apenado", "meaning": "error amable o resultado no encontrado", "png": "exports/poses/png/andi-apenado.png", "webp": "exports/poses/webp/andi-apenado.webp" },
+    { "id": "asombro", "meaning": "sorpresa positiva o hallazgo", "png": "exports/poses/png/andi-asombro.png", "webp": "exports/poses/webp/andi-asombro.webp" },
+    { "id": "camina1", "meaning": "ruta en curso", "png": "exports/poses/png/andi-camina1.png", "webp": "exports/poses/webp/andi-camina1.webp" },
+    { "id": "camina3", "meaning": "inicio de recorrido o paso largo", "png": "exports/poses/png/andi-camina3.png", "webp": "exports/poses/webp/andi-camina3.webp" },
+    { "id": "cansado", "meaning": "sin energía o sin conexión", "png": "exports/poses/png/andi-cansado.png", "webp": "exports/poses/webp/andi-cansado.webp" },
+    { "id": "celebra", "meaning": "premio o desbloqueo", "png": "exports/poses/png/andi-celebra.png", "webp": "exports/poses/webp/andi-celebra.webp" },
+    { "id": "consulta", "meaning": "consultar información en el portal", "png": "exports/poses/png/andi-consulta.png", "webp": "exports/poses/webp/andi-consulta.webp" },
+    { "id": "contento", "meaning": "bienvenida y alegría tranquila", "png": "exports/poses/png/andi-contento.png", "webp": "exports/poses/webp/andi-contento.webp" },
+    { "id": "curioso", "meaning": "pregunta o exploración", "png": "exports/poses/png/andi-curioso.png", "webp": "exports/poses/webp/andi-curioso.webp" },
+    { "id": "decidido", "meaning": "reto o modo de juego", "png": "exports/poses/png/andi-decidido.png", "webp": "exports/poses/webp/andi-decidido.webp" },
+    { "id": "duda", "meaning": "alternativas o información incompleta", "png": "exports/poses/png/andi-duda.png", "webp": "exports/poses/webp/andi-duda.webp" },
+    { "id": "guia", "meaning": "acompañar y orientar un recorrido", "png": "exports/poses/png/andi-guia.png", "webp": "exports/poses/webp/andi-guia.webp" },
+    { "id": "lupa", "meaning": "buscar y descubrir", "png": "exports/poses/png/andi-lupa.png", "webp": "exports/poses/webp/andi-lupa.webp" },
+    { "id": "mapa", "meaning": "rutas y recorridos", "png": "exports/poses/png/andi-mapa.png", "webp": "exports/poses/webp/andi-mapa.webp" },
+    { "id": "mira1", "meaning": "inspiración para decidir qué hacer", "png": "exports/poses/png/andi-mira1.png", "webp": "exports/poses/webp/andi-mira1.webp" },
+    { "id": "pensando", "meaning": "reflexión o pregunta", "png": "exports/poses/png/andi-pensando.png", "webp": "exports/poses/webp/andi-pensando.webp" },
+    { "id": "pin", "meaning": "lugares, puntos y progreso", "png": "exports/poses/png/andi-pin.png", "webp": "exports/poses/webp/andi-pin.webp" },
+    { "id": "presenta", "meaning": "presentar una opción o contenido", "png": "exports/poses/png/andi-presenta.png", "webp": "exports/poses/webp/andi-presenta.webp" },
+    { "id": "pulgar", "meaning": "confirmación o envío exitoso", "png": "exports/poses/png/andi-pulgar.png", "webp": "exports/poses/webp/andi-pulgar.webp" },
+    { "id": "quieto", "meaning": "reposo neutral", "png": "exports/poses/png/andi-quieto.png", "webp": "exports/poses/webp/andi-quieto.webp" },
+    { "id": "salta", "meaning": "alegría intensa", "png": "exports/poses/png/andi-salta.png", "webp": "exports/poses/webp/andi-salta.webp" },
+    { "id": "saluda", "meaning": "primer contacto o tutorial", "png": "exports/poses/png/andi-saluda.png", "webp": "exports/poses/webp/andi-saluda.webp" },
+    { "id": "senala", "meaning": "explicar o destacar un consejo", "png": "exports/poses/png/andi-senala.png", "webp": "exports/poses/webp/andi-senala.webp" },
+    { "id": "sorpresa", "meaning": "novedad o aviso inesperado", "png": "exports/poses/png/andi-sorpresa.png", "webp": "exports/poses/webp/andi-sorpresa.webp" }
+  ],
+  "views": [
+    { "id": "frontal", "master": "vistas/andi-frontal.png" },
+    { "id": "tres-cuartos-izquierdo", "master": "vistas/andi-tres-cuartos-izquierdo.png", "app": "exports/vistas/webp/andi-tres-cuartos-izquierdo-512.webp" },
+    { "id": "tres-cuartos-derecho", "master": "vistas/andi-tres-cuartos-derecho.png", "app": "exports/vistas/webp/andi-tres-cuartos-derecho-512.webp" },
+    { "id": "lateral-izquierdo", "master": "vistas/andi-lateral-izquierdo.png" },
+    { "id": "lateral-derecho", "master": "vistas/andi-lateral-derecho.png" },
+    { "id": "posterior", "master": "vistas/andi-posterior.png" },
+    { "id": "superior", "master": "vistas/andi-superior.png" },
+    { "id": "inferior", "master": "vistas/andi-inferior.png" }
+  ],
+  "portal_states": [
+    { "id": "reposo", "meaning": "estado estable", "symbol": "corazón y brújula completos", "master": "portal-estados/andi-portal-reposo.png" },
+    { "id": "activo", "meaning": "escuchando o procesando", "symbol": "pulso y puntos orbitales", "master": "portal-estados/andi-portal-activo.png" },
+    { "id": "exito", "meaning": "acción completada", "symbol": "trazo de confirmación y destellos", "master": "portal-estados/andi-portal-exito.png" },
+    { "id": "advertencia", "meaning": "requiere atención", "symbol": "triángulo y exclamación", "master": "portal-estados/andi-portal-advertencia.png" },
+    { "id": "sin-conexion", "meaning": "servicio o red no disponible", "symbol": "eslabones separados y brillo reducido", "master": "portal-estados/andi-portal-sin-conexion.png" }
+  ],
+  "guide_variant_mapping": {
+    "default": "abierto",
+    "tip": "senala",
+    "warning": "apenado",
+    "celebration": "celebra"
+  },
+  "usage": {
+    "maximum_characters_per_screen": 1,
+    "preferred_app_size_px": "44–96",
+    "minimum_full_character_size_px": 48,
+    "backgrounds": ["claro neutro", "verde profundo", "fotografía con placa de contraste"],
+    "do_not": ["deformar", "recolorear la carcasa", "cambiar el portal", "recortar manos o calzado", "usar varias poses compitiendo en la misma pantalla"]
+  }
+}

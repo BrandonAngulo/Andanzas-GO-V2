@@ -3,6 +3,7 @@ import { Sparkles, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { andiPoseSrc, type AndiPose } from '../layout/AndiMark';
 
 import { useI18n } from '../../i18n';
 interface AndiGuiaProps {
@@ -13,6 +14,13 @@ interface AndiGuiaProps {
   onClose?: () => void;
   className?: string;
 }
+
+const VARIANT_POSES = {
+  default: 'abierto',
+  tip: 'senala',
+  warning: 'apenado',
+  celebration: 'celebra',
+} satisfies Record<NonNullable<AndiGuiaProps['variant']>, AndiPose>;
 
 const VARIANT_STYLES = {
   default: {
@@ -63,6 +71,7 @@ export function AndiGuia({
   const [open, setOpen] = useState(false);
     const { t } = useI18n();
   const styles = VARIANT_STYLES[variant];
+  const poseSrc = andiPoseSrc(VARIANT_POSES[variant]);
   const resolvedTitle = title || t(DEFAULT_TITLES[variant]);
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -89,9 +98,9 @@ export function AndiGuia({
             />
             <span className="relative h-full w-full overflow-hidden rounded-full bg-emerald-800 ring-2 ring-white shadow-inner">
               <img
-                src="/brand/andi/andi-app-mark-512.png"
+                src={poseSrc}
                 alt=""
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
               />
             </span>
           </Button>
@@ -115,9 +124,9 @@ export function AndiGuia({
             <DialogHeader className="relative z-10 grid !mb-0 grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-4 pr-6 text-left">
               <div className="h-[5.25rem] w-[5.25rem] overflow-hidden rounded-full border-4 border-white/90 bg-emerald-800 shadow-xl">
                 <img
-                  src="/brand/andi/andi-app-mark-512.png"
+                  src={poseSrc}
                   alt={t('andi.guideAlt')}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain p-1"
                 />
               </div>
               <div>
