@@ -8,6 +8,7 @@ import { imagePositionStyle } from '../shared/ImagePositioner';
 import { WordOfTheDayCard } from '../dictionary/WordOfTheDayCard';
 import { DictionaryDetail } from '../dictionary/DictionaryDetail';
 import { DailyQuestion } from '../views/DailyQuestion';
+import { SectionIntro } from '../ui/SectionIntro';
 
 interface AprenderHubProps {
   learnEntries: LearnEntry[];
@@ -56,6 +57,12 @@ const AprenderHub: React.FC<AprenderHubProps> = ({ learnEntries, dictionaryVisib
   return (
     <div className="h-full overflow-y-auto overflow-x-hidden bg-background">
       <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 md:px-6">
+        <SectionIntro
+          title={es ? 'Aprender sobre Cali' : 'Learn about Cali'}
+          description={es
+            ? 'Historias, palabras y preguntas para entender la ciudad que recorrés. Elegí por dónde empezar.'
+            : 'Stories, words and questions to understand the city you walk. Pick where to start.'}
+        />
         <div className={cn('grid gap-2 md:gap-3', dictionaryVisible ? 'grid-cols-3' : 'grid-cols-2')}>
           <AccessTile icon={BookOpen} title={es ? 'Historias' : 'Stories'} hint={storiesHint} onClick={() => onNavigate('paquesepas')} />
           {dictionaryVisible && <AccessTile icon={Languages} title={es ? 'Diccionario caleño' : 'Cali dictionary'} hint={es ? 'Jergas y culturas' : 'Slang & cultures'} onClick={() => onNavigate('diccionario')} />}
