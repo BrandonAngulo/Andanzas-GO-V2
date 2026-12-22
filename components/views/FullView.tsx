@@ -326,7 +326,7 @@ const SiteDetail: React.FC<{ data: Site, sites: Site[], addReview: any, addToRou
 
                 {data.accessibility_features && data.accessibility_features.length > 0 && (
                     <div className="flex items-start gap-3.5 sm:col-span-2 lg:col-span-3 border-t border-dashed pt-4 mt-1">
-                        <Activity className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                        <Accessibility className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
                         <div>
                             <span className="font-heading font-bold text-xs uppercase tracking-wider text-muted-foreground block mb-2">{language === 'es' ? 'Accesibilidad' : 'Accessibility'}</span>
                             <div className="flex flex-wrap gap-1.5">

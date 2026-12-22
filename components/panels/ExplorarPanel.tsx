@@ -59,7 +59,12 @@ const SiteCard: React.FC<{ site: Site; onOpenSite: (site: Site) => void; feature
               <Star className="h-3.5 w-3.5 fill-current text-gold" aria-hidden="true" /> {site.rating}
             </span>
           )}
-          {features.includes('wheelchair') && <Accessibility className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Acceso para silla de ruedas' : 'Wheelchair access'} />}
+          {features.length > 0 && (() => {
+            const label = features.includes('wheelchair')
+              ? (es ? 'Acceso para silla de ruedas' : 'Wheelchair access')
+              : (es ? 'Accesible, según fuente oficial' : 'Accessible, per official source');
+            return <Accessibility className="h-3.5 w-3.5 text-primary" role="img" aria-label={label}><title>{label}</title></Accessibility>;
+          })()}
           {features.includes('audio_guide') && <Ear className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Audioguía disponible' : 'Audio guide available'} />}
           {features.includes('braille') && <Eye className="h-3.5 w-3.5 text-primary" aria-label={es ? 'Señalización en Braille' : 'Braille signage'} />}
         </span>
