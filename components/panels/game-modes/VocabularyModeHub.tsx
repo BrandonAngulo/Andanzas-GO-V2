@@ -67,7 +67,7 @@ export const VocabularyModeHub: React.FC<Props> = ({ game, onClose, onPlay }) =>
                             <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">{t('vocab.wordsThat')}<br />{t('vocab.alsoTell')}</h2>
                             <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">{t('vocab.intro')}</p>
                         </div>
-                        <img src="/brand/andi/andi-app-mark-512.png" alt={t('vocab.andiAlt')} className="mx-auto hidden h-28 w-28 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
+                        <img src="/brand/andi/poses/andi-pensando.webp" alt={t('vocab.andiAlt')} className="mx-auto hidden h-32 w-auto object-contain drop-shadow-2xl sm:block" />
                     </div>
                 </section>
 

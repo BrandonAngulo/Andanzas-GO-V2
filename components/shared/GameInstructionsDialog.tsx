@@ -114,7 +114,7 @@ const GameInstructionsDialog: React.FC<GameInstructionsDialogProps> = ({
                             </DialogDescription>
                         </DialogHeader>
                         <img
-                            src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                            src="/brand/andi/poses/andi-senala.webp"
                             alt={t('instr.andiAlt')}
                             className="absolute -bottom-3 right-0 h-[9rem] w-auto object-contain drop-shadow-2xl sm:right-7 sm:h-[11.5rem]"
                             loading="eager"

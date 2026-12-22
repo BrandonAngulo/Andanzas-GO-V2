@@ -374,7 +374,7 @@ function EconomyGuide() {
                     </p>
                 </div>
                 <img
-                    src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                    src="/brand/andi/poses/andi-pin.webp"
                     alt={t('guide.andiAlt')}
                     className="h-28 w-auto shrink-0 object-contain"
                 />

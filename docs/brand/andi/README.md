@@ -25,6 +25,28 @@ Este directorio reúne los archivos de Andi que fueron revisados y aprobados par
 
 Los archivos de trabajo permanecen aquí como documentación de marca. Solo los recursos optimizados que se usan realmente en la interfaz deben copiarse a `public/brand/andi/`.
 
+## Poses en la app (desde 21-dic-2026)
+
+Las poses salen de las cuatro hojas de `expresiones/` y `acciones/`, recortadas con fondo transparente y guardadas en `public/brand/andi/poses/` (WebP, ~420 px de alto). Se usan con `<AndiMark pose="…" />` (`components/layout/AndiMark.tsx`, lista de poses y su sentido en el tipo `AndiPose`). Cada momento cuenta lo que pasa en la pantalla:
+
+| Momento | Pose |
+|---|---|
+| Elegir idioma | `abierto` |
+| Tutorial, primer paso | `saluda` |
+| Bienvenida (onboarding) | `contento` |
+| Hoy (encabezado) | `mira1` |
+| Jugar sin cuenta | `presenta` |
+| Premio o desbloqueo | `celebra` |
+| Propuesta enviada | `pulgar` |
+| Guía de XP en Perfil | `pin` |
+| Cómo jugar | `senala` |
+| Ruta en curso (barra) | `camina1` |
+| Introducción de una ruta | `camina3` |
+| Rutas sin resultados / catálogo / guardadas | `lupa` / `mapa` / `curioso` |
+| Modo Clásico / modo Vocabulario | `decidido` / `pensando` |
+
+Regla: una pose distinta por momento, máximo un Andi por pantalla. Para estados nuevos, elegir primero una pose existente; solo si ninguna sirve, recortar otra de las hojas. Los recortes de `error` y `revela` no quedaron limpios y no se usan.
+
 Actualmente Andi aparece en:
 
 - la tarjeta de presentación de TRIVIA GO;

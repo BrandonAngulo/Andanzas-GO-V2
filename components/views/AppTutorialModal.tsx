@@ -101,7 +101,7 @@ export function AppTutorialModal() {
                     <div className="absolute -bottom-16 -right-10 h-44 w-44 rounded-full bg-warm/20 blur-2xl" />
                     {currentStep === 0 ? (
                         <img
-                            src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                            src="/brand/andi/poses/andi-saluda.webp"
                             alt=""
                             className="relative h-40 w-auto object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)]"
                         />

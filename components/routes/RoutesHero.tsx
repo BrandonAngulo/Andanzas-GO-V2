@@ -89,7 +89,7 @@ export function RoutesHero({ language, routeCount, stopCount }: RoutesHeroProps)
 
         <div className="pointer-events-none absolute bottom-0 right-1 z-20 sm:right-4 lg:right-[21rem]">
           <img
-            src="/brand/andi/andi-frontal-512-transparent-v2.png"
+            src="/brand/andi/poses/andi-guia.webp"
             alt=""
             className="h-28 w-auto object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,0.32)] sm:h-44 lg:h-52"
             aria-hidden="true"

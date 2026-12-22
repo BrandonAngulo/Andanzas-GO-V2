@@ -434,6 +434,7 @@ const PublicaPanel: React.FC<PublicaPanelProps> = ({ onRequestAuth }) => {
         {view.name === 'sent' && (
           <EmptyState
             andi
+            andiPose="pulgar"
             title={view.wasEdit ? t('sub.listoReenviamosTu7eb') : t('sub.graciasPorPublicarfd9')}
             description={t('sub.elEquipoLa587')}
             action={<Button onClick={() => setView({ name: 'home' })}>{t('sub.verMisPropuestas590')}</Button>}

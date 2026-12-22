@@ -414,7 +414,7 @@ const ActiveRouteBanner: React.FC<ActiveRouteBannerProps> = ({
             </div>
             <div className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-emerald-50 ring-1 ring-emerald-200">
               <img
-                src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                src="/brand/andi/poses/andi-camina1.webp"
                 alt=""
                 className="h-12 w-12 translate-y-1 object-contain"
                 aria-hidden="true"

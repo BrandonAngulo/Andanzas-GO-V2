@@ -50,7 +50,7 @@ export function LanguageChooser() {
             <DialogContent showCloseButton={false} className="max-w-md gap-5 p-6 sm:max-w-md">
                 <div className="flex flex-col items-center gap-3 text-center">
                     <img
-                        src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                        src="/brand/andi/poses/andi-abierto.webp"
                         alt=""
                         className="h-24 w-auto object-contain drop-shadow-md"
                     />

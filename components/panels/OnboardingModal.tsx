@@ -159,7 +159,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                                 </div>
                                 <div className="order-1 mx-auto flex h-44 w-44 items-end justify-center rounded-full border border-white/20 bg-white/10 shadow-inner sm:order-2">
                                     <img
-                                        src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                                        src="/brand/andi/poses/andi-contento.webp"
                                         alt={language === 'es' ? 'Andi, compañero de viaje de Andanzas GO.' : 'Andi, the Andanzas GO travel companion.'}
                                         className="h-[168px] w-auto object-contain object-bottom drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)]"
                                     />

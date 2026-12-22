@@ -33,7 +33,7 @@ export const GuestPlayGate: React.FC<{ onRequestAccount: () => void }> = ({ onRe
     return (
         <div className="grid h-full place-items-center overflow-y-auto p-4">
             <div className="w-full max-w-md rounded-xl bg-card p-6 text-center shadow-sm dark:border">
-                <AndiMark size={84} className="mx-auto" />
+                <AndiMark size={84} pose="presenta" className="mx-auto" />
                 <h2 className="mt-3 font-heading text-[1.375rem] font-semibold">{t('guest.title')}</h2>
                 <p className="mt-2 text-body text-muted-foreground">
                     {t('guest.intro')}

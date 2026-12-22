@@ -225,7 +225,7 @@ const RouteIntroModal: React.FC<RouteIntroModalProps> = ({ route, sites, badges,
                                 )}
                                 <div className="mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-emerald-700/10 bg-emerald-50/80 px-3 py-2.5 dark:bg-emerald-950/30">
                                     <img
-                                        src="/brand/andi/andi-frontal-512-transparent-v2.png"
+                                        src="/brand/andi/poses/andi-camina3.webp"
                                         alt=""
                                         className="h-14 w-14 shrink-0 object-contain object-bottom"
                                         aria-hidden="true"

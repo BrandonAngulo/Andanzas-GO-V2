@@ -52,7 +52,7 @@ export const ClassicModeHub: React.FC<Props> = ({ game, onClose, onPlay }) => {
                             <h2 className="mt-2 text-3xl font-black leading-none sm:text-4xl">{t('classic.oneRound')}<br />{t('classic.wholeBank')}</h2>
                             <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/75 sm:text-sm">{t('classic.mixDesc')}</p>
                         </div>
-                        <img src="/brand/andi/andi-app-mark-512.png" alt={t('classic.andiAlt')} className="mx-auto hidden h-32 w-32 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:block" />
+                        <img src="/brand/andi/poses/andi-decidido.webp" alt={t('classic.andiAlt')} className="mx-auto hidden h-36 w-auto object-contain drop-shadow-2xl sm:block" />
                     </div>
                 </section>
 

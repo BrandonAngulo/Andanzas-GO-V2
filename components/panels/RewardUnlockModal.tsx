@@ -44,7 +44,7 @@ export const RewardUnlockModal: React.FC<RewardUnlockModalProps> = ({
                 )}
                 
                 <DialogHeader className="flex flex-col items-center pt-4 pb-2">
-                    <AndiMark size={92} className="mb-2" />
+                    <AndiMark size={92} pose="celebra" className="mb-2" />
                     <DialogTitle className="font-heading text-2xl font-semibold text-primary">{t('reward.new')}</DialogTitle>
                 </DialogHeader>
 

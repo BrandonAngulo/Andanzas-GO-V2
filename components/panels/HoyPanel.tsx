@@ -322,7 +322,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
             {es ? 'Tu cultura, ' : 'Your culture, '}<span className="font-semibold text-primary">{es ? 'a la carta' : 'à la carte'}</span>
           </p>
         </div>
-        <AndiMark size={60} className="mt-1" />
+        <AndiMark size={60} pose="mira1" className="mt-1" />
       </header>
 
       {!isLoading && <div className="mt-5"><CartaDeHoy platos={platos} es={es} /></div>}

@@ -55,7 +55,7 @@ export function RoutesEmptyState({ language, mode = 'catalog', onReset }: Routes
           )}
         </div>
         <img
-          src="/brand/andi/andi-frontal-512-transparent-v2.png"
+          src={mode === 'catalog' ? '/brand/andi/poses/andi-mapa.webp' : mode === 'saved' ? '/brand/andi/poses/andi-curioso.webp' : '/brand/andi/poses/andi-lupa.webp'}
           alt=""
           className="h-28 w-auto shrink-0 self-end object-contain drop-shadow-xl sm:h-40"
           aria-hidden="true"
