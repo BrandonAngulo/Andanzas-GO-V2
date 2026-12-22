@@ -82,3 +82,45 @@ Advertencia honesta: hoy hay 5 perfiles. Antes de que estos datos «digan» algo
 4. **F4 · Productos:** informe trimestral y paquetes para financiadores y alianzas.
 
 Dependencias: activar el ingreso de invitados (para medir a quien no tiene cuenta) y crecer el uso real; sin eso, F1 se construye pero no «habla».
+
+---
+
+## 7. Adenda (22-dic-2026): el Observatorio ya tiene datos, sin lanzar la app
+
+Al cruzar nuestro inventario de sitios con las fuentes oficiales de Cali (ver `contraste-fuentes-oficiales-2026-12-22.md`) apareció una **segunda línea de datos que no depende de usuarios**: la **oferta cultural del territorio**. No necesita analítica, ni consentimiento, ni volumen; solo geografía abierta, bien cruzada. Es un producto que ya existe y puede crecer desde hoy.
+
+### Primeros hallazgos (aproximados; zonas por distancia a la Plaza de Cayzedo y orientación, no por comuna)
+
+| Zona | Andanzas GO (128) | Infraestructura cultural oficial (76) | Bibliotecas públicas (63) | Recursos turísticos oficiales (59) | Monumentos (85) |
+|---|---|---|---|---|---|
+| Centro histórico (≤1,5 km) | 58 | 33 | 4 | 35 | 47 |
+| Norte | 8 | 4 | 11 | 4 | 8 |
+| Centro-sur y oeste cercano | 9 | 6 | 2 | 7 | 7 |
+| Oeste y ladera | 9 | 7 | 3 | 4 | 7 |
+| Oriente (Aguablanca) | 20 | 10 | 28 | **0** | 7 |
+| Sur y ladera sur | 17 | 15 | 12 | 8 | 9 |
+| Fuera del área urbana | 7 | 1 | 3 | 1 | 0 |
+
+Lecturas que ya se pueden defender (con la salvedad de que son un primer corte):
+- **Cultura y patrimonio se concentran en el centro**: ~45 % de lo nuestro y de lo oficial cae a 1,5 km de la Plaza de Cayzedo.
+- **El oriente casi no aparece como destino turístico oficial (0 de 59 recursos), pero sí concentra el 44 % de las bibliotecas públicas (28 de 63).** La oferta cultural del oriente existe, sobre todo como red de bibliotecas y centros comunitarios; no está en el relato turístico.
+- **Nuestra app refleja el sesgo oficial del centro**, y la mitad del oriente que mostramos son bibliotecas. Hay un hueco claro de teatros, museos y espacios de memoria en laderas y oriente.
+- **El mapa dice dónde falta información, no solo oferta**: accesibilidad en 0/128 hasta hoy; horarios y tarifas vacíos en el 28 %.
+
+### Ideas para explorar (banco de ideas del Observatorio)
+
+1. **Mapa de brechas culturales por comuna**: sitios, bibliotecas, teatros y BIC por cada 10.000 habitantes (cruzar con población del DANE). Pregunta guía: ¿dónde vive más gente con menos oferta cultural a pie?
+2. **«Cali a 15 minutos»**: cuántos sitios culturales hay a 15 minutos a pie y en MIO desde cada barrio, usando las rutas MIO que ya trae la matriz de turismo.
+3. **Centro vs. barrio**: comparar la oferta turística oficial con la oferta comunitaria (bibliotecas, teatrinos, colectivos) y documentar qué no sale en el relato oficial.
+4. **Patrimonio en riesgo y sin uso**: BIC municipales (9.655 lotes) frente a los que hoy tienen uso cultural o visita; San Nicolás y La Flora concentran lotes patrimoniales con casi nada cerca.
+5. **Accesibilidad real**: auditoría ciudadana de los sitios con «Sí» oficial; publicar el primer mapa de accesibilidad cultural verificada de Cali.
+6. **Música y salsa**: escuelas, bares, museos y festivales sobre un solo mapa; ¿dónde se baila y dónde se enseña?
+7. **Calidad del dato oficial**: qué porcentaje de sitios oficiales tiene dirección, horario, precio y accesibilidad (la matriz de turismo trae precios que ya no coinciden con los de 2026).
+8. **Manifestaciones del patrimonio inmaterial en el territorio**: Carnaval del Cali Viejo en 17 comunas, Macetas de Alfeñique, Rogativas: cartografía de lo que no es un edificio.
+9. **Cruce oferta–demanda cuando haya uso**: lo que la gente busca y no encuentra (F1 de este documento) sobre el mapa de brechas anterior.
+10. **Gobernación del Valle**: ampliar a municipios cercanos (Yumbo, Jamundí, Palmira, El Cerrito) donde ya tenemos 3 sitios fuera de Cali.
+
+### Cómo se conecta con lo ya propuesto
+- Es el **lado oferta (B)** de la sección 3, pero sale de fuentes abiertas, no de nuestros usuarios; se puede publicar sin riesgo de reidentificación.
+- Da insumos al **tablero público**, al **informe trimestral** y al **Radar de financiación** (indicadores de brecha territorial para convocatorias).
+- Para que sea reproducible: guardar la fecha de descarga de cada fuente, el método de cruce y los scripts; las cifras de este primer corte salen de un cruce automático y deben revalidarse antes de publicarse.
