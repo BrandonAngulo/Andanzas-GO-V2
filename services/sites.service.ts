@@ -158,6 +158,20 @@ function unmapSite(site: Partial<Site>): any {
     if (site.tarifa !== undefined) unmapped.tarifa = site.tarifa;
     if (site.tarifa_en !== undefined) unmapped.tarifa_en = site.tarifa_en;
     if (site.status !== undefined) unmapped.status = site.status;
+    if (site.direccion !== undefined) unmapped.direccion = site.direccion || null;
+    // Texto vacío = sin dato (NULL); las listas se guardan como json.
+    const nz = (v: unknown) => (v === '' || v === undefined ? null : v);
+    const textKeys = ['gancho_emocional', 'que_hacer', 'mejor_momento', 'duracion_sugerida', 'micro_reto'] as const;
+    for (const k of textKeys) {
+        if (site[k] !== undefined) unmapped[k] = nz(site[k]);
+        const en = `${k}_en` as const;
+        if (site[en] !== undefined) unmapped[en] = nz(site[en]);
+    }
+    for (const k of ['por_que_ir', 'ideal_para'] as const) {
+        if (site[k] !== undefined) unmapped[k] = site[k] ?? [];
+        const en = `${k}_en` as const;
+        if (site[en] !== undefined) unmapped[en] = site[en] ?? [];
+    }
     return unmapped;
 }
 
@@ -190,6 +204,21 @@ function mapSite(dbSite: any): Site {
         horario_en: dbSite.horario_en,
         tarifa: dbSite.tarifa,
         tarifa_en: dbSite.tarifa_en,
+        direccion: dbSite.direccion ?? undefined,
+        gancho_emocional: dbSite.gancho_emocional ?? undefined,
+        gancho_emocional_en: dbSite.gancho_emocional_en ?? undefined,
+        por_que_ir: Array.isArray(dbSite.por_que_ir) ? dbSite.por_que_ir : undefined,
+        por_que_ir_en: Array.isArray(dbSite.por_que_ir_en) ? dbSite.por_que_ir_en : undefined,
+        que_hacer: dbSite.que_hacer ?? undefined,
+        que_hacer_en: dbSite.que_hacer_en ?? undefined,
+        mejor_momento: dbSite.mejor_momento ?? undefined,
+        mejor_momento_en: dbSite.mejor_momento_en ?? undefined,
+        ideal_para: Array.isArray(dbSite.ideal_para) ? dbSite.ideal_para : undefined,
+        ideal_para_en: Array.isArray(dbSite.ideal_para_en) ? dbSite.ideal_para_en : undefined,
+        duracion_sugerida: dbSite.duracion_sugerida ?? undefined,
+        duracion_sugerida_en: dbSite.duracion_sugerida_en ?? undefined,
+        micro_reto: dbSite.micro_reto ?? undefined,
+        micro_reto_en: dbSite.micro_reto_en ?? undefined,
         status: dbSite.status || (dbSite.is_published ? 'published' : 'draft')
     };
 }

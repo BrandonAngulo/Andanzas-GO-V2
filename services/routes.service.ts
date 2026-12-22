@@ -258,6 +258,10 @@ export const routesService = {
         if (route.publico !== undefined) updates.is_published = route.publico;
         if (route.puntos !== undefined) updates.puntos = route.puntos;
         if (route.duracionMin !== undefined) updates.duracion_min = route.duracionMin;
+        const nz = (v: unknown) => (v === '' || v === undefined ? null : v);
+        for (const k of ['nombre_en', 'descripcion_en', 'intro_story_en', 'closing_text_en'] as const) {
+            if (route[k] !== undefined) updates[k] = nz(route[k]);
+        }
         if (route.intro_story !== undefined) updates.intro_story = route.intro_story;
         // `justificaciones` y `justificaciones_en` son text[] (una por parada, en el orden de `puntos`).
         if (Array.isArray(route.justificaciones)) updates.justificaciones = route.justificaciones;

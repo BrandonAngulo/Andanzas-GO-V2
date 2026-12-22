@@ -55,13 +55,12 @@ export const NoticiaForm: React.FC<NoticiaFormProps> = ({ itemId, onClose, onSav
         e.preventDefault();
         setLoading(true);
         try {
-            if (itemId) {
-                await newsService.update(itemId, formData);
-            } else {
-                await newsService.create({
-                    ...formData,
-                    id: crypto.randomUUID(),
-                } as FeedItem);
+            const saved = itemId
+                ? await newsService.update(itemId, formData)
+                : await newsService.create({ ...formData, id: crypto.randomUUID() } as FeedItem);
+            if (!saved) {
+                toast.error('No se pudo guardar la noticia. Revisá los datos e intentá de nuevo.');
+                return;
             }
             onSaved();
         } catch (error) {
@@ -134,6 +133,12 @@ export const NoticiaForm: React.FC<NoticiaFormProps> = ({ itemId, onClose, onSav
                 <div className="space-y-2 md:col-span-2">
                     <label className="text-sm font-semibold">Contenido del Mensaje *</label>
                     <Textarea required name="contenido" value={formData.contenido || ''} onChange={handleChange} rows={4} placeholder="Escribe el cuerpo de la noticia..." />
+                </div>
+
+                <div className="space-y-2 md:col-span-2 rounded-xl border border-border/70 bg-muted/30 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">English (opcional)</p>
+                    <Input name="titulo_en" value={formData.titulo_en || ''} onChange={handleChange} placeholder="Title" />
+                    <Textarea name="contenido_en" value={formData.contenido_en || ''} onChange={handleChange} rows={3} placeholder="Message" />
                 </div>
 
                 <div className="space-y-2">

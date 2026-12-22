@@ -39,7 +39,6 @@ export const SitioForm: React.FC<SitioFormProps> = ({ siteId, onClose, onSaved }
         horario: '',
         tarifa: '',
         direccion: '',
-        fotos: []
     });
 
     useEffect(() => {
@@ -70,18 +69,18 @@ export const SitioForm: React.FC<SitioFormProps> = ({ siteId, onClose, onSaved }
         setFormData(prev => ({ ...prev, [name]: arr }));
     };
 
+    const listText = (v?: string[]) => (v || []).join(', ');
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         try {
-            if (siteId) {
-                await sitesService.update(siteId, formData);
-            } else {
-                await sitesService.create({
-                    ...formData,
-                    id: crypto.randomUUID(),
-                    // other default fields if necessary
-                } as Site);
+            const saved = siteId
+                ? await sitesService.update(siteId, formData)
+                : await sitesService.create({ ...formData, id: crypto.randomUUID() } as Site);
+            if (!saved) {
+                toast.error('No se pudo guardar el sitio. Revisá los datos e intentá de nuevo.');
+                return;
             }
             onSaved();
         } catch (error) {
@@ -120,6 +119,7 @@ export const SitioForm: React.FC<SitioFormProps> = ({ siteId, onClose, onSaved }
                     <TabsTrigger value="details" className="min-w-max flex-none">Detalles e Historia</TabsTrigger>
                     <TabsTrigger value="experience" className="min-w-max flex-none">Activación & UX</TabsTrigger>
                     <TabsTrigger value="media" className="min-w-max flex-none">Media & Estado</TabsTrigger>
+                    <TabsTrigger value="english" className="min-w-max flex-none">English</TabsTrigger>
                 </TabsList>
 
                 {/* BASIC INFO */}
@@ -224,15 +224,6 @@ export const SitioForm: React.FC<SitioFormProps> = ({ siteId, onClose, onSaved }
                             aspectClassName="aspect-[16/9]"
                             helpText="El encuadre se usa en la ficha del sitio y las tarjetas."
                         />
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold">Fotos de Galería (URLs separadas por coma)</label>
-                            <Textarea 
-                                value={(formData.fotos || []).join(',\n')} 
-                                onChange={e => handleArrayChange('fotos', e.target.value)} 
-                                rows={3} 
-                                placeholder="https://foto1.jpg,&#10;https://foto2.jpg" 
-                            />
-                        </div>
                         <div className="space-y-2 max-w-xs">
                             <label className="text-sm font-semibold">Estado Editorial</label>
                             <select 
@@ -245,6 +236,69 @@ export const SitioForm: React.FC<SitioFormProps> = ({ siteId, onClose, onSaved }
                                 <option value="published">Publicado</option>
                                 <option value="archived">Archivado</option>
                             </select>
+                        </div>
+                    </div>
+                </TabsContent>
+
+                {/* ENGLISH */}
+                <TabsContent value="english" className="space-y-4 pt-4">
+                    <p className="text-xs text-muted-foreground">Versión en inglés que ve quien usa la app en inglés. Lo que quede vacío se muestra en español.</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Name</label>
+                            <Input name="nombre_en" value={formData.nombre_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Type / Category</label>
+                            <Input name="tipo_en" value={formData.tipo_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Description</label>
+                            <Textarea name="descripcion_en" value={formData.descripcion_en || ''} onChange={handleChange} rows={3} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Cultural importance</label>
+                            <Textarea name="importancia_en" value={formData.importancia_en || ''} onChange={handleChange} rows={2} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Historical facts</label>
+                            <Textarea name="datosHistoricos_en" value={formData.datosHistoricos_en || ''} onChange={handleChange} rows={3} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Opening hours</label>
+                            <Input name="horario_en" value={formData.horario_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Admission</label>
+                            <Input name="tarifa_en" value={formData.tarifa_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Emotional hook</label>
+                            <Input name="gancho_emocional_en" value={formData.gancho_emocional_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">What to do here</label>
+                            <Textarea name="que_hacer_en" value={formData.que_hacer_en || ''} onChange={handleChange} rows={2} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Micro-challenge</label>
+                            <Input name="micro_reto_en" value={formData.micro_reto_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Suggested duration</label>
+                            <Input name="duracion_sugerida_en" value={formData.duracion_sugerida_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Best time to go</label>
+                            <Input name="mejor_momento_en" value={formData.mejor_momento_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Why go (comma separated)</label>
+                            <Input value={listText(formData.por_que_ir_en)} onChange={e => handleArrayChange('por_que_ir_en', e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Ideal for (comma separated)</label>
+                            <Input value={listText(formData.ideal_para_en)} onChange={e => handleArrayChange('ideal_para_en', e.target.value)} />
                         </div>
                     </div>
                 </TabsContent>

@@ -196,6 +196,13 @@ export const RutaForm: React.FC<RutaFormProps> = ({ routeId, onClose, onSaved })
                             <label className="text-sm font-semibold">Nombre de la Ruta *</label>
                             <Input required name="nombre" value={formData.nombre || ''} onChange={handleChange} placeholder="Ej: Ruta del Sabor" />
                         </div>
+                        <div className="space-y-2 md:col-span-2 rounded-xl border border-border/70 bg-muted/30 p-4">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">English (opcional)</p>
+                            <Input name="nombre_en" value={formData.nombre_en || ''} onChange={handleChange} placeholder="Route name" />
+                            <Textarea name="descripcion_en" value={formData.descripcion_en || ''} onChange={handleChange} rows={2} placeholder="Description" />
+                            <Textarea name="intro_story_en" value={formData.intro_story_en || ''} onChange={handleChange} rows={2} placeholder="Opening story" />
+                            <Textarea name="closing_text_en" value={formData.closing_text_en || ''} onChange={handleChange} rows={2} placeholder="Closing message" />
+                        </div>
                         <div className="space-y-2">
                             <label className="text-sm font-semibold">Duración (minutos) *</label>
                             <Input required type="number" name="duracionMin" value={formData.duracionMin || ''} onChange={handleNumberChange} />

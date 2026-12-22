@@ -146,9 +146,10 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
             </div>
 
             <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="basic">Información Básica</TabsTrigger>
                     <TabsTrigger value="details">Detalles y Logística</TabsTrigger>
+                    <TabsTrigger value="english">English</TabsTrigger>
                 </TabsList>
 
                 {/* BASIC INFO */}
@@ -343,6 +344,45 @@ export const EventoForm: React.FC<EventoFormProps> = ({ eventId, onClose, onSave
                         <div className="space-y-2 md:col-span-2">
                             <label className="text-sm font-semibold">Fuente del dato (enlace)</label>
                             <Input type="url" name="source_url" value={formData.source_url || ''} onChange={handleChange} placeholder="https://... de donde se verificó la información" />
+                        </div>
+                    </div>
+                </TabsContent>
+
+                {/* ENGLISH */}
+                <TabsContent value="english" className="space-y-4 pt-4">
+                    <p className="text-xs text-muted-foreground">Versión en inglés que ve quien usa la app en inglés. Lo que quede vacío se muestra en español.</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Title</label>
+                            <Input name="titulo_en" value={formData.titulo_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Place</label>
+                            <Input name="lugar_en" value={formData.lugar_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Summary</label>
+                            <Input name="resumen_en" value={formData.resumen_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Full description</label>
+                            <Textarea name="descripcion_en" value={formData.descripcion_en || ''} onChange={handleChange} rows={4} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">Who leads it</label>
+                            <Input name="quienes_lideran_en" value={formData.quienes_lideran_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-semibold">What it makes possible</label>
+                            <Input name="que_permiten_en" value={formData.que_permiten_en || ''} onChange={handleChange} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">How to attend or sign up</label>
+                            <Textarea name="como_participar_en" value={formData.como_participar_en || ''} onChange={handleChange} rows={2} />
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="text-sm font-semibold">Fun facts</label>
+                            <Textarea name="curiosidades_en" value={formData.curiosidades_en || ''} onChange={handleChange} rows={2} />
                         </div>
                     </div>
                 </TabsContent>
