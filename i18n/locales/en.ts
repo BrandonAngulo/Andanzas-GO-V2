@@ -123,8 +123,8 @@ const enBase = {
     economyHelp: {
         title: "Your progress in Andanzas",
         intro: "Everything you do in the app counts. Here's how your progress works:",
-        levelTitle: "Level & XP",
-        levelBody: "You earn experience (XP) through your activity and level up, from \"Novice Explorer\" to \"Legend of Cali\". Your level shows next to your avatar.",
+        levelTitle: "Your level",
+        levelBody: "You earn experience through what you do and level up, from \"Novice Explorer\" to \"Legend of Cali\". Your level shows next to your avatar.",
         pointsTitle: "Andanzas Points",
         pointsBody: "Your main explorer score, reflecting everything you have toured and contributed.",
         coinsTitle: "Coins & Gems",

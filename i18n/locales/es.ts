@@ -123,8 +123,8 @@ const esBase = {
     economyHelp: {
         title: "Tu progreso en Andanzas",
         intro: "Cada cosa que hacés en la app suma. Así funciona tu progreso:",
-        levelTitle: "Nivel y XP",
-        levelBody: "Ganás experiencia (XP) con tu actividad y subís de nivel, desde «Explorador Novato» hasta «Leyenda de Cali». Tu nivel se muestra junto a tu avatar.",
+        levelTitle: "Tu nivel",
+        levelBody: "Ganás experiencia con lo que hacés y subís de nivel, desde «Explorador Novato» hasta «Leyenda de Cali». Tu nivel se muestra junto a tu avatar.",
         pointsTitle: "Puntos Andanzas",
         pointsBody: "Son tu puntaje principal como explorador y reflejan todo lo que has recorrido y aportado.",
         coinsTitle: "Monedas y Gemas",

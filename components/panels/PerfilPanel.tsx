@@ -327,11 +327,11 @@ export function EconomyResources({ values, desktop = false, only }: EconomyResou
 }
 
 // Guía animada de recursos usada dentro del diálogo "¿Cómo funcionan los puntos?".
-function EconomyResourceCards() {
+function EconomyResourceCards({ only }: { only?: (keyof typeof ECONOMY_HELP)[] }) {
     const { t } = useI18n();
     return (
         <div className="grid gap-3 sm:grid-cols-2">
-            {(Object.keys(ECONOMY_HELP) as (keyof typeof ECONOMY_HELP)[]).map(key => {
+            {(only ?? (Object.keys(ECONOMY_HELP) as (keyof typeof ECONOMY_HELP)[])).map(key => {
                 const meta = ECONOMY_META[key];
                 const item = ECONOMY_HELP[key];
                 const Icon = meta.icon;
@@ -390,7 +390,7 @@ function EconomyGuide() {
 
             <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('guide.yourResources')}</p>
-                <EconomyResourceCards />
+                <EconomyResourceCards only={['points', 'coins']} />
             </div>
 
             <div>
@@ -408,10 +408,6 @@ function EconomyGuide() {
                 </ul>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-snug">
-                <Gamepad2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>{rb(t('guide.gameLives'), 'font-semibold')}</span>
-            </div>
 
             <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3 text-xs leading-snug">
                 <Gift className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -936,6 +932,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const xpWithinLevel = Math.max(0, currentXp - levelStartXp);
     const xpNeededThisLevel = Math.max(1, nextLevelXp - levelStartXp);
     const progressPercent = Math.min(100, Math.round((xpWithinLevel / xpNeededThisLevel) * 100));
+    const xpRemaining = Math.max(0, xpNeededThisLevel - xpWithinLevel);
+    const nextLevelTier = getLevelTier(currentLevel + 1);
 
     const currentAvatarUrl = userProfile?.selected_avatar_id || userProfile?.avatar_url || user?.user_metadata?.avatar_url;
     
@@ -1099,7 +1097,9 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                             <LevelGuide currentLevel={currentLevel} />
                         </InfoHint>
                         <p className="text-xs text-primary font-medium flex items-center justify-center gap-1.5 mb-5 bg-primary/10 px-3 py-1 rounded-full">
-                            {xpWithinLevel} / {xpNeededThisLevel} XP para el siguiente nivel
+                            {nextLevelTier.title !== currentLevelTier.title
+                                ? t('guide.nextLevelTier', { n: xpRemaining, level: currentLevel + 1, tier: language === 'es' ? nextLevelTier.title : nextLevelTier.titleEn })
+                                : t('guide.nextLevel', { n: xpRemaining, level: currentLevel + 1 })}
                         </p>
 
                         <div className="flex gap-4 w-full max-w-sm justify-center">

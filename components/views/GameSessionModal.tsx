@@ -354,7 +354,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({ gameId, onCl
                             <div className="space-y-2.5">
                                 {categoryProgress.map(progress => (
                                     <div key={progress.category} className="space-y-1">
-                                        <div className="flex justify-between text-xs sm:text-sm"><span className="font-semibold text-white">{progress.category}</span><span className="font-bold text-primary">Nivel {progress.level} · {progress.xp} XP</span></div>
+                                        <div className="flex justify-between text-xs sm:text-sm"><span className="font-semibold text-white">{progress.category}</span><span className="font-bold text-primary">Nivel {progress.level} · {progress.xp} de experiencia</span></div>
                                         <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.min(100, progress.mastery * 100))}%` }} /></div>
                                     </div>
                                 ))}
