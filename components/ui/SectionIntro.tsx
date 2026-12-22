@@ -14,6 +14,6 @@ interface SectionIntroProps {
 export const SectionIntro: React.FC<SectionIntroProps> = ({ title, description, className }) => (
     <header className={cn('mb-4', className)}>
         <h2 className="text-title">{title}</h2>
-        <p className="mt-1 max-w-3xl text-label text-muted-foreground">{description}</p>
+        <p className="mt-1 text-pretty text-label text-muted-foreground">{description}</p>
     </header>
 );
