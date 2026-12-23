@@ -13,6 +13,7 @@ import { GameMascot } from '../views/GameMascot';
 import { GameCover, hasGameCover } from '../views/GameCover';
 import { PageHeader } from '../layout/PageHeader';
 import { AndiGuia } from '../shared/AndiGuia';
+import { AndiMark } from '../layout/AndiMark';
 import { LazyImage } from '../ui/lazy-image';
 import { imagePositionStyle } from '../shared/ImagePositioner';
 import { bannerService, Banner } from '../../services/banner.service';
@@ -317,12 +318,11 @@ export const JuegosPanel: React.FC<JuegosPanelProps> = ({ onPlayGame, onRequestA
                                     : t('play.pickModeHint')}
                             </DialogDescription>
                         </DialogHeader>
-                        <img
-                            src="/brand/andi/andi-app-mark-512.png"
+                        <AndiMark
+                            size={112}
+                            pose={modeMenuView === 'places' ? 'mapa' : 'presenta'}
                             alt={t('play.andiHelpsAlt')}
-                            className="absolute -bottom-3 right-3 h-28 w-28 rounded-full object-cover shadow-2xl ring-2 ring-white/30"
-                            loading="eager"
-                            decoding="async"
+                            className="absolute bottom-0 right-3 drop-shadow-2xl"
                         />
                     </div>
                     <div className="space-y-2.5 p-4">

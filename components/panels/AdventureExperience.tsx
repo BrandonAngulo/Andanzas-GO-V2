@@ -11,6 +11,7 @@ import { Button } from '../ui/button';
 import { LazyImage } from '../ui/lazy-image';
 import { useLiveEconomy } from '../../hooks/useLiveEconomy';
 import type { EconomySummary } from '../../services/gamification.service';
+import { AndiMark } from '../layout/AndiMark';
 
 interface Props { gameId: string; onClose: () => void }
 type RunQuestion = AdventureRun['questions'][number];
@@ -131,7 +132,9 @@ export const AdventureExperience: React.FC<Props> = ({ gameId, onClose }) => {
                     <div className="flex items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-gold/60 bg-gold font-black text-ink shadow">{activeLevel.level_number}</div>
                         <div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2 text-xs font-black uppercase tracking-[0.16em] text-white/65"><span className="truncate">{activeLevel.title}</span><span>{questionIndex + 1} / {questions.length}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-black/20"><div className="h-full rounded-full bg-gradient-to-r from-gold to-gold transition-all duration-500" style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div></div>
-                        <img src="/brand/andi/andi-app-mark-512.png" alt={t('adv.andiAlt')} className="h-11 w-11 rounded-full object-cover ring-2 ring-white/30" />
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-950/70 ring-2 ring-white/30">
+                            <AndiMark size={38} pose="pensando" alt={t('adv.andiAlt')} />
+                        </span>
                     </div>
                     <div className={`mt-5 grid gap-5 ${playableQuestion.prompt_image_url ? 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : ''}`}>
                         {playableQuestion.prompt_image_url && <div className="relative min-h-52 overflow-hidden rounded-2xl border border-white/20 bg-black/20 shadow-xl"><LazyImage src={playableQuestion.prompt_image_url} alt={t('session.visualRef')} className="absolute inset-0 h-full w-full object-cover" /><span className="absolute bottom-2 left-2 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-black uppercase tracking-wider backdrop-blur">{t('adv.lookImage')}</span></div>}
@@ -369,7 +372,7 @@ const ResultView = ({ result, level, onContinue }: { result: AdventureResult; le
                     {!result.unlocked_now && <p className="mt-4 rounded-xl bg-black/20 px-3 py-2 text-xs font-semibold text-white/75">{t('adv.nextGoal', { what: `${levelsLeft > 0 ? t(levelsLeft === 1 ? 'adv.levelOne' : 'adv.levelMany', { n: levelsLeft }) : ''}${levelsLeft > 0 && correctLeft > 0 ? t('adv.and') : ''}${correctLeft > 0 ? t('adv.uniqueHits', { n: correctLeft }) : ''}` })}</p>}
                 </div>
                 <div className="relative min-h-[13rem] overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-gold/15 to-white/5 text-center backdrop-blur-md">
-                    {result.unlocked_now ? <><Sparkles className="absolute left-3 top-3 h-5 w-5 text-gold" /><img src={characterImage(result.character)} alt={result.character?.name || t('adv.friendUnlockedAlt')} className="mx-auto h-36 w-36 object-contain drop-shadow-2xl" /><p className="px-3 text-sm font-black">{t('adv.characterJoins', { name: result.character?.name || t('adv.aNewFriend') })}</p></> : <><img src="/brand/andi/andi-app-mark-512.png" alt={t('adv.andiCelebrateAlt')} className="mx-auto mt-2 h-36 w-36 rounded-full object-cover drop-shadow-2xl" /><p className="px-3 text-xs font-bold text-white/75">{t('adv.andiSearching')}</p></>}
+                    {result.unlocked_now ? <><Sparkles className="absolute left-3 top-3 h-5 w-5 text-gold" /><img src={characterImage(result.character)} alt={result.character?.name || t('adv.friendUnlockedAlt')} className="mx-auto h-36 w-36 object-contain drop-shadow-2xl" /><p className="px-3 text-sm font-black">{t('adv.characterJoins', { name: result.character?.name || t('adv.aNewFriend') })}</p></> : <><AndiMark size={144} pose="lupa" alt={t('adv.andiCelebrateAlt')} className="mx-auto mt-2 drop-shadow-2xl" /><p className="px-3 text-xs font-bold text-white/75">{t('adv.andiSearching')}</p></>}
                 </div>
             </div>
             <Button onClick={onContinue} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-gold to-gold font-black text-ink shadow-lg hover:from-gold hover:to-gold">{t('adv.continueMap')} <ChevronRight className="ml-2 h-5 w-5" /></Button>
