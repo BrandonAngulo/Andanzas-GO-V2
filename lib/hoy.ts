@@ -50,6 +50,10 @@ export const INTEREST_CATEGORIES: Record<string, CategoryKey[]> = {
   photography: ['parques', 'historia', 'arte'],
 };
 
+/** Categorías de sitio que corresponden a los gustos de una persona (vacío si no marcó ninguno). */
+export const likedCategories = (interests?: string[] | null): Set<CategoryKey> =>
+  new Set<CategoryKey>((interests ?? []).flatMap((i) => INTEREST_CATEGORIES[i] ?? []));
+
 const FREE_RE = /gratis|libre|sin costo|free/i;
 
 /** Generador pseudoaleatorio con semilla: «Otro plan» cambia la semilla y da otra mezcla. */
@@ -98,7 +102,7 @@ export function suggestPlan(
   /** Gustos de la persona: no filtran nada, solo empujan hacia arriba lo que más le gusta. */
   interests: string[] = [],
 ): Suggestion[] {
-  const liked = new Set<CategoryKey>(interests.flatMap((i) => INTEREST_CATEGORIES[i] ?? []));
+  const liked = likedCategories(interests);
   const rand = mulberry32(seed);
   const mood = MOODS.find((m) => m.id === moodId);
   const accepted = mood?.categories;

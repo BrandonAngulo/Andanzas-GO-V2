@@ -826,7 +826,7 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-medium">{t('prof.birthDate')}</label>
+                                            <label className="text-sm font-medium">{t('prof.birthDate')} <span className="font-normal text-muted-foreground">({language === 'es' ? 'opcional' : 'optional'})</span></label>
                                             <Input
                                                 type="date"
                                                 value={formBirthDate}
@@ -853,7 +853,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                         </div>
                                         <Input
                                             type="password"
-                                            placeholder="••••••••"
+                                            placeholder={isRegistering ? (language === 'es' ? 'Mínimo 6 caracteres' : 'At least 6 characters') : (language === 'es' ? 'Tu contraseña' : 'Your password')}
+                                            autoComplete={isRegistering ? 'new-password' : 'current-password'}
                                             value={formPassword}
                                             onChange={(e) => setFormPassword(e.target.value)}
                                             required

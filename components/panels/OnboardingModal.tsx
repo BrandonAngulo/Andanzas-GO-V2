@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../ui/dialog';
 import { Button } from '../ui/button';
-import { Check, Sparkles, Building2, Trees, Music, Utensils, Theater, Camera, Map, Heart, Compass } from 'lucide-react';
+import { Check, Sparkles, Building2, Trees, Music, Utensils, Theater, Camera } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/utils';
 import { userService, ResidenceType } from '../../services/user.service';
@@ -10,8 +10,7 @@ import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useAuth } from '../../contexts/AuthContext';
 import { Combobox } from '../ui/combobox';
 
-import { ArrowRight, ArrowLeft } from 'lucide-react';
-import { Badge } from '../ui/badge';
+import { ArrowRight } from 'lucide-react';
 
 interface OnboardingModalProps {
     isOpen: boolean;
@@ -53,8 +52,7 @@ const ACCESSIBILITY_NEEDS = [
 const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEditing = false }) => {
     const { t, language } = useI18n();
     const { user } = useAuth();
-    // Start at 0 for new users (Welcome), 1 for editing
-    const [step, setStep] = useState(isEditing ? 1 : 0);
+    const [step, setStep] = useState(1);
     const totalSteps = 3;
 
     const [residence, setResidence] = useState<ResidenceType | null>(null);
@@ -87,10 +85,8 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                 if (priv.nationality) setNationality(priv.nationality);
             });
         }
-        // Reset step when reopening if not editing
-        if (isOpen && !isEditing) {
-            setStep(0);
-        }
+        // Al reabrir se empieza desde el primer paso.
+        if (isOpen) setStep(1);
     }, [isOpen, user, isEditing]);
 
     const toggleInterest = (id: string) => {
@@ -109,7 +105,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     };
 
     const handleNext = () => setStep(prev => Math.min(prev + 1, totalSteps));
-    const handleBack = () => setStep(prev => Math.max(prev - 1, 0));
+    const handleBack = () => setStep(prev => Math.max(prev - 1, 1));
 
     const handleSave = async () => {
         if (!user) return;
@@ -142,62 +138,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
 
     const renderStepContent = () => {
         switch (step) {
-            case 0:
-                return (
-                    <div className="animate-in fade-in zoom-in-95 duration-500">
-                        <div className="relative overflow-hidden rounded-[28px] border border-emerald-200/70 bg-gradient-to-br from-[#075f54] via-[#087a65] to-[#13a86b] px-6 pb-6 pt-7 text-white shadow-[0_24px_70px_-32px_rgba(5,95,84,0.85)] sm:px-8">
-                            <div className="absolute -left-16 top-14 h-40 w-40 rounded-full border border-white/10" />
-                            <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-300/15 blur-2xl" />
-                            <div className="relative grid items-center gap-5 sm:grid-cols-[1fr_190px]">
-                                <div className="order-2 space-y-3 text-center sm:order-1 sm:text-left">
-                                    <Badge className="border-amber-300/40 bg-amber-300/15 text-[11px] font-black tracking-[0.18em] text-amber-200 hover:bg-amber-300/15">
-                                        {language === 'es' ? 'TU COMPAÑERO DE VIAJE' : 'YOUR TRAVEL COMPANION'}
-                                    </Badge>
-                                    <div>
-                                        <p className="text-sm font-bold text-emerald-100">
-                                            {language === 'es' ? 'Hola, soy Andi' : "Hi, I'm Andi"}
-                                        </p>
-                                        <h3 className="mt-1 text-3xl font-black leading-tight sm:text-4xl">
-                                            {language === 'es' ? '¡Te doy la bienvenida a Andanzas GO!' : 'Welcome to Andanzas GO!'}
-                                        </h3>
-                                    </div>
-                                    <p className="text-sm leading-relaxed text-emerald-50 sm:text-base">
-                                        {language === 'es'
-                                            ? 'Voy a acompañarte a descubrir lugares, historias y experiencias que hacen única cada ciudad.'
-                                            : 'I will join you as you discover the places, stories and experiences that make every city unique.'}
-                                    </p>
-                                </div>
-                                <div className="order-1 mx-auto flex h-44 w-44 items-end justify-center rounded-full border border-white/20 bg-white/10 shadow-inner sm:order-2">
-                                    <img
-                                        src="/brand/andi/poses/andi-contento.webp"
-                                        alt={language === 'es' ? 'Andi, compañero de viaje de Andanzas GO.' : 'Andi, the Andanzas GO travel companion.'}
-                                        className="h-[168px] w-auto object-contain object-bottom drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)]"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                            {[
-                                { icon: Map, title: language === 'es' ? 'Explorá' : 'Explore', text: language === 'es' ? 'Rutas y lugares con identidad.' : 'Routes and places with identity.' },
-                                { icon: Compass, title: language === 'es' ? 'Descubrí' : 'Discover', text: language === 'es' ? 'Historias y saberes inesperados.' : 'Unexpected stories and knowledge.' },
-                                { icon: Heart, title: language === 'es' ? 'Hazlo tuyo' : 'Make it yours', text: language === 'es' ? 'Recomendaciones según tus gustos.' : 'Recommendations based on your interests.' },
-                            ].map(({ icon: Icon, title, text }) => (
-                                <div key={title} className="rounded-2xl border bg-card/90 p-3.5 shadow-sm">
-                                    <Icon className="mb-2 h-5 w-5 text-primary" />
-                                    <p className="text-sm font-bold">{title}</p>
-                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{text}</p>
-                                </div>
-                            ))}
-                        </div>
-
-                        <p className="mt-4 text-center text-sm font-medium text-muted-foreground">
-                            {language === 'es'
-                                ? 'Contanos un poco de vos para personalizar tus próximas andanzas.'
-                                : 'Tell us a little about yourself so we can personalize your next adventures.'}
-                        </p>
-                    </div>
-                );
             case 1: {
                 const countries = countryOptions(language).map(c => ({ value: c.code, label: c.name }));
                 const cities = COLOMBIAN_CITIES.map(c => ({ value: c, label: c }));
@@ -209,6 +149,15 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                 ];
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                        {!isEditing && (
+                            <div className="flex items-center gap-3 rounded-2xl bg-accent/60 p-3">
+                                <img src="/brand/andi/poses/andi-contento.webp" alt="" className="h-14 w-auto shrink-0 object-contain" />
+                                <p className="text-sm">
+                                    <span className="font-bold">{language === 'es' ? 'Hola, soy Andi.' : "Hi, I'm Andi."}</span>{' '}
+                                    {language === 'es' ? 'Tres preguntas rápidas y te muestro primero lo que más te late.' : 'Three quick questions and I will show you what you enjoy first.'}
+                                </p>
+                            </div>
+                        )}
                         <div className="text-center space-y-1">
                             <h3 className="text-xl font-bold text-primary">{t('origin.title')}</h3>
                             <p className="text-sm text-muted-foreground">{t('origin.subtitle')}</p>
@@ -388,26 +337,21 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && dismiss()}>
             <DialogContent className="flex h-[96dvh] max-h-[96dvh] max-w-2xl flex-col overflow-hidden rounded-t-[26px] border border-primary/10 bg-background/95 p-4 shadow-2xl backdrop-blur-xl sm:h-auto sm:max-h-[88dvh] sm:rounded-[30px] sm:p-6">
-                <DialogHeader className={cn("text-center pb-2 border-b", step === 0 && "hidden")}>
-                    {step > 0 && (
-                        <div className="mx-auto bg-primary/10 p-2.5 rounded-full mb-2 w-fit">
-                            <Sparkles className="h-6 w-6 text-primary" />
-                        </div>
-                    )}
+                <DialogHeader className="text-center pb-2 border-b">
+                    <div className="mx-auto mb-2 w-fit rounded-full bg-primary/10 p-2.5">
+                        <Sparkles className="h-6 w-6 text-primary" />
+                    </div>
                     <DialogTitle className="text-xl font-bold">
-                        {step === 0
-                            ? null
-                            : (isEditing
-                                ? (language === 'es' ? 'Editar Preferencias' : 'Edit Preferences')
-                                : (language === 'es' ? 'Personaliza tu experiencia' : 'Customize your experience'))
-                        }
+                        {isEditing
+                            ? (language === 'es' ? 'Editar preferencias' : 'Edit preferences')
+                            : (language === 'es' ? 'Personalizá tu experiencia' : 'Personalize your experience')}
                     </DialogTitle>
                     <DialogDescription className="sr-only">
                         {language === 'es'
                             ? 'Personaliza tus intereses, estilo de viaje y necesidades de accesibilidad.'
                             : 'Customize your interests, travel style, and accessibility needs.'}
                     </DialogDescription>
-                    {step > 0 && (
+                    {(
                         <div className="flex justify-center items-center gap-2 mt-4">
                             {[1, 2, 3].map((s) => (
                                 <div key={s} className={cn("h-1.5 rounded-full transition-all duration-300", s === step ? "w-8 bg-primary" : s < step ? "w-2 bg-primary/50" : "w-2 bg-muted")} />
@@ -421,20 +365,10 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                 </div>
 
                 <DialogFooter className="mt-auto flex flex-col-reverse items-stretch gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-4">
-                    {step === 0 ? (
                         <>
-                            <Button variant="ghost" onClick={dismiss}>
-                                {language === 'es' ? 'Ahora no' : 'Not now'}
-                            </Button>
-                            <Button onClick={handleNext} className="w-full min-w-[140px] py-6 text-lg shadow-md sm:w-auto">
-                                {language === 'es' ? '¡Vamos!' : "Let's go!"} <ArrowRight className="ml-2 h-5 w-5" />
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button variant="ghost" onClick={step === 1 && isEditing ? dismiss : handleBack} disabled={isSubmitting}>
-                                {step === 1 && isEditing
-                                    ? (language === 'es' ? 'Cancelar' : 'Cancel')
+                            <Button variant="ghost" onClick={step === 1 ? dismiss : handleBack} disabled={isSubmitting}>
+                                {step === 1
+                                    ? (isEditing ? (language === 'es' ? 'Cancelar' : 'Cancel') : (language === 'es' ? 'Ahora no' : 'Not now'))
                                     : (language === 'es' ? 'Atrás' : 'Back')}
                             </Button>
                             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
@@ -461,7 +395,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                                 </Button>
                             </div>
                         </>
-                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>

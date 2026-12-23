@@ -50,7 +50,7 @@ import { useI18n } from "./i18n";
 import NoticiasPanel from "./components/panels/NoticiasPanel";
 import ConfiguracionPanel from "./components/panels/ConfiguracionPanel";
 import OnboardingModal, { onboardingDismissed } from "./components/panels/OnboardingModal";
-import { AppTutorialModal } from "./components/views/AppTutorialModal";
+import { AppTutorialModal, TUTORIAL_SEEN_KEY, TUTORIAL_CLOSED_EVENT } from "./components/views/AppTutorialModal";
 import { LanguageChooser, hasChosenLanguage } from "./components/views/LanguageChooser";
 import ReviewModal from "./components/views/ReviewModal";
 import { userService } from './services/user.service';
@@ -370,10 +370,22 @@ export default function App() {
   useEffect(() => {
     if (isAuthenticated && user) {
       routesService.getUserRoutes(user.id).then(setUserRoutes);
-      // Check onboarding
+      // Bienvenida (gustos): solo a quien aún no la completó ni la omitió, y nunca encima del tutorial
+      // (una persona nueva en un dispositivo nuevo vería las dos ventanas apiladas).
+      let cancelled = false;
+      let onTutorialClosed: (() => void) | undefined;
       userService.getProfile(user.id).then(profile => {
-        if (profile && (!profile.interests || profile.interests.length === 0) && !onboardingDismissed(user.id)) setShowOnboarding(true);
+        if (cancelled || !profile || (profile.interests && profile.interests.length > 0) || onboardingDismissed(user.id)) return;
+        let tutorialSeen = true;
+        try { tutorialSeen = !!localStorage.getItem(TUTORIAL_SEEN_KEY); } catch { /* sin almacenamiento: no se espera */ }
+        if (tutorialSeen) { setShowOnboarding(true); return; }
+        onTutorialClosed = () => setShowOnboarding(true);
+        window.addEventListener(TUTORIAL_CLOSED_EVENT, onTutorialClosed, { once: true });
       });
+      return () => {
+        cancelled = true;
+        if (onTutorialClosed) window.removeEventListener(TUTORIAL_CLOSED_EVENT, onTutorialClosed);
+      };
     }
   }, [isAuthenticated, user]);
 

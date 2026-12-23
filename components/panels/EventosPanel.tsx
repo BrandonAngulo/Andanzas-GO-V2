@@ -6,7 +6,9 @@ import { ScrollArea } from '../ui/scroll-area';
 import { StickyToolbar } from '../ui/sticky-toolbar';
 import { useI18n } from '../../i18n';
 import { getTranslated, cn, getMacroCategory } from '../../lib/utils';
-import { getCategoryMeta } from '../../lib/categories';
+import { getCategoryMeta, getCategoryKey } from '../../lib/categories';
+import { likedCategories } from '../../lib/hoy';
+import { useUserData } from '../../contexts/UserDataContext';
 import { formatEventPrice } from '../../lib/event-price';
 import { Calendar, MapPin, Search, X } from 'lucide-react';
 import { LazyImage } from '../ui/lazy-image';
@@ -112,6 +114,7 @@ const EventRow: React.FC<{ event: Evento; sites: Site[]; onOpenEvent: (event: Ev
 const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOpenEvent, selectedId, onPublish }) => {
   const { t, language } = useI18n();
   const es = language === 'es';
+  const { userProfile } = useUserData();
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>(ALL_TYPES);
   const [specificDate, setSpecificDate] = useState<string>('');
@@ -239,8 +242,22 @@ const EventosPanel: React.FC<EventosPanelProps> = ({ eventos, query, sites, onOp
       }
       g.events.push(e);
     });
+    // Los gustos solo desempatan dentro del MISMO día: lo que le gusta a la persona va antes que lo demás de ese día.
+    // El orden entre días (y «En curso» / «Pasados») no cambia nunca; el ordenamiento es estable, así que el resto
+    // conserva su hora.
+    const liked = likedCategories(userProfile?.interests);
+    if (liked.size) {
+      const likes = (e: Evento) => {
+        const site = sites.find(s => s.id === e.siteId) ?? (e.lugar ? sites.find(s => s.nombre === e.lugar) : undefined);
+        return site && liked.has(getCategoryKey(site.tipo)) ? 1 : 0;
+      };
+      out.forEach(g => {
+        if (g.key === 'past' || g.key === 'ongoing') return;
+        g.events.sort((a, b) => likes(b) - likes(a));
+      });
+    }
     return out;
-  }, [listEvents, es]);
+  }, [listEvents, es, userProfile?.interests, sites]);
 
   const tags: FilterTag[] = [];
   if (categoryFilter !== ALL_TYPES) tags.push({ key: 'cat', label: categoryFilter, color: getCategoryMeta(categoryFilter).color, onRemove: () => setCategoryFilter(ALL_TYPES) });

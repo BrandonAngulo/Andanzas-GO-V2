@@ -16,6 +16,7 @@ import type { Imperdible } from '../../lib/imperdibles';
 import PublicaCta, { PublicaPill } from '../shared/PublicaCta';
 import { SectionIntro } from '../ui/SectionIntro';
 import { getCategoryMetaByKey, getCategoryKey, getCategoryMeta } from '../../lib/categories';
+import { likedCategories } from '../../lib/hoy';
 
 // --- Reusable Card Components for the Feed ---
 
@@ -106,7 +107,7 @@ interface ExplorarPanelProps {
 
 const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], query, onOpenSite, selectedId, onNavigateToRoutes, onOpenRoute, onNavigateToAprende, onOpenLearnEntry, rutasTematicas, onNavigateToTab, onPublish }) => {
   const { t, language } = useI18n();
-  const { markMatchingAsConsulted } = useUserData();
+  const { markMatchingAsConsulted, userProfile } = useUserData();
 
   // Abre la historia de "Pa' que sepás" ligada al dato curioso; si no hay vínculo,
   // (o la historia ya no existe) cae a la vista general de Pa' que sepás.
@@ -196,13 +197,16 @@ const ExplorarPanel: React.FC<ExplorarPanelProps> = ({ sites, imperdibles = [], 
     const sitesWithType = filteredSites.map(s => ({ type: 'site' as const, data: s, id: s.id }));
     const combined = [...sitesWithType];
     if (!normalizedQuery) {
-      for (let i = combined.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [combined[i], combined[j]] = [combined[j], combined[i]];
-      }
+      // Sin búsqueda el orden es al azar; los gustos de la persona inclinan la balanza (no filtran nada):
+      // lo que le gusta tiende a salir antes, pero todo sigue apareciendo y mezclado.
+      const liked = likedCategories(userProfile?.interests);
+      return combined
+        .map(c => ({ c, k: Math.random() + (liked.has(getCategoryKey(c.data.tipo)) ? 0.45 : 0) }))
+        .sort((a, b) => b.k - a.k)
+        .map(x => x.c);
     }
     return combined;
-  }, [sites, term, language, categoryFilter]);
+  }, [sites, term, language, categoryFilter, userProfile?.interests]);
 
   const es = language === 'es';
   const featuredIds = useMemo(() => new Set(imperdibles.map(i => i.site.id)), [imperdibles]);
