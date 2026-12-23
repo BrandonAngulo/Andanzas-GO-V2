@@ -37,7 +37,6 @@ import { getTranslated, getMacroCategory, cn } from '../../lib/utils';
 import { getCategoryKey } from '../../lib/categories';
 import { LazyImage } from '../ui/lazy-image';
 import { EmptyState } from '../ui/empty-state';
-import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useLiveEconomy } from '../../hooks/useLiveEconomy';
 import { DetailPane } from '../ui/detail-pane';
 import { TuRecorrido } from '../profile/TuRecorrido';
@@ -555,8 +554,6 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
     const [formEmail, setFormEmail] = useState('');
 
     const [formPassword, setFormPassword] = useState('');
-    const [formCity, setFormCity] = useState('');
-    const [formTravelStyle, setFormTravelStyle] = useState('explorador');
     const [formBirthDate, setFormBirthDate] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
@@ -766,9 +763,8 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                 await resetPassword(formEmail);
                 setSuccessMsg(t('prof.resetSent'));
             } else if (isRegistering) {
+                // Ciudad y estilo de viaje se preguntan después, en la bienvenida, junto con los gustos.
                 await signUp(formEmail, formPassword, formName, {
-                    city: formCity,
-                    travel_style: formTravelStyle,
                     birth_date: formBirthDate
                 });
                 setSuccessMsg(t('prof.accountCreated'));
@@ -830,40 +826,12 @@ const PerfilPanel: React.FC<PerfilPanelProps> = ({ favCount, reviewsCount, rutas
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-medium">{t('prof.cityCountry')}</label>
-                                            <Input
-                                                placeholder={t('prof.cityExample')}
-                                                value={formCity}
-                                                onChange={(e) => setFormCity(e.target.value)}
-                                                list="city-options"
-                                            />
-                                            <datalist id="city-options">
-                                                {COLOMBIAN_CITIES.map((city) => (
-                                                    <option key={city} value={city} />
-                                                ))}
-                                            </datalist>
-                                        </div>
-                                        <div className="space-y-2">
                                             <label className="text-sm font-medium">{t('prof.birthDate')}</label>
                                             <Input
                                                 type="date"
                                                 value={formBirthDate}
                                                 onChange={(e) => setFormBirthDate(e.target.value)}
                                             />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-medium">{t('prof.travelStyle')}</label>
-                                            <select
-                                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                                value={formTravelStyle}
-                                                onChange={(e) => setFormTravelStyle(e.target.value)}
-                                            >
-                                                <option value="explorador">{t('prof.styleExplorer')}</option>
-                                                <option value="gastronomico">{t('prof.styleFood')}</option>
-                                                <option value="cultural">{t('prof.styleCultural')}</option>
-                                                <option value="aventura">{t('prof.styleAdventure')}</option>
-                                                <option value="fiesta">{t('prof.styleParty')}</option>
-                                            </select>
                                         </div>
                                     </>
                                 )}

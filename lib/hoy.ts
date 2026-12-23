@@ -40,6 +40,16 @@ export interface Suggestion {
   event?: Evento;
 }
 
+/** Gustos que la persona marca en la bienvenida → categorías de sitio que les corresponden. */
+export const INTEREST_CATEGORIES: Record<string, CategoryKey[]> = {
+  museums: ['museos', 'historia'],
+  nature: ['parques'],
+  nightlife: ['musica'],
+  gastronomy: ['gastronomia'],
+  culture: ['arte', 'bibliotecas'],
+  photography: ['parques', 'historia', 'arte'],
+};
+
 const FREE_RE = /gratis|libre|sin costo|free/i;
 
 /** Generador pseudoaleatorio con semilla: «Otro plan» cambia la semilla y da otra mezcla. */
@@ -85,7 +95,10 @@ export function suggestPlan(
   eventos: Evento[],
   seed: number,
   language: 'es' | 'en' = 'es',
+  /** Gustos de la persona: no filtran nada, solo empujan hacia arriba lo que más le gusta. */
+  interests: string[] = [],
 ): Suggestion[] {
+  const liked = new Set<CategoryKey>(interests.flatMap((i) => INTEREST_CATEGORIES[i] ?? []));
   const rand = mulberry32(seed);
   const mood = MOODS.find((m) => m.id === moodId);
   const accepted = mood?.categories;
@@ -126,7 +139,8 @@ export function suggestPlan(
     .map((s) => {
       const free = FREE_RE.test(`${s.tarifa ?? ''}`);
       const bonus = mood?.preferFree ? (free ? 3 : 0) : 0;
-      return { s, score: (s.rating || 0) + bonus + rand() * 2.5 };
+      const likes = liked.has(getCategoryKey(s.tipo)) ? 1.5 : 0;
+      return { s, score: (s.rating || 0) + bonus + likes + rand() * 2.5 };
     })
     .sort((a, b) => b.score - a.score);
 

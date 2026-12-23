@@ -8,6 +8,7 @@ import { userService, ResidenceType } from '../../services/user.service';
 import { countryOptions } from '../../lib/countries';
 import { COLOMBIAN_CITIES } from '../../lib/locations';
 import { useAuth } from '../../contexts/AuthContext';
+import { Combobox } from '../ui/combobox';
 
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { Badge } from '../ui/badge';
@@ -18,35 +19,43 @@ interface OnboardingModalProps {
     isEditing?: boolean;
 }
 
+const dismissedKey = (userId: string) => `andanzas.onboarding.dismissed.${userId}`;
+/** Quien cierra u omite la bienvenida no vuelve a verla en cada sesión (puede retomarla desde Perfil). */
+export const onboardingDismissed = (userId: string): boolean => {
+    try { return localStorage.getItem(dismissedKey(userId)) === '1'; } catch { return false; }
+};
+const markOnboardingDismissed = (userId: string) => {
+    try { localStorage.setItem(dismissedKey(userId), '1'); } catch { /* sin almacenamiento: se pregunta de nuevo */ }
+};
+
 const INTERESTS = [
-    { id: 'museums', label: 'Museos e Historia', label_en: 'Museums & History', icon: Building2 },
-    { id: 'nature', label: 'Naturaleza y Parques', label_en: 'Nature & Parks', icon: Trees },
-    { id: 'nightlife', label: 'Vida Nocturna y Salsa', label_en: 'Nightlife & Salsa', icon: Music },
-    { id: 'gastronomy', label: 'Gastronomía Local', label_en: 'Local Gastronomy', icon: Utensils },
-    { id: 'culture', label: 'Arte y Cultura', label_en: 'Art & Culture', icon: Theater },
-    { id: 'photography', label: 'Fotografía y Vistas', label_en: 'Photography & Views', icon: Camera },
+    { id: 'museums', label: 'Museos e historia', label_en: 'Museums & History', icon: Building2 },
+    { id: 'nature', label: 'Naturaleza y parques', label_en: 'Nature & Parks', icon: Trees },
+    { id: 'nightlife', label: 'Salsa y vida nocturna', label_en: 'Salsa & nightlife', icon: Music },
+    { id: 'gastronomy', label: 'Gastronomía local', label_en: 'Local Gastronomy', icon: Utensils },
+    { id: 'culture', label: 'Arte y cultura', label_en: 'Art & Culture', icon: Theater },
+    { id: 'photography', label: 'Fotografía y miradores', label_en: 'Photography & viewpoints', icon: Camera },
 ];
 
 const TRAVEL_STYLES = [
-    { id: 'solo', label: 'Viajero Solitario', label_en: 'Solo Traveler', description: 'Aventura a mi propio ritmo', description_en: 'Adventure at my own pace' },
-    { id: 'couple', label: 'En Pareja', label_en: 'Couple', description: 'Escapadas románticas', description_en: 'Romantic getaways' },
-    { id: 'family', label: 'Familia', label_en: 'Family', description: 'Diversión para todos', description_en: 'Fun for everyone' },
-    { id: 'group', label: 'Amigos', label_en: 'Friends', description: 'Experiencias compartidas', description_en: 'Shared experiences' },
+    { id: 'solo', label: 'Voy por mi cuenta', label_en: 'On my own', description: 'A mi propio ritmo', description_en: 'At my own pace' },
+    { id: 'couple', label: 'En pareja', label_en: 'As a couple', description: 'Planes para dos', description_en: 'Plans for two' },
+    { id: 'family', label: 'En familia', label_en: 'With family', description: 'Para todas las edades', description_en: 'For all ages' },
+    { id: 'group', label: 'Con amigos', label_en: 'With friends', description: 'Planes en grupo', description_en: 'Group plans' },
 ];
 
 const ACCESSIBILITY_NEEDS = [
-    { id: 'mobility', label: 'Movilidad Reducida', label_en: 'Reduced Mobility' },
-    { id: 'visual', label: 'Discapacidad Visual', label_en: 'Visual Impairment' },
-    { id: 'hearing', label: 'Discapacidad Auditiva', label_en: 'Hearing Impairment' },
-    { id: 'none', label: 'Ninguna', label_en: 'None' },
-];
+    { id: 'mobility', label: 'Movilidad reducida', label_en: 'Reduced mobility' },
+    { id: 'visual', label: 'Discapacidad visual', label_en: 'Visual impairment' },
+    { id: 'hearing', label: 'Discapacidad auditiva', label_en: 'Hearing impairment' },
+    ];
 
 const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEditing = false }) => {
     const { t, language } = useI18n();
     const { user } = useAuth();
     // Start at 0 for new users (Welcome), 1 for editing
     const [step, setStep] = useState(isEditing ? 1 : 0);
-    const totalSteps = 4;
+    const totalSteps = 3;
 
     const [residence, setResidence] = useState<ResidenceType | null>(null);
     const [originCity, setOriginCity] = useState('');
@@ -58,6 +67,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     const [accessibility, setAccessibility] = useState<string[]>([]);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [saveError, setSaveError] = useState(false);
 
     // Initial load of preferences
     React.useEffect(() => {
@@ -90,14 +100,12 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     };
 
     const toggleAccessibility = (id: string) => {
-        if (id === 'none') {
-            setAccessibility(['none']);
-            return;
-        }
-        setAccessibility(prev => {
-            const newPrev = prev.filter(i => i !== 'none');
-            return newPrev.includes(id) ? newPrev.filter(i => i !== id) : [...newPrev, id];
-        });
+        setAccessibility(prev => (prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]));
+    };
+
+    const dismiss = () => {
+        if (user && !isEditing) markOnboardingDismissed(user.id);
+        onClose();
     };
 
     const handleNext = () => setStep(prev => Math.min(prev + 1, totalSteps));
@@ -106,6 +114,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     const handleSave = async () => {
         if (!user) return;
         setIsSubmitting(true);
+        setSaveError(false);
         try {
             const isAbroad = residence === 'international_visitor';
             const city = residence === 'local' ? 'Cali' : originCity.trim();
@@ -122,9 +131,10 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     nationality: nationality || null,
                 });
             }
-            onClose();
+            dismiss();
         } catch (error) {
             console.error("Failed to save preferences", error);
+            setSaveError(true);
         } finally {
             setIsSubmitting(false);
         }
@@ -189,17 +199,17 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     </div>
                 );
             case 1: {
-                const countries = countryOptions(language);
-                const fieldClass = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+                const countries = countryOptions(language).map(c => ({ value: c.code, label: c.name }));
+                const cities = COLOMBIAN_CITIES.map(c => ({ value: c, label: c }));
+                const fieldClass = "flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:text-sm";
                 const options: { id: ResidenceType; label: string; hint: string }[] = [
                     { id: 'local', label: t('origin.local'), hint: t('origin.localHint') },
                     { id: 'colombia_visitor', label: t('origin.colombiaVisitor'), hint: t('origin.colombiaVisitorHint') },
                     { id: 'international_visitor', label: t('origin.international'), hint: t('origin.internationalHint') },
                 ];
-                const isLocal = residence === 'local';
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="text-center space-y-2 mb-4">
+                        <div className="text-center space-y-1">
                             <h3 className="text-xl font-bold text-primary">{t('origin.title')}</h3>
                             <p className="text-sm text-muted-foreground">{t('origin.subtitle')}</p>
                         </div>
@@ -213,7 +223,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                                     aria-checked={residence === opt.id}
                                     onClick={() => setResidence(opt.id)}
                                     className={cn(
-                                        "flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        "flex min-h-[3.25rem] items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                         residence === opt.id ? "border-primary bg-primary/5" : "hover:bg-accent"
                                     )}
                                 >
@@ -229,17 +239,15 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                         {residence === 'colombia_visitor' && (
                             <div className="space-y-1">
                                 <label className="text-sm font-medium" htmlFor="onb-city">{t('origin.originCity')}</label>
-                                <input
+                                <Combobox
                                     id="onb-city"
-                                    className={fieldClass}
                                     value={originCity}
-                                    onChange={e => setOriginCity(e.target.value)}
-                                    list="onb-city-options"
+                                    onChange={setOriginCity}
+                                    options={cities}
+                                    allowFree
                                     placeholder={t('prof.cityExample')}
+                                    emptyText={language === 'es' ? 'No está en la lista: escribila tal cual y seguí.' : 'Not in the list: type it as is and continue.'}
                                 />
-                                <datalist id="onb-city-options">
-                                    {COLOMBIAN_CITIES.map(c => <option key={c} value={c} />)}
-                                </datalist>
                             </div>
                         )}
 
@@ -247,150 +255,129 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                             <div className="space-y-3">
                                 <div className="space-y-1">
                                     <label className="text-sm font-medium" htmlFor="onb-country">{t('origin.country')}</label>
-                                    <select id="onb-country" className={fieldClass} value={country} onChange={e => setCountry(e.target.value)}>
-                                        <option value="">{t('origin.choose')}</option>
-                                        {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-                                    </select>
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium" htmlFor="onb-nationality">{t('origin.nationality')}</label>
-                                    <select id="onb-nationality" className={fieldClass} value={nationality} onChange={e => setNationality(e.target.value)}>
-                                        <option value="">{t('origin.notSpecified')}</option>
-                                        {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-                                    </select>
+                                    <Combobox
+                                        id="onb-country"
+                                        value={country}
+                                        onChange={setCountry}
+                                        options={countries}
+                                        placeholder={language === 'es' ? 'Escribí o elegí un país' : 'Type or choose a country'}
+                                        emptyText={language === 'es' ? 'No encontramos ese país' : 'Country not found'}
+                                    />
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-sm font-medium" htmlFor="onb-city-abroad">{t('origin.city')}</label>
-                                    <input id="onb-city-abroad" className={fieldClass} value={originCity} onChange={e => setOriginCity(e.target.value)} />
+                                    <input id="onb-city-abroad" className={fieldClass} value={originCity} onChange={e => setOriginCity(e.target.value)} autoComplete="off" />
                                 </div>
                             </div>
                         )}
 
-                        {residence && (
-                            <>
-                                <p className="text-xs text-muted-foreground">{t('origin.private')}</p>
-                                <div className="space-y-3 px-1">
-                                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                                        {isLocal ? t('origin.tipsLocal') : t('origin.tipsVisitor')}
-                                    </p>
-                                    {(isLocal
-                                        ? ['onb.redescubreTuCiudad00d', 'onb.cuidaElEspaciocb5', 'onb.caminaAlertaPeroada', 'onb.apoyaElComerciodc9', 'onb.compartiTusRutasf7b']
-                                        : ['onb.preguntaleALosc7e', 'onb.manteneTusPertenencias4cc', 'onb.probaLaGastronomia316', 'onb.respetaLasDinamicascfa', 'onb.llevaZapatosComodos132']
-                                    ).map(key => (
-                                        <div key={key} className="flex gap-3 items-start">
-                                            <Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" aria-hidden="true" />
-                                            <p className="text-sm">{t(key)}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </>
-                        )}
+                        {residence && <p className="text-xs text-muted-foreground">{t('origin.private')}</p>}
                     </div>
                 );
             }
             case 2:
                 return (
                     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-lg font-medium">{language === 'es' ? '¿Qué te apasiona?' : 'What are you passionate about?'}</h3>
-                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Seleccioná tus temas favoritos para recomendarte lo mejor.' : 'Select your favorite topics for better recommendations.'}</p>
+                        <div className="text-center space-y-1">
+                            <h3 className="text-xl font-bold text-primary">{language === 'es' ? '¿Qué te gusta?' : 'What do you enjoy?'}</h3>
+                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Elegí los que quieras. Te mostramos todo, pero primero lo que más te late.' : 'Pick as many as you like. We show everything, but what you enjoy most comes first.'}</p>
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                             {INTERESTS.map(({ id, label, label_en, icon: Icon }) => {
                                 const isSelected = selectedInterests.includes(id);
                                 return (
-                                    <div
+                                    <button
                                         key={id}
-                                        className={cn(
-                                            "cursor-pointer group relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
-                                            isSelected
-                                                ? "border-primary bg-primary/5 shadow-sm scale-100"
-                                                : "border-muted bg-card hover:border-primary/50 hover:bg-accent/50 scale-95 hover:scale-100"
-                                        )}
+                                        type="button"
+                                        aria-pressed={isSelected}
                                         onClick={() => toggleInterest(id)}
+                                        className={cn(
+                                            "group relative flex min-h-[6.5rem] flex-col items-center justify-center gap-2 rounded-xl border-2 p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                            isSelected ? "border-primary bg-primary/5" : "border-muted bg-card hover:border-primary/50 hover:bg-accent/50"
+                                        )}
                                     >
-                                        <div className={cn("p-2 rounded-full transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary")}>
-                                            <Icon className="h-6 w-6" />
-                                        </div>
-                                        <span className={cn("text-sm font-medium text-center", isSelected ? "text-primary" : "text-foreground")}>
+                                        <span className={cn("rounded-full p-2 transition-colors", isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary")}>
+                                            <Icon className="h-6 w-6" aria-hidden="true" />
+                                        </span>
+                                        <span className={cn("text-center text-sm font-medium", isSelected ? "text-primary" : "text-foreground")}>
                                             {language === 'es' ? label : label_en}
                                         </span>
-                                        {isSelected && <div className="absolute top-2 right-2"><Check className="w-4 h-4 text-primary bg-background rounded-full border border-primary p-0.5" /></div>}
-                                    </div>
+                                        {isSelected && <span className="absolute right-2 top-2"><Check className="h-4 w-4 rounded-full border border-primary bg-background p-0.5 text-primary" aria-hidden="true" /></span>}
+                                    </button>
                                 );
                             })}
                         </div>
                     </div>
                 );
             case 3:
-                // ... (Existing Step 2 content)
                 return (
-                    <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-lg font-medium">{language === 'es' ? '¿Cómo sueles viajar?' : 'How do you usually travel?'}</h3>
-                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Entender tu estilo nos ayuda a sugerir rutas ideales.' : 'Understanding your style helps us suggest ideal routes.'}</p>
+                    <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
+                        <div className="text-center space-y-1">
+                            <h3 className="text-xl font-bold text-primary">{language === 'es' ? 'Para acompañarte mejor' : 'To guide you better'}</h3>
+                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Dos preguntas rápidas, las dos opcionales.' : 'Two quick questions, both optional.'}</p>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {TRAVEL_STYLES.map(({ id, label, label_en, description, description_en }) => {
-                                const isSelected = travelStyle === id;
-                                return (
-                                    <div
-                                        key={id}
-                                        className={cn(
-                                            "cursor-pointer relative flex flex-col p-4 rounded-xl border-2 transition-all text-left",
-                                            isSelected
-                                                ? "border-primary bg-primary/5 shadow-sm"
-                                                : "border-muted bg-card hover:border-primary/50 hover:bg-accent/50"
-                                        )}
-                                        onClick={() => setTravelStyle(id)}
-                                    >
-                                        <div className="flex justify-between items-start mb-1">
-                                            <span className={cn("font-semibold", isSelected ? "text-primary" : "text-foreground")}>
+
+                        <fieldset className="space-y-2">
+                            <legend className="mb-2 text-sm font-bold">{language === 'es' ? '¿Con quién sueles salir?' : 'Who do you usually go out with?'}</legend>
+                            <div className="grid grid-cols-2 gap-2">
+                                {TRAVEL_STYLES.map(({ id, label, label_en, description, description_en }) => {
+                                    const isSelected = travelStyle === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            onClick={() => setTravelStyle(isSelected ? null : id)}
+                                            className={cn(
+                                                "flex min-h-[3.5rem] flex-col rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                                isSelected ? "border-primary bg-primary/5" : "border-muted bg-card hover:border-primary/50 hover:bg-accent/50"
+                                            )}
+                                        >
+                                            <span className={cn("flex items-center justify-between text-sm font-semibold", isSelected ? "text-primary" : "text-foreground")}>
+                                                {language === 'es' ? label : label_en}
+                                                {isSelected && <Check className="h-4 w-4" aria-hidden="true" />}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">{language === 'es' ? description : description_en}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        <fieldset className="space-y-2">
+                            <legend className="text-sm font-bold">{language === 'es' ? '¿Algo que debamos tener en cuenta al sugerirte lugares?' : 'Anything we should keep in mind when suggesting places?'}</legend>
+                            <p className="text-xs text-muted-foreground">{language === 'es' ? 'Si no aplica, seguí de largo.' : 'If it does not apply, just continue.'}</p>
+                            <div className="space-y-2">
+                                {ACCESSIBILITY_NEEDS.map(({ id, label, label_en }) => {
+                                    const isSelected = accessibility.includes(id);
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            role="checkbox"
+                                            aria-checked={isSelected}
+                                            onClick={() => toggleAccessibility(id)}
+                                            className={cn(
+                                                "flex min-h-[2.75rem] w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                                isSelected ? "border-primary bg-primary/5" : "border-muted bg-card hover:bg-accent/50"
+                                            )}
+                                        >
+                                            <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors", isSelected ? "border-primary bg-primary" : "border-muted-foreground")}>
+                                                {isSelected && <Check className="h-3.5 w-3.5 text-primary-foreground" aria-hidden="true" />}
+                                            </span>
+                                            <span className={cn("text-sm font-medium", isSelected ? "text-foreground" : "text-muted-foreground")}>
                                                 {language === 'es' ? label : label_en}
                                             </span>
-                                            {isSelected && <Check className="w-4 h-4 text-primary" />}
-                                        </div>
-                                        <p className="text-xs text-muted-foreground">
-                                            {language === 'es' ? description : description_en}
-                                        </p>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                );
-            case 4:
-                // ... (Existing Step 3 content)
-                return (
-                    <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="text-center space-y-2 mb-6">
-                            <h3 className="text-lg font-medium">{language === 'es' ? '¿Tenés alguna necesidad especial?' : 'Do you have any special needs?'}</h3>
-                            <p className="text-sm text-muted-foreground">{language === 'es' ? 'Queremos que Andanzas GO sea accesible para todos.' : 'We want Andanzas GO to be accessible to everyone.'}</p>
-                        </div>
-                        <div className="space-y-2">
-                            {ACCESSIBILITY_NEEDS.map(({ id, label, label_en }) => {
-                                const isSelected = accessibility.includes(id);
-                                return (
-                                    <div
-                                        key={id}
-                                        className={cn(
-                                            "cursor-pointer flex items-center gap-3 p-3 rounded-xl border-2 transition-all",
-                                            isSelected
-                                                ? "border-primary bg-primary/5"
-                                                : "border-muted bg-card hover:bg-accent/50"
-                                        )}
-                                        onClick={() => toggleAccessibility(id)}
-                                    >
-                                        <div className={cn("w-5 h-5 rounded border flex items-center justify-center transition-colors", isSelected ? "bg-primary border-primary" : "border-muted-foreground")}>
-                                            {isSelected && <Check className="w-3.5 h-3.5 text-primary-foreground" />}
-                                        </div>
-                                        <span className={cn("text-sm font-medium", isSelected ? "text-foreground" : "text-muted-foreground")}>
-                                            {language === 'es' ? label : label_en}
-                                        </span>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+                        {saveError && (
+                            <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                                {language === 'es' ? 'No pudimos guardar tus respuestas. Revisá tu conexión y volvé a intentar.' : 'We could not save your answers. Check your connection and try again.'}
+                            </p>
+                        )}
                     </div>
                 );
             default:
@@ -399,7 +386,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && dismiss()}>
             <DialogContent className="flex h-[96dvh] max-h-[96dvh] max-w-2xl flex-col overflow-hidden rounded-t-[26px] border border-primary/10 bg-background/95 p-4 shadow-2xl backdrop-blur-xl sm:h-auto sm:max-h-[88dvh] sm:rounded-[30px] sm:p-6">
                 <DialogHeader className={cn("text-center pb-2 border-b", step === 0 && "hidden")}>
                     {step > 0 && (
@@ -422,7 +409,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     </DialogDescription>
                     {step > 0 && (
                         <div className="flex justify-center items-center gap-2 mt-4">
-                            {[1, 2, 3, 4].map((s) => (
+                            {[1, 2, 3].map((s) => (
                                 <div key={s} className={cn("h-1.5 rounded-full transition-all duration-300", s === step ? "w-8 bg-primary" : s < step ? "w-2 bg-primary/50" : "w-2 bg-muted")} />
                             ))}
                         </div>
@@ -433,42 +420,46 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClose, isEd
                     {renderStepContent()}
                 </div>
 
-                <DialogFooter className="mt-auto flex flex-col items-stretch gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-4">
+                <DialogFooter className="mt-auto flex flex-col-reverse items-stretch gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-4">
                     {step === 0 ? (
                         <>
-                            <Button variant="ghost" onClick={onClose}>
-                                {language === 'es' ? 'Omitir' : 'Skip'}
+                            <Button variant="ghost" onClick={dismiss}>
+                                {language === 'es' ? 'Ahora no' : 'Not now'}
                             </Button>
-                            <Button onClick={handleNext} className="w-full sm:w-auto min-w-[140px] text-lg py-6 shadow-md hover:shadow-lg transition-all animate-in zoom-in spin-in-1">
-                                {language === 'es' ? '¡Vamos!' : "Let's Go!"} <ArrowRight className="ml-2 h-5 w-5" />
+                            <Button onClick={handleNext} className="w-full min-w-[140px] py-6 text-lg shadow-md sm:w-auto">
+                                {language === 'es' ? '¡Vamos!' : "Let's go!"} <ArrowRight className="ml-2 h-5 w-5" />
                             </Button>
                         </>
                     ) : (
                         <>
-                            <Button variant="ghost" onClick={step === 1 ? (isEditing ? onClose : handleBack) : handleBack} disabled={isSubmitting}>
-                                {step === 1
-                                    ? (isEditing
-                                        ? (language === 'es' ? 'Cancelar' : 'Cancel')
-                                        : (language === 'es' ? 'Atrás' : 'Back'))
-                                    : (language === 'es' ? 'Atrás' : 'Back')
-                                }
+                            <Button variant="ghost" onClick={step === 1 && isEditing ? dismiss : handleBack} disabled={isSubmitting}>
+                                {step === 1 && isEditing
+                                    ? (language === 'es' ? 'Cancelar' : 'Cancel')
+                                    : (language === 'es' ? 'Atrás' : 'Back')}
                             </Button>
-                            <Button
-                                onClick={step === totalSteps ? handleSave : handleNext}
-                                disabled={isSubmitting || (step === 1 && selectedInterests.length === 0)}
-                                className="w-full sm:w-auto min-w-[140px]"
-                            >
-                                {isSubmitting ? (
-                                    <span className="animate-pulse">Saving...</span>
-                                ) : step === totalSteps ? (
-                                    isEditing ? (language === 'es' ? 'Guardar Cambios' : 'Save Changes') : (language === 'es' ? 'Finalizar' : 'Finish')
-                                ) : (
-                                    <>
-                                        {language === 'es' ? 'Siguiente' : 'Next'}
-                                        <ArrowRight className="ml-2 h-4 w-4" />
-                                    </>
+                            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+                                {step < totalSteps && (
+                                    <Button variant="ghost" onClick={handleNext} disabled={isSubmitting}>
+                                        {language === 'es' ? 'Omitir' : 'Skip'}
+                                    </Button>
                                 )}
-                            </Button>
+                                <Button
+                                    onClick={step === totalSteps ? handleSave : handleNext}
+                                    disabled={isSubmitting}
+                                    className="w-full min-w-[140px] sm:w-auto"
+                                >
+                                    {isSubmitting ? (
+                                        <span className="animate-pulse">{language === 'es' ? 'Guardando…' : 'Saving…'}</span>
+                                    ) : step === totalSteps ? (
+                                        isEditing ? (language === 'es' ? 'Guardar cambios' : 'Save changes') : (language === 'es' ? 'Listo' : 'Done')
+                                    ) : (
+                                        <>
+                                            {language === 'es' ? 'Siguiente' : 'Next'}
+                                            <ArrowRight className="ml-2 h-4 w-4" />
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
                         </>
                     )}
                 </DialogFooter>

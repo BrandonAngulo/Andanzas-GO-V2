@@ -22,6 +22,7 @@ import { OptionTile } from '../layout/OptionTile';
 import { LazyImage } from '../ui/lazy-image';
 import { useI18n } from '../../i18n';
 import { useAuth } from '../../contexts/AuthContext';
+import { useUserData } from '../../contexts/UserDataContext';
 import { cn, getTranslated } from '../../lib/utils';
 import { getCategoryMeta, getCategoryMetaByKey, getCategoryKey, type CategoryKey } from '../../lib/categories';
 import { getRouteImage } from '../../lib/route-media';
@@ -135,6 +136,7 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
 }) => {
   const { language } = useI18n();
   const { hasGameAccess } = useAuth();
+  const { userProfile } = useUserData();
   const es = language === 'es';
 
   const [view, setView] = useState<HoyView | null>(null);
@@ -199,8 +201,8 @@ const HoyPanel: React.FC<HoyPanelProps> = ({
   }, [learnEntries]);
 
   const plan = useMemo(
-    () => (view === 'lugar' && sites.length ? suggestPlan(mood, sites, eventos, seed, es ? 'es' : 'en') : []),
-    [view, mood, sites, eventos, seed, es],
+    () => (view === 'lugar' && sites.length ? suggestPlan(mood, sites, eventos, seed, es ? 'es' : 'en', userProfile?.interests ?? []) : []),
+    [view, mood, sites, eventos, seed, es, userProfile?.interests],
   );
 
   /** Una sola sorpresa: un lugar, una ruta o una historia. */

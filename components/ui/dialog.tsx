@@ -62,6 +62,10 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const instanceId = useId();
+  // Muchas ventanas pasan `onOpenChange` como función nueva en cada render. Si el efecto de foco dependiera de ella,
+  // se reiniciaría con cada letra escrita y devolvería el foco al panel (había que tocar el campo de nuevo por cada letra).
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
 
   useEffect(() => {
     setMounted(true);
@@ -79,7 +83,7 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
     const handleKey = (event: KeyboardEvent) => {
       if (openStack[openStack.length - 1] !== instanceId) return;
       if (event.key === 'Escape') {
-        onOpenChange(false);
+        onOpenChangeRef.current(false);
         return;
       }
       if (event.key !== 'Tab' || !panelRef.current) return;
@@ -107,7 +111,7 @@ const DialogContent: React.FC<React.PropsWithChildren<{ className?: string; show
       if (i >= 0) openStack.splice(i, 1);
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [open, mounted, onOpenChange, instanceId]);
+  }, [open, mounted, instanceId]);
 
   if (!open || !mounted) return null;
 

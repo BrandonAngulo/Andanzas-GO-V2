@@ -49,7 +49,7 @@ import { LegalAcceptanceModal } from './components/legal/LegalAcceptanceModal';
 import { useI18n } from "./i18n";
 import NoticiasPanel from "./components/panels/NoticiasPanel";
 import ConfiguracionPanel from "./components/panels/ConfiguracionPanel";
-import OnboardingModal from "./components/panels/OnboardingModal";
+import OnboardingModal, { onboardingDismissed } from "./components/panels/OnboardingModal";
 import { AppTutorialModal } from "./components/views/AppTutorialModal";
 import { LanguageChooser, hasChosenLanguage } from "./components/views/LanguageChooser";
 import ReviewModal from "./components/views/ReviewModal";
@@ -372,7 +372,7 @@ export default function App() {
       routesService.getUserRoutes(user.id).then(setUserRoutes);
       // Check onboarding
       userService.getProfile(user.id).then(profile => {
-        if (profile && (!profile.interests || profile.interests.length === 0)) setShowOnboarding(true);
+        if (profile && (!profile.interests || profile.interests.length === 0) && !onboardingDismissed(user.id)) setShowOnboarding(true);
       });
     }
   }, [isAuthenticated, user]);
